@@ -1,5 +1,8 @@
 # govbr-dados
 
+> **Em fase de testes.** Observe as regras de uso de IA do seu órgão e revise tudo antes de usar.
+> Não sabe instalar? [Veja o tutorial para iniciantes](../../README.md#tutorial-para-iniciantes).
+
 Localiza, valida, integra e analisa dados públicos brasileiros, produz indicadores, planilhas,
 gráficos e painéis, e apoia com dados a avaliação de políticas públicas.
 

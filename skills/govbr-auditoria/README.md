@@ -1,5 +1,8 @@
 # govbr-auditoria
 
+> **Em fase de testes.** Observe as regras de uso de IA do seu órgão e revise tudo antes de usar.
+> Não sabe instalar? [Veja o tutorial para iniciantes](../../README.md#tutorial-para-iniciantes).
+
 Audita análises, planilhas, painéis e documentos do serviço público, com recálculo independente
 e checagem das evidências, antes que o resultado seja usado em decisão, publicação ou prestação
 de contas.

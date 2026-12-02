@@ -1,5 +1,8 @@
 # govbr-busca-academica
 
+> **Em fase de testes.** Observe as regras de uso de IA do seu órgão e revise tudo antes de usar.
+> Não sabe instalar? [Veja o tutorial para iniciantes](../../README.md#tutorial-para-iniciantes).
+
 Busca, verifica e sintetiza estudos científicos para formulação, implementação, monitoramento e
 avaliação de políticas públicas, com produção brasileira e internacional.
 

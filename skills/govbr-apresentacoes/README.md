@@ -1,5 +1,8 @@
 # govbr-apresentacoes
 
+> **Em fase de testes.** Observe as regras de uso de IA do seu órgão e revise tudo antes de usar.
+> Não sabe instalar? [Veja o tutorial para iniciantes](../../README.md#tutorial-para-iniciantes).
+
 Produz e confere apresentações em PowerPoint **editável** para o serviço público, com pouco texto
 por slide, fonte grande medida, números com fonte e identidade institucional confirmada.
 

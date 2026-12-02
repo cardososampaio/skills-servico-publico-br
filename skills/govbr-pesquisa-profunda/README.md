@@ -1,5 +1,8 @@
 # govbr-pesquisa-profunda
 
+> **Em fase de testes.** Observe as regras de uso de IA do seu órgão e revise tudo antes de usar.
+> Não sabe instalar? [Veja o tutorial para iniciantes](../../README.md#tutorial-para-iniciantes).
+
 Investiga perguntas complexas do serviço público federal com fontes oficiais, triangulação e
 verificação de cada afirmação central, para que outra pessoa consiga localizar a evidência.
 

@@ -1,5 +1,8 @@
 # govbr-relatorios
 
+> **Em fase de testes.** Observe as regras de uso de IA do seu órgão e revise tudo antes de usar.
+> Não sabe instalar? [Veja o tutorial para iniciantes](../../README.md#tutorial-para-iniciantes).
+
 Redige e confere relatórios técnicos e notas técnicas em Word, na redação e formatação do Manual
 de Redação da Presidência da República, com números rastreados, sem prosa genérica e com revisão
 humana declarada.

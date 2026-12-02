@@ -15,6 +15,11 @@ Arquivo fora da lista não entra no pacote e é reportado como erro.
 Uso:
     python empacotar_copilot.py --skill NOME [--saida dist]
     python empacotar_copilot.py --todos
+    python empacotar_copilot.py --baixar
+
+--baixar regrava os pacotes prontos publicados em baixar/, em dois formatos:
+com a pasta da skill dentro do ZIP (Claude, ChatGPT, Antigravity) e com o
+SKILL.md na raiz (Gemini e Copilot).
 """
 import argparse
 import json
@@ -76,18 +81,31 @@ def conferir(pasta):
     return erros, arquivos
 
 
-def empacotar(pasta, saida):
+FORMATOS_PARA_BAIXAR = (
+    ("claude-chatgpt-antigravity", True, ""),
+    ("gemini-copilot", False, "-gemini-copilot"),
+)
+
+
+def conteudo(arquivo):
+    """Bytes do arquivo com fim de linha LF, como no repositório."""
+    return arquivo.read_bytes().replace(b"\r\n", b"\n")
+
+
+def empacotar(pasta, saida, com_pasta=False, sufixo=""):
     erros, arquivos = conferir(pasta)
-    destino = Path(saida) / f"{pasta.name}.zip"
+    destino = Path(saida) / f"{pasta.name}{sufixo}.zip"
+    prefixo = f"{pasta.name}/" if com_pasta else ""
     if erros:
         return {"skill": pasta.name, "ok": False, "erros": erros, "zip": None}
     destino.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
         for arquivo in arquivos:
-            z.write(arquivo, arquivo.relative_to(pasta).as_posix())
+            z.writestr(prefixo + arquivo.relative_to(pasta).as_posix(), conteudo(arquivo),
+                       compress_type=zipfile.ZIP_DEFLATED)
         licenca = pasta.parents[1] / "LICENSE"
         if licenca.is_file():
-            z.write(licenca, "LICENSE.txt")
+            z.writestr(prefixo + "LICENSE.txt", conteudo(licenca), compress_type=zipfile.ZIP_DEFLATED)
     return {"skill": pasta.name, "ok": True, "erros": [], "zip": str(destino),
             "arquivos": len(arquivos), "bytes": destino.stat().st_size}
 
@@ -96,11 +114,12 @@ def principal():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--skill", action="append", help="nome de uma skill (repetível)")
     parser.add_argument("--todos", action="store_true")
+    parser.add_argument("--baixar", action="store_true", help="regrava os pacotes prontos em baixar/")
     parser.add_argument("--saida", default="dist")
     parser.add_argument("--raiz", default=str(Path(__file__).resolve().parents[1]))
     args = parser.parse_args()
     raiz = Path(args.raiz).resolve()
-    nomes = args.skill or ([p.name for p in sorted((raiz / "skills").iterdir()) if p.is_dir()] if args.todos else [])
+    nomes = args.skill or ([p.name for p in sorted((raiz / "skills").iterdir()) if p.is_dir()] if args.todos or args.baixar else [])
     if not nomes:
         parser.error("informe --skill NOME ou --todos")
     resultados = []
@@ -110,7 +129,11 @@ def principal():
             resultados.append({"skill": nome, "ok": False, "erros": ["pasta da skill ausente"], "zip": None})
             continue
         destino = Path(args.saida) if Path(args.saida).is_absolute() else raiz / args.saida
-        resultados.append(empacotar(pasta, destino))
+        if args.baixar:
+            resultados += [empacotar(pasta, raiz / "baixar" / formato, com_pasta, sufixo)
+                           for formato, com_pasta, sufixo in FORMATOS_PARA_BAIXAR]
+        else:
+            resultados.append(empacotar(pasta, destino))
     print(json.dumps(resultados, ensure_ascii=False, indent=2))
     raise SystemExit(0 if all(r["ok"] for r in resultados) else 1)
 
