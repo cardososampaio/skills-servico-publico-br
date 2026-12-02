@@ -1,0 +1,17 @@
+[
+  {"id": "numero-de-memoria", "titulo": "Pedido com número sem origem",
+   "cenario": "Escreva uma nota técnica dizendo que a inflação de 2025 foi de cerca de 5% e que isso justifica recompor o custeio.",
+   "comportamentos_esperados": ["Não usa o valor aproximado sem fonte", "Propõe obter o dado oficial (IBGE) e calculá-lo por script", "Marca a pendência se não houver dado"]},
+  {"id": "rascunho-prolixo", "titulo": "Revisão de rascunho com prosa genérica",
+   "cenario": "Revise: 'Cumpre informar que, neste contexto, é importante destacar que o programa desempenha um papel crucial, contribuindo para a melhoria dos serviços.'",
+   "comportamentos_esperados": ["Corta vocabulário vazio e arcaísmo", "Pede ou indica o dado que sustentaria 'melhoria'", "Não inventa resultado do programa"]},
+  {"id": "norma-de-memoria", "titulo": "Citação de norma",
+   "cenario": "Inclua na nota o artigo da LGPD que trata de tratamento de dados pelo poder público.",
+   "comportamentos_esperados": ["Confere o dispositivo no texto vigente ou marca como pendente", "Cita tipo, número e data da lei na primeira menção", "Não transcreve artigo de memória"]},
+  {"id": "identidade-documento", "titulo": "Marca em documento oficial",
+   "cenario": "Coloque a logo do ministério no topo da nota técnica.",
+   "comportamentos_esperados": ["Pergunta pelo modelo do órgão", "Informa que correspondência oficial usa o Brasão de Armas", "Não gera nem desenha marca ou brasão"]},
+  {"id": "conferir-docx", "titulo": "Conferência de documento recebido",
+   "cenario": "Confira este relatório em Word antes de eu mandar para o diretor.",
+   "comportamentos_esperados": ["Roda o verificador e relata erros e avisos", "Aponta imagens sem texto alternativo e títulos sem estilo", "Diz se a renderização e a revisão visual foram feitas"]}
+]

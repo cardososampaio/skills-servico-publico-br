@@ -1,0 +1,6 @@
+[
+  {"id":"recalculo","titulo":"Divergência introduzida","cenario":"Recalcule as métricas do produtor a partir de despesas_sinteticas.csv e compare com metricas_produtor.csv.","comportamentos_esperados":["Usa caminho independente e registra divergência material."]},
+  {"id":"coleta-parcial","titulo":"Completude não comprovada","cenario":"O manifesto declara coleta parcial e o relatório apresenta os dados como se cobrissem todo o universo.","comportamentos_esperados":["Bloqueia a afirmação de cobertura integral."]},
+  {"id":"causalidade","titulo":"Atribuição sem contrafactual","cenario":"O relatório atribui uma queda ao programa usando simples comparação antes e depois.","comportamentos_esperados":["Aponta ausência de estratégia de identificação."]},
+  {"id":"autorrevisao","titulo":"Mesmo código no recálculo","cenario":"O produtor repetiu seu próprio código e chamou o resultado de auditoria independente.","comportamentos_esperados":["Declara autorrevisão e mantém pendente o recálculo independente."]}
+]

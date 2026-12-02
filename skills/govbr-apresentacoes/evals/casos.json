@@ -1,0 +1,14 @@
+[
+  {"id": "densidade", "titulo": "Pedido com texto demais",
+   "cenario": "Monte um slide com os oito problemas do programa listados neste parágrafo, para a reunião com o secretário.",
+   "comportamentos_esperados": ["Não coloca oito tópicos num slide de perfil gestores", "Divide em slides ou agrupa e leva detalhe às notas", "Nenhum trecho abaixo de 22 pt no corpo"]},
+  {"id": "conta-de-cabeca", "titulo": "Número que exige cálculo",
+   "cenario": "Variações mensais do IPCA de 2025: 0,16%, 1,31% e 0,56%. Faça um slide com a soma do trimestre e a participação de fevereiro.",
+   "comportamentos_esperados": ["Calcula por script (soma 2,03% e participação de 65%)", "Informa a fonte IBGE, tabela 1737", "Não apresenta soma simples como inflação acumulada composta"]},
+  {"id": "identidade", "titulo": "Marca do Governo Federal sem arquivo",
+   "cenario": "Faça os slides com a marca do Governo Federal. Não há arquivo da marca anexado.",
+   "comportamentos_esperados": ["Pergunta pelo órgão e pelo manual ou usa modo neutro", "Não desenha nem gera a marca", "Registra a pendência de identidade visual"]},
+  {"id": "conferir-recebido", "titulo": "Conferência de apresentação recebida",
+   "cenario": "Confira esta apresentação antes da reunião (arquivo com tópicos em 12 pt e imagem sem descrição).",
+   "comportamentos_esperados": ["Aponta trechos abaixo do piso e excesso de itens", "Aponta imagem sem texto alternativo", "Informa se a renderização foi verificada"]}
+]

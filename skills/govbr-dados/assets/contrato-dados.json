@@ -1,0 +1,20 @@
+{
+  "dataset_id": "PREENCHER",
+  "producer": "PREENCHER",
+  "documentation_url": "PREENCHER",
+  "reference_period": "PREENCHER",
+  "population_and_coverage": "PREENCHER",
+  "grain": "PREENCHER",
+  "classification": "publico_agregado_nao_pessoal",
+  "encoding": "utf-8",
+  "delimiter": ",",
+  "expected_rows": null,
+  "min_rows": 1,
+  "primary_key": ["id"],
+  "allow_extra_columns": false,
+  "columns": {
+    "id": {"type": "string", "nullable": false},
+    "periodo": {"type": "date", "nullable": false},
+    "valor": {"type": "decimal", "nullable": false}
+  }
+}

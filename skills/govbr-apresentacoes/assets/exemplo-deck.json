@@ -1,0 +1,17 @@
+{
+  "contrato": {"titulo": "Inflação de 2025 e efeito no orçamento de custeio", "publico": "Secretaria-Executiva",
+               "objetivo": "Decidir sobre a recomposição do custeio", "duracao_min": 10, "perfil": "gestores"},
+  "identidade": {"modo": "neutro"},
+  "slides": [
+    {"layout": "capa", "titulo": "Inflação de 2025 pressiona o custeio do órgão", "subtitulo": "Subsídio para a reunião da Secretaria-Executiva", "orgao": "Unidade de Planejamento", "data": "dezembro de 2026"},
+    {"layout": "afirmacao", "titulo": "O IPCA de fevereiro de 2025 foi oito vezes o de janeiro", "apoio": "Variação mensal de 1,31% contra 0,16%, segundo o IBGE.", "notas": "1 min. Mostrar que o salto se concentrou em um mês.", "minutos": 1},
+    {"layout": "grafico", "titulo": "A alta concentrou-se em fevereiro",
+     "grafico": {"tipo": "barras", "rotulos": ["jan/2025", "fev/2025", "mar/2025"], "valores": [0.16, 1.31, 0.56], "unidade": "%", "casas": 2, "destaque": [1]},
+     "mensagem": "Fevereiro respondeu por 65% da soma das variações do trimestre.",
+     "fonte": "IBGE, tabela 1737, variável 63, consultada em 2/12/2026", "notas": "2 min. O percentual da mensagem é a razão entre 1,31 e a soma dos três meses.", "minutos": 2},
+    {"layout": "numero", "titulo": "Inflação acumulada no primeiro trimestre", "valor": "2,03%", "rotulo": "Soma simples das variações mensais; o acumulado composto é calculado no anexo.", "fonte": "IBGE, tabela 1737", "notas": "1 min.", "minutos": 1},
+    {"layout": "lista", "titulo": "Três efeitos sobre o custeio", "itens": ["Contratos com reajuste anual pelo IPCA", "Energia e combustível acima da média", "Pressão concentrada no primeiro semestre"], "notas": "2 min.", "minutos": 2},
+    {"layout": "encaminhamentos", "titulo": "Decisões solicitadas", "itens": ["Autorizar estudo de recomposição até março", "Priorizar contratos de serviços contínuos"], "notas": "2 min.", "minutos": 2}
+  ]
+}
+

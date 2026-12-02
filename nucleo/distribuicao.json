@@ -1,0 +1,20 @@
+{
+  "governanca-e-dados.md": ["*"],
+  "evidencia-e-proveniencia.md": ["*"],
+  "fontes-oficiais.csv": ["*"],
+  "fontes-oficiais.md": ["*"],
+  "identidade-institucional.md": ["govbr-apresentacoes", "govbr-relatorios"],
+  "escrita-clara.md": ["govbr-apresentacoes", "govbr-relatorios"],
+  "acessibilidade.md": ["govbr-dados", "govbr-apresentacoes", "govbr-relatorios"],
+  "scripts/baixar.py": ["govbr-dados"],
+  "scripts/manifesto.py": ["govbr-dados", "govbr-auditoria", "govbr-busca-academica"],
+  "scripts/conciliar.py": ["govbr-dados", "govbr-auditoria"],
+  "scripts/indicadores.py": ["govbr-dados"],
+  "scripts/validar_csv.py": ["govbr-dados"],
+  "scripts/paginacao.py": ["govbr-dados"],
+  "scripts/verificar_referencias.py": ["govbr-auditoria", "govbr-busca-academica", "govbr-pesquisa-profunda", "govbr-relatorios"],
+  "scripts/auditar_texto.py": ["govbr-auditoria", "govbr-apresentacoes", "govbr-relatorios"],
+  "scripts/cores.py": ["govbr-dados", "govbr-apresentacoes", "govbr-relatorios"],
+  "scripts/grafico.py": ["govbr-dados", "govbr-apresentacoes", "govbr-relatorios"],
+  "scripts/renderizar.py": ["govbr-apresentacoes", "govbr-relatorios"]
+}

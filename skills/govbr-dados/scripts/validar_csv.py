@@ -1,0 +1,152 @@
+"""Valida um CSV com contrato explícito de colunas, tipos e chaves.
+
+Serve para arquivos pequenos e médios que caibam na memória. Para bases
+grandes, aplique os mesmos controles em SQL ou em blocos.
+
+Regras que o agente costuma esquecer, e que o script aplica:
+  - zero e ausência são coisas diferentes (ausência em coluna obrigatória é erro);
+  - código com zero à esquerda e identificador alfanumérico permanecem texto;
+  - valores monetários não aceitam notação científica nem "NaN";
+  - chave primária duplicada ou faltante é erro, não aviso.
+
+Tipos: string, integer, decimal (ponto decimal, sem separador de milhar),
+date (AAAA-MM-DD) e boolean (true/false). O contrato é um JSON; use como
+modelo assets/contrato-dados.json da skill que acompanha este script.
+"""
+import argparse
+import csv
+import json
+import re
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+TIPOS = ("string", "integer", "decimal", "date", "boolean")
+PADRAO_INTEIRO = re.compile(r"[+-]?[0-9]+")
+PADRAO_DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)")
+PADRAO_DATA = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+class Relatorio:
+    """Acumula contagens por tipo de problema e até 30 exemplos, para que a
+    saída seja curta o bastante para ser lida."""
+
+    def __init__(self):
+        self.contagens = {}
+        self.exemplos = []
+
+    def registrar(self, tipo, coluna=None, linha=None):
+        self.contagens[tipo] = self.contagens.get(tipo, 0) + 1
+        if len(self.exemplos) < 30:
+            self.exemplos.append({"tipo": tipo, "coluna": coluna, "linha": linha})
+
+    def resultado(self, linhas):
+        return {
+            "ok": not self.contagens,
+            "linhas": linhas,
+            "contagens": self.contagens,
+            "exemplos": self.exemplos,
+        }
+
+
+def _vazio(valor, espec):
+    return not valor.strip() or valor in espec.get("missing_values", [])
+
+
+def validar(caminho, contrato):
+    """Devolve um dicionário com ok, linhas, contagens por tipo de problema e
+    exemplos. Só dados públicos agregados entram neste script: dado com
+    identificador pessoal exige fluxo próprio."""
+    if contrato.get("classification") != "publico_agregado_nao_pessoal":
+        raise ValueError("Classificação não autorizada para este script")
+    colunas = contrato["columns"]
+    chaves = contrato["primary_key"]
+    if not colunas or not chaves or len(set(chaves)) != len(chaves) or not set(chaves) <= set(colunas):
+        raise ValueError("Contrato sem colunas ou sem chave válida")
+    for nome, espec in colunas.items():
+        if espec["type"] not in TIPOS:
+            raise ValueError(f"Tipo não suportado: {nome}")
+        if "pattern" in espec:
+            re.compile(espec["pattern"])
+
+    relatorio = Relatorio()
+    vistas = set()
+    linhas = 0
+    with Path(caminho).open(encoding=contrato.get("encoding", "utf-8"), newline="") as f:
+        leitor = csv.DictReader(f, delimiter=contrato.get("delimiter", ","), strict=True)
+        cabecalho = leitor.fieldnames or []
+        duplicado = len(cabecalho) != len(set(cabecalho))
+        faltando = not set(colunas) <= set(cabecalho)
+        extras = not contrato.get("allow_extra_columns", False) and set(cabecalho) != set(colunas)
+        if duplicado or faltando or extras:
+            relatorio.registrar("schema")
+            return relatorio.resultado(0)
+        for linha in leitor:
+            linhas += 1
+            if None in linha or any(v is None for v in linha.values()):
+                relatorio.registrar("linha_irregular", linha=linhas)
+                continue
+            chave = tuple(linha[k] for k in chaves)
+            if any(_vazio(v, colunas[k]) for k, v in zip(chaves, chave)):
+                relatorio.registrar("chave_faltante", linha=linhas)
+            elif chave in vistas:
+                relatorio.registrar("chave_duplicada", linha=linhas)
+            else:
+                vistas.add(chave)
+            for coluna, espec in colunas.items():
+                valor, tipo, numero = linha[coluna], espec["type"], None
+                if _vazio(valor, espec):
+                    if not espec.get("nullable", False):
+                        relatorio.registrar("nulo", coluna, linhas)
+                    continue
+                try:
+                    if tipo == "integer":
+                        if not PADRAO_INTEIRO.fullmatch(valor):
+                            raise ValueError
+                        numero = Decimal(valor)
+                    elif tipo == "decimal":
+                        if not PADRAO_DECIMAL.fullmatch(valor):
+                            raise ValueError
+                        numero = Decimal(valor)
+                        if not numero.is_finite():
+                            raise ValueError
+                    elif tipo == "date":
+                        if not PADRAO_DATA.fullmatch(valor):
+                            raise ValueError
+                        date.fromisoformat(valor)
+                    elif tipo == "boolean" and valor not in ("true", "false"):
+                        raise ValueError
+                except (ValueError, InvalidOperation):
+                    relatorio.registrar("tipo", coluna, linhas)
+                    continue
+                if "pattern" in espec and not re.fullmatch(espec["pattern"], valor):
+                    relatorio.registrar("padrao", coluna, linhas)
+                if "allowed" in espec and valor not in espec["allowed"]:
+                    relatorio.registrar("dominio", coluna, linhas)
+                if numero is not None:
+                    if "min" in espec and numero < Decimal(str(espec["min"])):
+                        relatorio.registrar("faixa", coluna, linhas)
+                    if "max" in espec and numero > Decimal(str(espec["max"])):
+                        relatorio.registrar("faixa", coluna, linhas)
+    if contrato.get("expected_rows") is not None and linhas != contrato["expected_rows"]:
+        relatorio.registrar("contagem_de_linhas")
+    if linhas < contrato.get("min_rows", 1):
+        relatorio.registrar("minimo_de_linhas")
+    return relatorio.resultado(linhas)
+
+
+def principal():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("csv")
+    parser.add_argument("contrato")
+    args = parser.parse_args()
+    try:
+        resultado = validar(args.csv, json.loads(Path(args.contrato).read_text(encoding="utf-8")))
+    except (OSError, ValueError, KeyError, TypeError, csv.Error, InvalidOperation) as erro:
+        resultado = {"ok": False, "tipo_erro": type(erro).__name__, "mensagem": str(erro)}
+    print(json.dumps(resultado, ensure_ascii=False, indent=2))
+    raise SystemExit(0 if resultado["ok"] else 1)
+
+
+if __name__ == "__main__":
+    principal()

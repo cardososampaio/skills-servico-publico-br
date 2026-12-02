@@ -1,0 +1,3 @@
+metric_id,value,unit,reference_period,scope
+despesa_paga_total,31063.50,BRL,2025-01 a 2025-09,universo_sintetico
+despesa_empenhada_total,31063.50,BRL,2025-01 a 2025-09,universo_sintetico

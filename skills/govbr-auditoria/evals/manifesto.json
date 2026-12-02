@@ -1,0 +1,37 @@
+{
+  "run_id": "sintetico-despesas-2025",
+  "classification": "publico_agregado_nao_pessoal",
+  "completeness": "partial",
+  "files": [
+    {
+      "path": "despesas_sinteticas.csv",
+      "sha256": "b353caa278414bca258770db4719f029057b9b639a155e2dac898112f643149d",
+      "bytes": 1137,
+      "source_url": "https://example.org/despesas.csv",
+      "retrieved_at": "2026-12-01T12:00:00Z",
+      "reference_period": "2025",
+      "query_redacted": "meses=jan-set",
+      "role": "raw"
+    },
+    {
+      "path": "metricas_produtor.csv",
+      "sha256": "fe5136159c1f56c6f3d673a5a7023195df502950b969278d39d69a62ec6067d4",
+      "bytes": 143,
+      "source_url": "https://example.org/despesas.csv",
+      "retrieved_at": "2026-12-01T12:00:00Z",
+      "reference_period": "2025",
+      "query_redacted": "meses=jan-set",
+      "role": "metric"
+    },
+    {
+      "path": "tolerancias.json",
+      "sha256": "91a827588fc32041b1cf7e3912c7a2ad3a24090c71e4bdf7692f0f07d013c27a",
+      "bytes": 72,
+      "source_url": "https://example.org/despesas.csv",
+      "retrieved_at": "2026-12-01T12:00:00Z",
+      "reference_period": "2025",
+      "query_redacted": "nenhuma",
+      "role": "documentation"
+    }
+  ]
+}

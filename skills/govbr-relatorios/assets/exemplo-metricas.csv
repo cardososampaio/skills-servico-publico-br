@@ -1,0 +1,6 @@
+metric_id,value,unit,reference_period,scope,rounding
+ipca_jan,0.16,%,2025-01,Brasil,2
+ipca_fev,1.31,%,2025-02,Brasil,2
+ipca_mar,0.56,%,2025-03,Brasil,2
+ipca_soma_tri,2.03,%,2025-T1,Brasil,2
+participacao_fev,64.53,%,2025-T1,Brasil,0
