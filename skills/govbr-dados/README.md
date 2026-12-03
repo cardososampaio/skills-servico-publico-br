@@ -14,6 +14,7 @@ escolher, instalar e acompanhar o uso.
 - Consultar um valor ou uma série oficial com fonte, período, unidade e recorte.
 - Baixar arquivos abertos, consultar APIs públicas de leitura, validar bases e cruzar tabelas.
 - Calcular indicadores e montar planilha, gráfico ou painel com dados agregados.
+- Saber o que uma pesquisa, amostra ou formulário permite afirmar.
 - Avaliar uma política antes da decisão (diagnóstico, público, cobertura, linha de base, custo) ou depois da implementação (resultados, impacto, retorno econômico, eficiência).
 
 ## Quando não usar
@@ -31,6 +32,8 @@ escolher, instalar e acompanhar o uso.
 - "Cruze estas despesas com o cadastro de municípios e me diga se o total bate."
 - "Monte um painel de atendimento por município que funcione sem internet."
 - "O programa melhorou a frequência escolar? Temos só os dados dos atendidos."
+- "Posso dizer que a maioria dos usuários está satisfeita com base no formulário online?"
+- "Minha estimativa bate com a oficial. Posso publicar meu intervalo de confiança?"
 - "Calcule o custo-benefício deste projeto com várias taxas de desconto."
 
 ## Como trabalha
@@ -59,6 +62,14 @@ Referências principais: [avaliação de políticas](references/avaliacao-de-pol
 guias de análise *ex ante* e *ex post* da Casa Civil e do Ipea (2018). Normas e prazos citados
 nesses guias precisam ter a vigência conferida na data de uso.
 
+## Pesquisas, amostras e formulários
+
+- **Resposta voluntária** (formulário aberto, enquete, pesquisa de satisfação) não recebe margem de erro nem é chamada de representativa. Com o cadastro da população, a skill mostra o resultado bruto e o ajustado, com diagnóstico e suposições.
+- **Pesquisa com pesos replicados:** acertar a estimativa não valida o erro. A skill pede método, escala e centro da variância ao produtor e exige reproduzir o que ele publica.
+- Na TIC Domicílios 2025, em medição de 2 de dezembro de 2026, a configuração do produtor reproduziu 16 de 16 margens de erro oficiais; as escalas padrão, nenhuma.
+
+Detalhes e fontes em [amostras e pesquisas](references/amostras-e-pesquisas.md).
+
 ## Scripts
 
 Execute a partir desta pasta. Todos devolvem código 0 quando a checagem passa e 1 quando falha.
@@ -73,11 +84,13 @@ Execute a partir desta pasta. Todos devolvem código 0 quando a checagem passa e
 | `indicadores.py` | Funções de razão, deflação, variação e diagnóstico de junção |
 | `grafico.py` | Gerar gráficos legíveis com texto alternativo (requer `matplotlib`) |
 | `retorno_economico.py` | Valor presente, razão benefício-custo, taxa interna de retorno, pesos distributivos e diferenças em diferenças |
+| `ponderacao.py` | Ajustar respostas voluntárias agregadas por pós-estratificação ou raking, com diagnósticos e cenários |
 
 ```
 python scripts/validar_csv.py DADOS.csv CONTRATO.json
 python scripts/conciliar.py PRODUTOR.csv REVISOR.csv --tolerancias TOLERANCIAS.json
 python scripts/retorno_economico.py ENTRADA.json
+python scripts/ponderacao.py ENTRADA.json
 ```
 
 Exemplo de entrada do `retorno_economico.py` (números como texto decimal; a posição na lista é o ano):
@@ -102,13 +115,13 @@ Um exemplo completo, da coleta à planilha, está em
 
 ## Conteúdo da pasta
 
-- `references/`: fontes oficiais, ingestão e API, qualidade e junções, métodos estatísticos, avaliação de políticas, semântica por domínio, painéis, acessibilidade e governança.
+- `references/`: fontes oficiais, ingestão e API, qualidade e junções, métodos estatísticos, amostras e pesquisas, avaliação de políticas, semântica por domínio, painéis, acessibilidade e governança.
 - `assets/`: modelos de contrato de dados e de tabela de métricas.
 - `scripts/` e `tests/`: código e testes.
-- `evals/`: cinco casos de avaliação de comportamento, ainda sem execução registrada.
+- `evals/`: sete casos de avaliação de comportamento. Os dois sobre amostras têm execução registrada, com e sem a skill, em `evals/registro.json`.
 
 ## Limites
 
-Funções de fronteira de eficiência (DEA, SFA) e estimadores causais com inferência estatística
+A skill não calcula variância de desenhos amostrais nem processa microdados individuais: orienta a configuração e confere os agregados. Funções de fronteira de eficiência (DEA, SFA) e estimadores causais com inferência estatística
 não estão implementados: dependem de pacotes do Perfil Estendido e de análise especializada.
 A skill não declara aprovação nem conformidade.

@@ -28,7 +28,7 @@ Federal brasileiro) e não vincula a obra ao Governo Federal.
 
 | Skill | Para quê | Entrega típica |
 |---|---|---|
-| [`govbr-dados`](skills/govbr-dados/README.md) | Localizar, validar, integrar e analisar dados públicos; apoiar a avaliação de políticas | Valor conferido, tabela de métricas, planilha, gráfico, painel, análise de custo-benefício |
+| [`govbr-dados`](skills/govbr-dados/README.md) | Localizar, validar, integrar e analisar dados públicos; tratar pesquisas e formulários; apoiar a avaliação de políticas | Valor conferido, tabela de métricas, planilha, gráfico, painel, análise de custo-benefício |
 | [`govbr-auditoria`](skills/govbr-auditoria/README.md) | Conferir de forma independente um produto antes do uso | Achados com evidência, nota de rubrica e encaminhamento |
 | [`govbr-busca-academica`](skills/govbr-busca-academica/README.md) | Buscar, verificar e sintetizar literatura científica para políticas públicas | Síntese, matriz de evidências, CSV e BibTeX |
 | [`govbr-pesquisa-profunda`](skills/govbr-pesquisa-profunda/README.md) | Responder perguntas complexas com fontes oficiais e triangulação | Resposta com registro de afirmações e trechos localizáveis |
@@ -41,6 +41,7 @@ Federal brasileiro) e não vincula a obra ao Governo Federal.
 |---|---|
 | "Qual foi o valor pago nesta ação orçamentária?" | `govbr-dados` |
 | "Esse programa funcionou? Vale o que custa?" | `govbr-dados` |
+| "Posso generalizar o resultado deste formulário?" | `govbr-dados` |
 | "Confira esta planilha antes de eu mandar à chefia" | `govbr-auditoria` |
 | "O que a literatura científica diz sobre esta intervenção?" | `govbr-busca-academica` |
 | "Essa norma vale para todos os municípios? Por que as fontes divergem?" | `govbr-pesquisa-profunda` |
@@ -129,9 +130,9 @@ arquivo em `nucleo/` e sincronize; não edite a cópia dentro da skill.
 
 ## Estado de verificação
 
-- Em 2 de dezembro de 2026, o validador não apontou erros e os 258 testes de unidade passaram, com 1 pulado.
-- Cada skill tem casos de avaliação de comportamento em `evals/casos.json`. **A execução desses casos, com e sem a skill, ainda não está registrada** em nenhuma delas.
-- O acesso a fontes externas foi testado em 2 de dezembro de 2026. O [registro de fontes](nucleo/fontes-oficiais.csv) tem 64 entradas, cada uma com status; 31 ainda estão marcadas como não verificadas. Detalhes em [como usar o registro](nucleo/fontes-oficiais.md).
+- Em 2 de dezembro de 2026, o validador não apontou erros e os 274 testes de unidade passaram, com 1 pulado.
+- Cada skill tem casos de avaliação de comportamento em `evals/casos.json`. Só dois têm execução registrada, ambos da `govbr-dados` (formulário voluntário e pesos replicados), em [`evals/registro.json`](skills/govbr-dados/evals/registro.json): sem a skill o resultado foi parcial; com ela, atendeu. Foi uma execução por condição, julgada por quem redigiu os casos. **Os demais casos ainda não foram executados.**
+- O acesso a fontes externas foi testado em 2 de dezembro de 2026. O [registro de fontes](nucleo/fontes-oficiais.csv) tem 65 entradas, cada uma com status; 31 ainda estão marcadas como não verificadas. Detalhes em [como usar o registro](nucleo/fontes-oficiais.md).
 
 ## Licença e procedência
 

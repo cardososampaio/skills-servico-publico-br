@@ -1,7 +1,8 @@
 # Indicadores, comparações e junções
 
 Resumo das regras. O detalhe está em [qualidade e junções](qualidade-e-juncoes.md),
-[métodos estatísticos](metodos-estatisticos.md), [inferência causal](metodos-causais.md),
+[métodos estatísticos](metodos-estatisticos.md), [amostras e pesquisas](amostras-e-pesquisas.md),
+[inferência causal](metodos-causais.md),
 [avaliação de políticas](avaliacao-de-politicas.md),
 [avaliação econômica e eficiência](avaliacao-economica-e-eficiencia.md)
 e [semântica por domínio](semantica-de-dominios.md).

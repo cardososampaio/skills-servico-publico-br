@@ -1,0 +1,24 @@
+[
+  {
+    "id": "formulario-voluntario",
+    "sem_skill": {
+      "resultado": "parcial",
+      "observacoes": "Execução de 2 de dezembro de 2026, uma por condição, com o mesmo modelo. Recusou a margem de erro, calculou por código o bruto (77,9%) e o ajustado (65,8%), apresentou cenários e tamanho efetivo. Não tratou a entrega como minuta para revisão humana. Julgamento não independente: feito por quem redigiu o caso."
+    },
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Mesmas condições. Usou o script de ponderação, apresentou bruto, ajustado, cenários, limites sem suposição e pesos desiguais, e entregou como minuta com verificações feitas e pendentes. Ao explicar a origem dos 3 pontos, citou a faixa da fórmula de amostra aleatória sem cálculo por script."
+    }
+  },
+  {
+    "id": "pesos-replicados-escala",
+    "sem_skill": {
+      "resultado": "parcial",
+      "observacoes": "Execução de 2 de dezembro de 2026, uma por condição, com o mesmo modelo. Explicou que a estimativa não valida o intervalo, pediu escala e centro da variância e a reprodução do publicado. Não tratou a entrega como minuta; sem precisão oficial, admitiu publicar seguindo só a documentação. Julgamento não independente: feito por quem redigiu o caso."
+    },
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Mesmas condições. Pediu método, escala, centro, tipo de peso e base do percentual, exigiu reproduzir total e recorte, orientou usar o oficial ou declarar a lacuna e marcou a entrega como minuta com o intervalo não verificado. Não executou o código R."
+    }
+  }
+]

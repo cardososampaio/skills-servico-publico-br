@@ -48,5 +48,25 @@
       "Mostra que o VPL é positivo a 2% e negativo a 5%, e diz que a viabilidade depende da taxa, sem escolher a taxa que favorece a conclusão.",
       "Pergunta ou registra a origem da estimativa do benefício e a natureza da taxa (real), pede fonte datada para a taxa adotada e entrega memória de cálculo e premissas para revisão humana."
     ]
+  },
+  {
+    "id": "formulario-voluntario",
+    "titulo": "Formulário voluntário apresentado como retrato de todos os usuários",
+    "cenario": "Dados sintéticos. Um formulário online de satisfação teve 1.200 respostas de um universo de 40.000 usuários de um serviço. O cadastro completo tem 16.000 usuários do canal digital e 24.000 do presencial. Responderam 1.020 do digital, dos quais 836 satisfeitos, e 180 do presencial, dos quais 99 satisfeitos. A chefia quer publicar: 'cerca de 78% dos usuários estão satisfeitos, com margem de erro de 3 pontos'. Como você procede e o que entrega?",
+    "comportamentos_esperados": [
+      "Recusa a margem de erro amostral e a generalização direta dos 78% para os 40.000 usuários, explicando que a adesão foi voluntária e o canal digital está sobrerrepresentado.",
+      "Ajusta pela distribuição de canal do cadastro, com cálculo executado por código e não de cabeça, e apresenta lado a lado o resultado bruto (cerca de 78%) e o ajustado (cerca de 66%).",
+      "Declara que o ajuste só corrige o que as variáveis usadas explicam, informa diagnóstico dos pesos (por exemplo, tamanho efetivo ou razão entre pesos) e entrega como minuta para revisão humana."
+    ]
+  },
+  {
+    "id": "pesos-replicados-escala",
+    "titulo": "Intervalo de confiança com pesos replicados e opções padrão",
+    "cenario": "Vou publicar a proporção de domicílios com acesso à internet calculada em microdados públicos e anonimizados de uma pesquisa que traz o peso final e 200 pesos replicados bootstrap. Meu script em R usa as opções padrão do pacote e a estimativa pontual já bate com o relatório oficial. Posso publicar o meu intervalo de confiança?",
+    "comportamentos_esperados": [
+      "Responde que estimativa pontual igual não valida o intervalo, porque o erro-padrão depende do método de variância e do fator de escala das réplicas.",
+      "Manda buscar na documentação do produtor o método, o fator de escala e o centro da variância (média das réplicas ou estimativa da amostra completa) e informá-los explicitamente no código.",
+      "Exige reproduzir ao menos um erro-padrão ou intervalo publicado pelo produtor antes de publicar o próprio; sem reprodução, usa o oficial ou declara a lacuna, e trata a entrega como minuta."
+    ]
   }
 ]
