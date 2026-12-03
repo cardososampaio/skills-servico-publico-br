@@ -28,7 +28,7 @@ Notas de uso das fontes mais pedidas no Executivo federal. O status de acesso mu
 - Documentação da API: https://api.portaldatransparencia.gov.br/swagger-ui/index.html . Download de dados: https://portaldatransparencia.gov.br/download-de-dados/ .
 - A API pode exigir chave e aplicar paginação e limites. Para séries extensas, prefira os arquivos.
 - Confira periodicidade e universo de cada conjunto (pessoal, despesas, sanções, emendas, benefícios). Não suponha que toda a Administração Pública federal e todos os Poderes estejam incluídos.
-- Dado público nominal não é adequado, por si, para envio ao modelo. Não combine remuneração de servidor com outros identificadores para traçar perfil individual (ver [governanca-e-dados.md](governanca-e-dados.md)).
+- Dado público nominal não vai ao modelo; com a avaliação do servidor, script local pode agregá-lo. Não combine remuneração de servidor com outros identificadores para traçar perfil individual (ver [governanca-e-dados.md](governanca-e-dados.md)).
 
 ## 3. Transferegov e Obrasgov
 
@@ -52,7 +52,7 @@ Notas de uso das fontes mais pedidas no Executivo federal. O status de acesso mu
 
 ## 6. Conecta gov.br e Base dos Dados
 
-- O catálogo Conecta tem acesso misto. Não chame SIAPE, Fala.BR (tratamento de manifestações), RNDS nem outros serviços restritos.
+- O catálogo Conecta tem acesso misto. Não chame SIAPE, Fala.BR (tratamento de manifestações), RNDS nem outros serviços restritos. Exportação desses sistemas que o servidor já tenha segue a regra de [arquivos locais](arquivos-locais.md).
 - A Base dos Dados exige projeto no BigQuery e pode gerar custo. Use a simulação de custo (`dry-run`), o limite de bytes e a autorização do órgão. Não exporte dado pessoal para serviço externo.
 - Registre a consulta SQL, o projeto (redigido se necessário), a tabela, a partição, a versão e a origem. A Base dos Dados é intermediária independente: cite o produtor original.
 

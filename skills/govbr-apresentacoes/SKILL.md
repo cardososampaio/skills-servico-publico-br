@@ -35,7 +35,8 @@ abaixo do piso.
    (`gestores`, `tecnico`, `palestra` ou `leitura`). Ver [roteiro e texto](references/roteiro-e-texto.md).
 3. Confirme a origem de cada número: tabela de métricas de uma análise, ou fonte oficial
    com data. Número sem origem não entra; calcule por script antes de montar.
-4. Leia [governança](references/governanca-e-dados.md): dado pessoal não entra em slide.
+4. Leia [governança](references/governanca-e-dados.md). Arquivos anexados ou em pastas são
+   processados por script local quando o servidor avaliar que pode; dado pessoal não entra em slide.
 
 ## Fluxo de trabalho
 

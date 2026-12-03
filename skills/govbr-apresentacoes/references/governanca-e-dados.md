@@ -25,31 +25,40 @@ Classifique o pedido antes de começar. A classe define os controles obrigatóri
 | `consulta` | uma definição, um valor ou um indicador oficial | fonte primária e escopo declarados |
 | `analise` | tratamento, cruzamento, cálculo ou comparação | dados brutos preservados, manifesto e evidência de validação |
 | `produto` | planilha, painel, relatório ou apresentação | controles da análise e conferência do produto final |
-| `alto_risco` | decisão com efeito sobre pessoas, dado sensível ou conclusão causal | revisão humana obrigatória; com dado restrito, não prossiga |
+| `alto_risco` | decisão com efeito sobre pessoas, dado sensível ou conclusão causal | revisão humana obrigatória; dado restrito ou pessoal só com a avaliação do servidor (seção 2) |
 
 Tarefa simples não exige checklist completo. Nunca simule controles que não executou:
 o que não foi verificado é registrado como `nao_verificado`.
 
-## 2. Classes de dado
+## 2. Classes de dado e processamento local
 
-Classifique antes de acessar. Na dúvida, trate como restrito.
+São duas perguntas: o que um script pode processar e o que pode entrar na conversa com o modelo.
 
-| Classe | O que fazer |
-|---|---|
-| Público agregado, sem dado pessoal | Pode ser processado em ambiente autorizado |
-| Público com identificador pessoal (CPF, nome, matrícula, endereço) ou com risco de reidentificação | Não enviar ao modelo. Exige fluxo aprovado, minimizado e com revisão formal |
-| Interno, restrito, sigiloso, sensível ou credencial | Não acessar, não processar e não transmitir. Encaminhar ao responsável |
-| Desconhecido | Tratar como restrito até classificação |
+**Script local: a avaliação é do servidor.** Quem responde pelo trabalho avalia, conforme as
+regras do órgão, se o arquivo pode ser processado na ferramenta e no ambiente em uso. Se
+avaliar que pode, a skill **pode e deve** rodar scripts locais sobre qualquer arquivo anexado
+ou presente em pasta indicada, inclusive microdados e base interna, restrita ou com dado pessoal.
+
+- Se o servidor já disse que avaliou, ou o arquivo não tem sinal de dado pessoal nem de restrição, processe sem pedir nova confirmação.
+- Se houver sinal (identificador, dado sensível, marcação de restrito ou sigiloso) e ele ainda não tiver dito, pergunte uma vez: "Você avaliou e pode processar este arquivo neste ambiente?" Confirmado, rode e não repita a pergunta; negado, entregue o procedimento para o ambiente autorizado.
+- "Local" depende da ferramenta. Em agente no computador ou em servidor do órgão, o script roda ali. Em chat na nuvem, anexar já envia o arquivo ao fornecedor, e o código roda no ambiente dele: diga isso ao pedir a avaliação, se possível antes do anexo.
+- Informação classificada em grau de sigilo segue as normas de segurança do órgão; a avaliação precisa considerar se o ambiente está autorizado para aquele grau.
+
+| Classe do arquivo | Script local | Na conversa com o modelo |
+|---|---|---|
+| Público agregado, sem dado pessoal | Sim | Pode ser lido |
+| Microdado público anonimizado | Sim | Resultados agregados |
+| Interno, restrito, sigiloso, sensível ou com identificador pessoal | Sim, com a avaliação do servidor | Só resultados agregados, sem linhas nem identificadores |
+| Desconhecido | Pergunte antes, se houver sinal | Só resultados agregados |
+| Credencial, senha ou token | Não processar | Nunca |
 
 Regras observáveis:
 
-- Dado público e nominal (remuneração de servidor, beneficiário de programa, paciente)
-  continua sendo dado pessoal. Publicidade não autoriza o envio a modelos externos.
-- Pseudonimização não é anonimização. Células pequenas, cruzamentos e filtros
-  combináveis podem reidentificar. Não há limiar numérico que garanta anonimato.
-- Não insira credencial em prompt, URL, planilha, log ou manifesto. Se receber um dado
-  que não deveria processar, interrompa, informe o canal institucional e não o replique.
-- Não combine identificadores para traçar perfil de pessoa, nem produza ranking individual.
+- Não abra, imprima nem cole linhas de arquivo com dado pessoal ou restrito, nem como amostra. O script lê o arquivo e devolve agregados; para conhecer colunas e categorias, use rotina que informe só nomes e contagens.
+- Dado público e nominal (remuneração de servidor, beneficiário de programa, paciente) continua sendo dado pessoal.
+- Pseudonimização não é anonimização. Células pequenas, cruzamentos e filtros combináveis podem reidentificar. Não há limiar numérico que garanta anonimato.
+- Juntar bases por identificador dentro do script, para produzir agregados, é permitido com a avaliação. Não trace perfil de pessoa nem produza ranking individual.
+- Não insira credencial em prompt, URL, planilha, log ou manifesto. Se encontrar uma, não a use nem a reproduza, e informe.
 
 ## 3. Base legal
 

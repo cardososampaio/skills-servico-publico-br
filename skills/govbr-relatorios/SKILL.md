@@ -38,8 +38,9 @@ texto não tem frase que serviria para qualquer outro assunto.
    só em texto.
 3. Reúna as fontes: tabela de métricas (`metricas-publicacao.csv`), normas com número e
    data, documentos com número SEI. O que não tiver fonte fica fora ou marcado como pendência.
-4. Leia [governança](references/governanca-e-dados.md): dado pessoal e informação
-   restrita não entram sem base legal e sem a classificação do documento.
+4. Leia [governança](references/governanca-e-dados.md). Arquivos anexados ou em pastas são
+   processados por script local quando o servidor avaliar que pode. No documento, dado
+   pessoal e informação restrita só entram com base legal e com a classificação definida.
 
 ## Fluxo de trabalho
 

@@ -1,6 +1,7 @@
 """Ajuste de respostas voluntárias pela composição conhecida da população, sem rede.
 
-Recebe contagens agregadas por célula, nunca registros individuais, e calcula
+Recebe contagens agregadas por célula ("celulas") ou um arquivo local de
+respostas ("arquivo"), que o próprio script agrega sem exibir linhas, e calcula
 pesos por pós-estratificação (totais conjuntos conhecidos) ou raking (só os
 totais de cada variável), com diagnósticos.
 
@@ -18,6 +19,11 @@ não respondeu. Código 0 se a entrada foi válida e calculada; 1 caso contrári
 """
 import json
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import tabela  # noqa: E402
 
 METODOS = ("pos_estratificacao", "raking")
 CELULA_PEQUENA = 30
@@ -70,6 +76,41 @@ def ler_celulas(celulas, variaveis, conferidas):
     if not saida:
         raise ValueError("celulas: nenhum respondente")
     return saida
+
+
+def agregar_arquivo(config, variaveis, conferidas, pasta):
+    """Lê as respostas no ambiente local e devolve só contagens por célula."""
+    if not isinstance(config, dict):
+        raise ValueError("arquivo: informe um objeto com caminho, desfecho e valores_caso")
+    extras = set(config) - {"caminho", "desfecho", "valores_caso", "separador", "codificacao", "planilha"}
+    if extras:
+        raise ValueError(f"arquivo: campos desconhecidos {sorted(extras)}")
+    casos = config.get("valores_caso")
+    if not config.get("caminho") or not config.get("desfecho") or not isinstance(casos, list) or not casos:
+        raise ValueError("arquivo: informe caminho, desfecho e a lista valores_caso")
+    casos = {tabela.categoria(v) for v in casos}
+    nomes = variaveis + conferidas
+    tabela.recusar_identificadores(nomes + [config["desfecho"]])
+    caminho = Path(config["caminho"])
+    caminho = caminho if caminho.is_absolute() else Path(pasta) / caminho
+    somas, lidas, excluidas = {}, 0, 0
+    with tabela.ler(caminho, config.get("separador"), config.get("codificacao", "utf-8-sig"),
+                    config.get("planilha")) as (colunas, linhas):
+        posicoes = tabela.indices(colunas, nomes + [config["desfecho"]])
+        for linha in linhas:
+            lidas += 1
+            valores = [tabela.categoria(linha[i]) if i < len(linha) else "" for i in posicoes]
+            if not all(valores):
+                excluidas += 1
+                continue
+            chave = tuple(valores[:-1])
+            if chave not in somas and len(somas) >= tabela.MAXIMO_GRUPOS:
+                raise ValueError("células demais: revise as variáveis de ajuste")
+            soma = somas.setdefault(chave, [0, 0])
+            soma[0] += 1
+            soma[1] += valores[-1] in casos
+    celulas = [{**dict(zip(nomes, chave)), "n": n, "casos": c} for chave, (n, c) in somas.items()]
+    return celulas, {"linhas_lidas": lidas, "linhas_excluidas_por_vazio": excluidas}
 
 
 def agrupar(celulas, variaveis):
@@ -194,11 +235,12 @@ def cenarios(grupos, pesos, populacao_total, deltas):
     return saida
 
 
-def avaliar(entrada):
+def avaliar(entrada, pasta="."):
     try:
         if not isinstance(entrada, dict):
             raise ValueError("entrada: informe um objeto JSON")
-        extras = set(entrada) - {"metodo", "variaveis", "celulas", "populacao", "conferencia", "cenarios_pp"}
+        extras = set(entrada) - {"metodo", "variaveis", "celulas", "arquivo", "populacao", "conferencia",
+                                 "cenarios_pp"}
         if extras:
             raise ValueError(f"campos desconhecidos: {sorted(extras)}")
         metodo, variaveis = entrada.get("metodo"), entrada.get("variaveis")
@@ -214,7 +256,12 @@ def avaliar(entrada):
         reservados = {"n", "casos", "total"} & (set(variaveis) | set(conferencia))
         if reservados:
             raise ValueError(f"nomes reservados usados como variável: {sorted(reservados)}")
-        celulas = ler_celulas(entrada.get("celulas"), variaveis, list(conferencia))
+        origem, brutas = None, entrada.get("celulas")
+        if "arquivo" in entrada:
+            if "celulas" in entrada:
+                raise ValueError("informe celulas ou arquivo, não os dois")
+            brutas, origem = agregar_arquivo(entrada["arquivo"], variaveis, list(conferencia), pasta)
+        celulas = ler_celulas(brutas, variaveis, list(conferencia))
         grupos = agrupar(celulas, variaveis)
         ajuste = pos_estratificar if metodo == "pos_estratificacao" else rake
         pesos, populacao = ajuste(grupos, variaveis, entrada.get("populacao"))
@@ -241,6 +288,12 @@ def avaliar(entrada):
             avisos.append(f"{len(pequenas)} célula(s) com menos de {CELULA_PEQUENA} respondentes: pesos "
                           "instáveis; avalie também o risco de reidentificação antes de divulgar.")
 
+        if origem and origem["linhas_excluidas_por_vazio"]:
+            avisos.append(f"{origem['linhas_excluidas_por_vazio']} linha(s) sem desfecho ou sem variável ficaram "
+                          "fora: informe quantas e avalie se diferem das demais.")
+        if origem and not casos:
+            avisos.append("Nenhuma linha com os valores_caso informados: confira a grafia das categorias.")
+
         resultado = {
             "ok": True, "problemas": [], "metodo": metodo, "variaveis": variaveis,
             "bruto": {"proporcao": round(bruto, 6), "casos": casos, "respondentes": n},
@@ -258,6 +311,8 @@ def avaliar(entrada):
             "limites_sem_suposicao": {"minimo": round(casos / populacao, 6),
                                       "maximo": round((casos + populacao - n) / populacao, 6)},
         }
+        if origem:
+            resultado["origem"] = origem
         if conferencia:
             resultado["conferencia"] = conferir(celulas, pesos, variaveis, conferencia, populacao)
         deltas = entrada.get("cenarios_pp")
@@ -271,7 +326,7 @@ def avaliar(entrada):
                 resultado["cenarios"] = cenarios(grupos, pesos, populacao, deltas)
         resultado["avisos"] = avisos
         return resultado
-    except (ValueError, TypeError, AttributeError) as erro:
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as erro:
         return {"ok": False, "problemas": [str(erro)]}
 
 
@@ -286,7 +341,7 @@ def principal(argv=None):
     except (OSError, ValueError) as erro:
         print(json.dumps({"ok": False, "problemas": [f"entrada ilegível: {erro}"]}, ensure_ascii=False))
         return 1
-    resultado = avaliar(entrada)
+    resultado = avaliar(entrada, Path(argv[0]).resolve().parent)
     print(json.dumps(resultado, ensure_ascii=False, indent=2))
     return 0 if resultado["ok"] else 1
 

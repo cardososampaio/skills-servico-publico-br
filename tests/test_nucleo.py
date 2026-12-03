@@ -3,6 +3,8 @@
     py -m unittest discover -s tests -v
 """
 import hashlib
+import io
+import contextlib
 import json
 import sys
 import tempfile
@@ -120,9 +122,17 @@ class ValidarCsv(unittest.TestCase):
         p = self.write("x.csv", "id,valor,valor\n00000000E08G12,0,1\n")
         self.assertFalse(validar_csv.validar(p, self.contrato)["ok"])
 
-    def test_classificacao_nao_autorizada(self):
-        with self.assertRaises(ValueError):
-            validar_csv.validar("x.csv", {**self.contrato, "classification": "restrito"})
+    def test_arquivo_com_dado_pessoal_ou_restrito_e_validado_sem_exibir_valores(self):
+        p = self.write("x.csv", "id,valor\n00000000E08G12,segredo\n00000000000100,1\n")
+        for classe in ("restrito", "pessoal", "interno"):
+            r = validar_csv.validar(p, {**self.contrato, "classification": classe})
+            self.assertEqual(r["contagens"], {"tipo": 1})
+            self.assertNotIn("segredo", str(r))
+
+    def test_classificacao_ausente_ou_desconhecida_e_recusada(self):
+        for classe in (None, "qualquer"):
+            with self.assertRaises(ValueError):
+                validar_csv.validar("x.csv", {**self.contrato, "classification": classe})
 
 
 class Manifesto(CasoBase):
@@ -162,6 +172,61 @@ class Manifesto(CasoBase):
     def test_consulta_com_segredo_rejeitada(self):
         with self.assertRaises(ValueError):
             manifesto.entrada(self.write("a.txt", "a"), self.root, "https://example.org/d?token=x", "p", "q", "raw")
+
+    def test_arquivo_local_dispensa_endereco_na_web(self):
+        p = self.write("formulario.xlsx", "bytes quaisquer")
+        registro = manifesto.entrada(p, self.root, classificacao="pessoal", descricao="exportação do setor")
+        self.assertEqual((registro["origin"], registro["source_url"]), ("arquivo_local", None))
+        caminho = self.root / "manifesto.json"
+        dados = manifesto.adicionar(caminho, registro, "r1")
+        self.assertEqual(dados["classification"], "pessoal")
+        self.assertTrue(manifesto.verificar(self.root, dados)["ok"], manifesto.verificar(self.root, dados))
+        p.write_text("alterado", encoding="utf-8")
+        self.assertFalse(manifesto.verificar(self.root, dados)["ok"])
+
+    def test_anexo_sem_classificacao_declarada_e_nao_informada(self):
+        registro = manifesto.entrada(self.write("a.pdf", "x"), self.root, origem="anexo")
+        self.assertEqual((registro["origin"], registro["classification"]), ("anexo", "nao_informada"))
+
+    def test_origem_local_nao_aceita_url_e_url_continua_exigindo_https(self):
+        p = self.write("a.txt", "a")
+        for campos in ({"url": "https://example.org/d", "origem": "arquivo_local"},
+                       {"url": "http://example.org/d"}, {"origem": "url"}):
+            with self.assertRaises(ValueError):
+                manifesto.entrada(p, self.root, **campos)
+
+    def test_manifesto_antigo_sem_campo_de_origem_continua_valido(self):
+        p, registro = self.registrar()
+        antigo = {k: v for k, v in registro.items() if k not in ("origin", "origin_note", "classification")}
+        self.assertTrue(manifesto.verificar(self.root, self.dados(p, antigo))["ok"])
+
+    def test_classificacoes_diferentes_viram_mista(self):
+        caminho = self.root / "manifesto.json"
+        _, publico = self.registrar()
+        manifesto.adicionar(caminho, publico, "r")
+        local = manifesto.entrada(self.write("b.csv", "b"), self.root, classificacao="interno")
+        dados = manifesto.adicionar(caminho, local, "r")
+        self.assertEqual(dados["classification"], "mista")
+        self.assertTrue(manifesto.verificar(self.root, dados)["ok"])
+
+    def test_pasta_registra_todos_os_arquivos_sem_listar_nomes(self):
+        pasta = self.root / "dados"
+        (pasta / "sub").mkdir(parents=True)
+        (pasta / "maria_silva.csv").write_text("a", encoding="utf-8")
+        (pasta / "sub" / "b.docx").write_bytes(b"\x00\x01")
+        saida = io.StringIO()
+        with contextlib.redirect_stdout(saida), self.assertRaises(SystemExit) as fim:
+            manifesto.principal(["criar", str(pasta)])
+        self.assertEqual(fim.exception.code, 0, saida.getvalue())
+        self.assertNotIn("maria_silva", saida.getvalue())
+        dados = json.loads((pasta / "manifesto.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(i["path"] for i in dados["files"]), ["maria_silva.csv", "sub/b.docx"])
+        self.assertTrue(manifesto.verificar(pasta, dados)["ok"])
+        repetido = manifesto.adicionar_pasta(pasta / "manifesto.json", pasta, pasta, "r")
+        self.assertEqual((repetido["novos"], repetido["ja_registrados"]), (0, 2))
+        (pasta / "maria_silva.csv").write_text("mudou", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            manifesto.adicionar_pasta(pasta / "manifesto.json", pasta, pasta, "r")
 
     def test_adicionar_em_manifesto_novo_e_repetido(self):
         p, registro = self.registrar()

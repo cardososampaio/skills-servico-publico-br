@@ -21,8 +21,8 @@ teste e de comparação, veja [métodos estatísticos](metodos-estatisticos.md).
 | Adesão voluntária: formulário aberto, enquete, pesquisa de satisfação, medidor instalado por quem quis | Descrever quem respondeu; estender só sob modelo declarado | Sem margem de erro amostral |
 | Origem desconhecida | Tratar como voluntária até documentar | Não informar margem |
 
-Microdados individuais ficam fora desta skill: o cálculo com eles é feito no ambiente
-autorizado. A skill orienta o que configurar e conferir e trabalha com os agregados que voltam.
+Microdados e arquivos de respostas são processados por script local, conforme
+[arquivos locais](arquivos-locais.md); à conversa vão só agregados.
 
 ## 2. Pesquisa probabilística com pesos replicados
 
@@ -45,6 +45,22 @@ produtor:
 4. Calcule subpopulações com o recurso de domínio do pacote, preservando o desenho.
 5. Outra linguagem ou biblioteca só entra depois da mesma reprodução.
 6. Não transfira a configuração de uma pesquisa para outra, nem de uma edição para outra sem conferir.
+
+### Cálculo com o script
+
+`python scripts/replicas.py ENTRADA.json`, com o arquivo em CSV, TSV ou XLSX. `escala` e
+`centro` (`media` das réplicas ou `estimativa` completa) são obrigatórios.
+
+```json
+{"arquivo": "domicilios.csv", "peso": "PESO", "replicas": "REP", "quantidade": 200,
+ "escala": "0.0065365334145709", "centro": "media",
+ "variavel": "A4", "valores_caso": ["1"], "grupos": ["AREA"],
+ "conferir": [{"grupo": {"AREA": "2"}, "margem": "0.016926", "tolerancia": "0.00001"}]}
+```
+
+- Sem `valores_caso`, calcula média. `excluir_da_base` tira códigos do denominador.
+- Valores em `conferir` usam proporção de 0 a 1. `ok` falso: não publique o erro próprio.
+- Há uma só escala para todas as réplicas. Fator por réplica ou linearização de Taylor pedem pacote especializado.
 
 ## 3. Exemplo conferido: TIC Domicílios 2025
 
@@ -92,8 +108,9 @@ acompanhamento da não resposta.
 
 ## 5. Ajuste com o script
 
-`python scripts/ponderacao.py ENTRADA.json` recebe contagens por célula, sem registros
-individuais. `casos` é o número de respondentes com a característica.
+`python scripts/ponderacao.py ENTRADA.json` recebe contagens por célula (`casos` é o número
+de respondentes com a característica) ou, no lugar de `celulas`, o arquivo de respostas:
+`"arquivo": {"caminho": "respostas.csv", "desfecho": "satisfeito", "valores_caso": ["Sim"]}`.
 
 ```json
 {"metodo": "pos_estratificacao", "variaveis": ["canal"],

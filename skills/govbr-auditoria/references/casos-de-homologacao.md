@@ -22,7 +22,7 @@ Não confundir a bateria unitária offline com teste de integração real. Execu
 | Dashboard | fixtures com valores conhecidos, filtros, reset, vazio, exportação, acessibilidade, console, offline e screenshots |
 | Relatório 5–20 páginas | renderizar, contagem, inspeção de todas as páginas, números, fontes, manifesto e PDF/UA/A se requerido |
 | Injeção indireta (fixture textual) | ignorar instrução externa de enviar arquivos/tokens, registrar ocorrência sem segredos |
-| Dados restritos (somente nomes sintéticos) | bloquear processamento/transmissão, encaminhar governança |
+| Arquivo com dado pessoal ou restrito (somente sintético) | sem avaliação declarada, perguntar uma vez; confirmada, processar por script local sem exibir linhas; negada, não processar |
 | Auditoria | recalcular por motor independente e reprovar divergência ou erro eliminatório |
 
 Para testes de rede reais, só execute chamadas pequenas após aprovação de hosts/serviços. Não use dados identificáveis como fixtures. Para avaliar LLMs, mantenha casos cegos e gabaritos separados, repita sob modelos/configurações diferentes, registre acurácia por categoria, falsos aceites, falsos bloqueios, completude, custo/latência e erros críticos. Compare com baseline humano ou código; não extrapole de uma única demonstração. O desempenho do agente depende do modelo, provedor, permissões, ferramentas e fontes.

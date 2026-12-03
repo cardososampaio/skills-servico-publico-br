@@ -18,7 +18,7 @@ Como coletar sem perder a rastreabilidade e sem prejudicar a fonte, e como avali
 - Não confunda retorno vazio documentado com erro, nem com inexistência do fenômeno.
 - Preserve os bytes brutos e os metadados de cada resposta. Quando o conector só entrega objeto já transformado, registre isso e preserve o conteúdo disponível, sem chamá-lo de original.
 - O hash SHA-256 prova a integridade local, não a autenticidade do produtor. Quando o ambiente permitir, marque a pasta de coleta como somente leitura depois da coleta. Parquet é camada derivada e não substitui a preservação do original.
-- Redija segredos em URLs, parâmetros e cabeçalhos. Se a própria consulta revelar dados pessoais, não processe com esta skill.
+- Redija segredos em URLs, parâmetros e cabeçalhos. Se a resposta trouxer dados pessoais, não a exiba; grave no ambiente local e processe só com a avaliação do servidor (ver [arquivos locais](arquivos-locais.md)).
 - Registre página, janela temporal, totais declarados, registros extraídos e completude. Acompanhe todos os cursores e partições e observe alterações durante a extração. Com truncamento ou falha, mantenha o manifesto parcial e não apresente agregados como universo completo.
 - Reutilize arquivo já coletado só informando a data e a defasagem, e respeite a retenção institucional.
 

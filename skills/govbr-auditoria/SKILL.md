@@ -18,7 +18,7 @@ Para produzir ou corrigir a análise original, use `govbr-dados`. Devolva achado
 
 ## Antes de começar
 
-Leia a [governança](references/governanca-e-dados.md). Identifique escopo, versão, artefatos, fórmulas, fontes autorizadas e quem produziu. Declare autorrevisão se o mesmo contexto ou a mesma implementação produziu e verificou o resultado. Se faltar evidência indispensável, registre o impedimento.
+Leia a [governança](references/governanca-e-dados.md). Com a avaliação do servidor, audite por script local os arquivos anexados ou em pastas, inclusive internos, restritos ou com dado pessoal, sem levar linhas à conversa. Identifique escopo, versão, artefatos, fórmulas, fontes autorizadas e quem produziu. Declare autorrevisão se o mesmo contexto ou a mesma implementação produziu e verificou o resultado. Se faltar evidência indispensável, registre o impedimento.
 
 ## Fluxo de trabalho
 

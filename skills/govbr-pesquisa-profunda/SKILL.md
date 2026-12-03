@@ -19,9 +19,9 @@ Use quando uma resposta para o serviço público depender de comparar fontes, di
 
 ## Antes de começar
 
-Leia [governança e dados](references/governanca-e-dados.md). Classifique a demanda como `consulta`, `analise`, `produto` ou `alto_risco`, e classifique os dados antes de acessar. Confirme a finalidade, a pergunta, o período, o território, a população ou unidade de análise e a data de corte. Se faltar uma definição que mude a conclusão, peça somente a informação necessária. Se os dados forem desconhecidos, trate-os como restritos até a classificação.
+Leia [governança e dados](references/governanca-e-dados.md). Classifique a demanda como `consulta`, `analise`, `produto` ou `alto_risco`, e classifique os dados antes de acessar. Confirme a finalidade, a pergunta, o período, o território, a população ou unidade de análise e a data de corte. Se faltar uma definição que mude a conclusão, peça somente a informação necessária.
 
-Use apenas ferramentas autorizadas e fontes públicas adequadas. Com dados restritos, interrompa e encaminhe ao responsável. Dados públicos com identificadores pessoais ficam fora do modelo: se um fluxo aprovado exigir tratamento, use script local em ambiente autorizado e compartilhe apenas agregados que não permitam reidentificação. Conclusão causal ou decisão com efeito sobre pessoas exige revisão humana.
+Use ferramentas autorizadas e fontes adequadas. Arquivos anexados ou em pastas, inclusive internos, restritos ou com dado pessoal, podem e devem ser processados por script local quando o servidor avaliar que pode; havendo sinal de dado pessoal ou restrito sem essa avaliação, pergunte uma vez. Identificadores e linhas não entram na conversa: compartilhe só agregados. Conclusão causal ou decisão com efeito sobre pessoas exige revisão humana.
 
 ## Fluxo de trabalho
 

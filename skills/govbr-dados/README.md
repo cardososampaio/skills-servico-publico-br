@@ -15,6 +15,7 @@ escolher, instalar e acompanhar o uso.
 - Baixar arquivos abertos, consultar APIs públicas de leitura, validar bases e cruzar tabelas.
 - Calcular indicadores e montar planilha, gráfico ou painel com dados agregados.
 - Saber o que uma pesquisa, amostra ou formulário permite afirmar.
+- Analisar arquivos que você já tem, anexados ou numa pasta.
 - Avaliar uma política antes da decisão (diagnóstico, público, cobertura, linha de base, custo) ou depois da implementação (resultados, impacto, retorno econômico, eficiência).
 
 ## Quando não usar
@@ -25,6 +26,14 @@ escolher, instalar e acompanhar o uso.
 | Revisão de literatura científica | `govbr-busca-academica` |
 | Pergunta documental ou normativa com divergência de fontes | `govbr-pesquisa-profunda` |
 | Consulta autenticada, escrita em sistema, perfil individual ou decisão sobre pessoas | Canal institucional apropriado |
+
+## Seus arquivos
+
+Você avalia se o arquivo pode ser processado na ferramenta que está usando. Avaliando que pode, a
+skill roda scripts locais sobre ele, inclusive microdados e bases internas, restritas ou com dado
+pessoal, e traz para a conversa só totais. Se ela notar sinal de dado pessoal e você ainda não tiver
+dito que avaliou, pergunta uma vez. Em chat na nuvem, lembre que anexar já envia o arquivo ao
+fornecedor. Detalhes em [arquivos locais](references/arquivos-locais.md).
 
 ## Exemplos de pedido
 
@@ -78,7 +87,9 @@ Execute a partir desta pasta. Todos devolvem código 0 quando a checagem passa e
 |---|---|
 | `baixar.py` | Baixar URL pública com limite de tamanho, tipo esperado e hash |
 | `paginacao.py` | Conferir sequência, repetição e totais de páginas de API |
-| `manifesto.py` | Registrar e verificar a integridade dos arquivos coletados |
+| `perfil_arquivo.py` | Descrever colunas e sinais de dado pessoal sem exibir registros |
+| `manifesto.py` | Registrar origem e integridade de qualquer arquivo, baixado, local ou anexado |
+| `replicas.py` | Estimativa e erro com pesos replicados, conferindo o publicado |
 | `validar_csv.py` | Validar um CSV contra um contrato de colunas |
 | `conciliar.py` | Comparar as métricas do produtor com as de um recálculo |
 | `indicadores.py` | Funções de razão, deflação, variação e diagnóstico de junção |
@@ -91,6 +102,9 @@ python scripts/validar_csv.py DADOS.csv CONTRATO.json
 python scripts/conciliar.py PRODUTOR.csv REVISOR.csv --tolerancias TOLERANCIAS.json
 python scripts/retorno_economico.py ENTRADA.json
 python scripts/ponderacao.py ENTRADA.json
+python scripts/replicas.py ENTRADA.json
+python scripts/perfil_arquivo.py respostas.xlsx
+python scripts/manifesto.py criar PASTA --classificacao interno
 ```
 
 Exemplo de entrada do `retorno_economico.py` (números como texto decimal; a posição na lista é o ano):
@@ -115,13 +129,13 @@ Um exemplo completo, da coleta à planilha, está em
 
 ## Conteúdo da pasta
 
-- `references/`: fontes oficiais, ingestão e API, qualidade e junções, métodos estatísticos, amostras e pesquisas, avaliação de políticas, semântica por domínio, painéis, acessibilidade e governança.
+- `references/`: arquivos locais, fontes oficiais, ingestão e API, qualidade e junções, métodos estatísticos, amostras e pesquisas, avaliação de políticas, semântica por domínio, painéis, acessibilidade e governança.
 - `assets/`: modelos de contrato de dados e de tabela de métricas.
 - `scripts/` e `tests/`: código e testes.
 - `evals/`: sete casos de avaliação de comportamento. Os dois sobre amostras têm execução registrada, com e sem a skill, em `evals/registro.json`.
 
 ## Limites
 
-A skill não calcula variância de desenhos amostrais nem processa microdados individuais: orienta a configuração e confere os agregados. Funções de fronteira de eficiência (DEA, SFA) e estimadores causais com inferência estatística
+Dos desenhos amostrais, a skill calcula só o de pesos replicados com escala única; linearização por estrato e conglomerado pede pacote especializado. Funções de fronteira de eficiência (DEA, SFA) e estimadores causais com inferência estatística
 não estão implementados: dependem de pacotes do Perfil Estendido e de análise especializada.
 A skill não declara aprovação nem conformidade.

@@ -31,7 +31,7 @@ diferença observada, nunca em efeito ou impacto.
 
 Antes de propor um método, confira se existem:
 
-- microdados ou agregados no nível em que a política atua, com acesso autorizado;
+- microdados ou agregados no nível em que a política atua, disponíveis para processamento;
 - identificação de quem foi atendido e de quando começou o atendimento (regra, data e mudanças de regra);
 - linha de base comparável para tratados e comparação;
 - uma fonte de variação plausível: sorteio, piloto, implantação escalonada, corte de elegibilidade, regra externa;
@@ -39,8 +39,8 @@ Antes de propor um método, confira se existem:
 
 Se faltar algo essencial, registre a avaliação de impacto como inviável com os dados
 disponíveis, diga o que precisaria existir e ofereça a avaliação descritiva cabível.
-Microdados individuais ficam fora desta skill: o cálculo com eles é feito no fluxo
-institucional autorizado e só agregados liberados voltam para a análise.
+Com a avaliação do servidor, microdados são processados por script local, conforme
+[arquivos locais](arquivos-locais.md); à conversa vão só agregados.
 
 ## 3. Métodos e premissas
 

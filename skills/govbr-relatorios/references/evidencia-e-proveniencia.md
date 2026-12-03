@@ -85,18 +85,24 @@ Regras:
 
 ## 5. Manifesto
 
-O manifesto lista os arquivos do projeto com hash, tamanho, origem e data. Crie e
-verifique com `manifesto.py`:
+O manifesto lista os arquivos com hash, tamanho, origem, classificação e data. Aceita
+qualquer arquivo, de qualquer formato: baixado de endereço público, presente em pasta ou
+anexado. Crie e verifique com `manifesto.py`:
 
 ```
-python manifesto.py criar raw/dados.json --raiz PROJETO --url https://exemplo.gov.br/api \
-    --periodo 2025 --consulta "pagina=1" --papel raw --run-id IDENTIFICADOR
+python manifesto.py criar raw/dados.json --raiz PROJETO --url https://exemplo.gov.br/api --periodo 2025
+python manifesto.py criar PASTA_OU_ARQUIVO --descricao "exportação do setor" --classificacao pessoal
 python manifesto.py verificar PROJETO PROJETO/manifesto.json --exigir-completo
 ```
 
 - O hash comprova que o arquivo local não mudou desde o registro. Não comprova
   autenticidade do produtor nem completude da coleta.
-- `source_url` é HTTPS, sem consulta e sem credencial. Os parâmetros vão em
+- Sem `--url`, a origem é `arquivo_local` (`--origem anexo` para anexo) e a classificação
+  fica `nao_informada` até ser declarada. Anexo que o ambiente não expõe como arquivo não
+  tem hash: registre a descrição e declare a lacuna.
+- Informar uma pasta registra todos os arquivos dela, e a saída traz só contagens. Sem
+  `--raiz`, a raiz é a própria pasta, ou a do arquivo, e o manifesto é gravado nela.
+- `source_url`, quando houver, é HTTPS, sem consulta e sem credencial. Os parâmetros vão em
   `query_redacted`, com segredo ocultado.
 - A completude (`complete`, `partial`, `unknown`) é uma declaração. Coleta parcial não
   é apresentada como universo completo.

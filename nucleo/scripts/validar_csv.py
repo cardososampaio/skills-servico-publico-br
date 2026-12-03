@@ -9,6 +9,10 @@ Regras que o agente costuma esquecer, e que o script aplica:
   - valores monetários não aceitam notação científica nem "NaN";
   - chave primária duplicada ou faltante é erro, não aviso.
 
+O relatório traz tipo de problema, coluna e número da linha, nunca o valor.
+Arquivo interno, restrito ou com dado pessoal é validado quando o servidor
+avaliar que pode; o contrato declara a classificação.
+
 Tipos: string, integer, decimal (ponto decimal, sem separador de milhar),
 date (AAAA-MM-DD) e boolean (true/false). O contrato é um JSON; use como
 modelo assets/contrato-dados.json da skill que acompanha este script.
@@ -22,6 +26,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 TIPOS = ("string", "integer", "decimal", "date", "boolean")
+CLASSIFICACOES = ("publico_agregado_nao_pessoal", "publico_microdado_anonimizado", "interno", "restrito",
+                  "pessoal", "sigiloso", "nao_informada")
 PADRAO_INTEIRO = re.compile(r"[+-]?[0-9]+")
 PADRAO_DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)")
 PADRAO_DATA = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -55,10 +61,9 @@ def _vazio(valor, espec):
 
 def validar(caminho, contrato):
     """Devolve um dicionário com ok, linhas, contagens por tipo de problema e
-    exemplos. Só dados públicos agregados entram neste script: dado com
-    identificador pessoal exige fluxo próprio."""
-    if contrato.get("classification") != "publico_agregado_nao_pessoal":
-        raise ValueError("Classificação não autorizada para este script")
+    exemplos sem valores."""
+    if contrato.get("classification") not in CLASSIFICACOES:
+        raise ValueError(f"Declare a classificação do arquivo: {', '.join(CLASSIFICACOES)}")
     colunas = contrato["columns"]
     chaves = contrato["primary_key"]
     if not colunas or not chaves or len(set(chaves)) != len(chaves) or not set(chaves) <= set(colunas):
