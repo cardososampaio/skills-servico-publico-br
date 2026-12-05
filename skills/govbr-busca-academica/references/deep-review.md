@@ -60,4 +60,6 @@ PRISMA-S ajuda a relatar consultas, fontes e procedimentos. PRISMA 2020 ajuda a 
 
 Salvar plano, registros, matriz e decisões. Retomar consultas incompletas e o que ficou pendente, sem repetir buscas já concluídas no mesmo recorte. Ao mudar plano ou período, criar uma execução identificada como atualização.
 
+Encerrar não é ter executado as fontes do plano: é ter rodadas sucessivas sem literatura nova que mude a síntese, com contraevidências buscadas, contradições investigadas e lacunas avaliadas. Se a busca encerrar por indisponibilidade de bases ou esgotamento de recursos, a entrega é parcial quando a cobertura ficar comprometida, com o que falta e a diligência que permitiria concluir. Critérios completos em [regras e modos](regras-e-modos.md#encerramento-e-oferta-de-pdfs).
+
 Se a busca não puder sustentar o relatório, entregar diagnóstico verificável e síntese limitada. Preservar arquivos e indicar exatamente o que falta. Não apresentar essa entrega como revisão aprofundada concluída.

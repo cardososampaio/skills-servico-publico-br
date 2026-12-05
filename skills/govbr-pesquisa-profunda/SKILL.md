@@ -23,6 +23,14 @@ Leia [governança e dados](references/governanca-e-dados.md). Classifique a dema
 
 Use ferramentas autorizadas e fontes adequadas. Arquivos anexados ou em pastas, inclusive internos, restritos ou com dado pessoal, podem e devem ser processados por script local quando o servidor avaliar que pode; havendo sinal de dado pessoal ou restrito sem essa avaliação, pergunte uma vez. Identificadores e linhas não entram na conversa: compartilhe só agregados. Conclusão causal ou decisão com efeito sobre pessoas exige revisão humana.
 
+### Nível de conferência
+
+- **Consulta simples** (um valor ou uma norma na fonte primária): confira a fonte, registre origem, escopo e data de acesso e responda. Não peça aprovação para abrir a fonte nem para declarar a lacuna.
+- **Trabalho profissional** (minuta com triangulação): siga o fluxo, valide o registro de afirmações e entregue como minuta. A revisão humana é do conteúdo, não de cada consulta feita no caminho.
+- **Tarefa de risco elevado** (conclusão causal, decisão com efeito sobre pessoas, interpretação normativa com efeito prático): revisão humana antes de concluir; não entregue a conclusão como definitiva.
+
+Decisões reversíveis e de baixo risco, como escolher a rota de busca, ampliar termos ou trocar a fonte secundária, não dependem de aprovação constante: decida, registre na trilha e siga. Onde houver bifurcação real, decida por condição, ação, verificação e alternativa em caso de falha. Por exemplo, se a fonte primária recusar acesso, registre `bloqueado`, busque outra publicação oficial e, sem ela, declare a lacuna.
+
 ## Fluxo de trabalho
 
 1. **Delimite a busca.** Divida a pergunta em afirmações que precisariam ser demonstradas. Priorize o produtor oficial e use o [registro de fontes](references/fontes-oficiais.csv) para escolher a rota. Registre consultas, filtros, recortes, datas e lacunas conforme [estratégia de busca e triangulação](references/busca-e-triangulacao.md).
@@ -37,7 +45,7 @@ Use ferramentas autorizadas e fontes adequadas. Arquivos anexados ou em pastas, 
    ```
 
    Use somente o primeiro comando se scripts puderem acessar a rede. No Perfil Núcleo, use a versão `--offline` para a forma da URL e consulte a fonte pela ferramenta autorizada ou pelo arquivo exportado. Em bibliografia com DOI, forneça `doi,titulo,ano` de um registro de base; use `--offline` quando não houver rede. Endereço acessível, DOI compatível e afirmação sustentada são verificações distintas; veja [credibilidade e verificação](references/credibilidade-e-verificacao.md).
-5. **Valide o registro e redija a resposta.** Use `python scripts/registro_afirmacoes.py evidence/afirmacoes.json`. A saída JSON aponta problemas de forma pelo índice. Código `0` indica que o registro passou na conferência formal; código `1` indica pendência, inclusive afirmação central sem status `verificado`. Corrija o que tiver evidência; preserve a lacuna quando faltar. Só apresente conclusão central sustentada pelo conteúdo da fonte conferida.
+5. **Valide o registro e redija a resposta.** Use `python scripts/registro_afirmacoes.py evidence/afirmacoes.json`. A saída JSON aponta problemas de forma pelo índice. Código `0` indica que o registro passou na conferência formal; código `1` indica pendência, inclusive afirmação central sem status `verificado`. Corrija o que tiver evidência; preserve a lacuna quando faltar. Só apresente conclusão central sustentada pelo conteúdo da fonte conferida. Se houver coleta ou análise, crie o manifesto com `python scripts/manifesto.py criar PASTA_OU_ARQUIVO --raiz PROJETO` e concilie valores recalculados com `python scripts/conciliar.py PRODUTOR.csv REVISOR.csv --tolerancias TOLERANCIAS.json`, com tolerância justificada por métrica. Encerre conforme [Quando encerrar](references/busca-e-triangulacao.md#quando-encerrar): ter consultado as fontes planejadas não basta; avalie cobertura, contribuição das últimas rodadas e suficiência das evidências, e declare a entrega como parcial quando indisponibilidade ou esgotamento de recursos comprometer a cobertura.
 
 ## Regras
 
@@ -48,7 +56,7 @@ Use ferramentas autorizadas e fontes adequadas. Arquivos anexados ou em pastas, 
 
 ## Entrega e revisão humana
 
-Entregue uma **minuta para revisão humana** com resposta direta ou lacuna central, recorte, fontes com trechos localizáveis, contradições, verificações feitas e pendentes, registro de afirmações e data das consultas. Informe o uso de IA conforme as orientações do órgão e anexe a trilha de busca; quando houver coleta ou análise, inclua o manifesto e a evidência de validação aplicável. Diga qual aspecto precisa de revisão: por exemplo, vigência e interpretação normativa, comparabilidade de números ou risco de reidentificação. Confirme com a unidade demandante quem revisa, quando isso não estiver definido.
+Entregue uma **minuta para revisão humana** com resposta direta ou lacuna central, recorte, fontes com trechos localizáveis, contradições, verificações feitas e pendentes, registro de afirmações e data das consultas. Use [o modelo de minuta](assets/modelo-minuta.md), [o modelo de trilha de busca](assets/modelo-trilha-busca.csv) e [o registro de exemplo](assets/afirmacoes-exemplo.json) como ponto de partida. Informe o uso de IA conforme as orientações do órgão e anexe a trilha de busca; quando houver coleta ou análise, inclua o manifesto e a evidência de validação aplicável. Diga qual aspecto precisa de revisão: por exemplo, vigência e interpretação normativa, comparabilidade de números ou risco de reidentificação. Confirme com a unidade demandante quem revisa, quando isso não estiver definido.
 
 A minuta não declara aprovação, homologação, conformidade, parecer jurídico ou decisão individual. Se a questão central ficar sem evidência suficiente, entregue o resultado como parcial, identifique o que falta e indique a diligência que permitiria concluir.
 

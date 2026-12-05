@@ -1,0 +1,62 @@
+[
+  {
+    "record_id": "Rbfef98f9b69493be",
+    "missing_fields": [
+      "doi"
+    ],
+    "metadata_conflicts": [],
+    "reading_level": "metadata"
+  },
+  {
+    "record_id": "R6ea239ba4790e3d3",
+    "missing_fields": [
+      "doi"
+    ],
+    "metadata_conflicts": [],
+    "reading_level": "metadata"
+  },
+  {
+    "record_id": "R5c236cff36199960",
+    "missing_fields": [
+      "abstract"
+    ],
+    "metadata_conflicts": [],
+    "reading_level": "metadata"
+  },
+  {
+    "record_id": "Rbbbcd5899484f3fe",
+    "missing_fields": [
+      "abstract"
+    ],
+    "metadata_conflicts": [],
+    "reading_level": "metadata"
+  },
+  {
+    "record_id": "R8c875555540a9eb7",
+    "missing_fields": [
+      "authors",
+      "abstract",
+      "language"
+    ],
+    "metadata_conflicts": [],
+    "reading_level": "metadata"
+  },
+  {
+    "record_id": "Rc89fdeece9bbde17",
+    "missing_fields": [
+      "authors"
+    ],
+    "metadata_conflicts": [],
+    "reading_level": "metadata"
+  },
+  {
+    "record_id": "R2178886435309f58",
+    "missing_fields": [
+      "authors",
+      "abstract",
+      "language"
+    ],
+    "metadata_conflicts": [],
+    "reading_level": "metadata"
+  }
+]

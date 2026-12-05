@@ -1,0 +1,59 @@
+{
+  "contrato": {
+    "duracao_min": 10,
+    "objetivo": "[PREENCHER decisão esperada]",
+    "perfil": "gestores",
+    "publico": "[PREENCHER público]",
+    "titulo": "[PREENCHER título que diga o resultado]"
+  },
+  "identidade": {
+    "modo": "neutro"
+  },
+  "metricas": "metricas-publicacao.csv",
+  "slides": [
+    {
+      "data": "[PREENCHER mês e ano]",
+      "layout": "capa",
+      "orgao": "[PREENCHER unidade]",
+      "subtitulo": "[PREENCHER subsídio para a reunião]",
+      "titulo": "[PREENCHER afirmação de abertura]"
+    },
+    {
+      "apoio": "[PREENCHER sustentação com {{m:metric_id}} e fonte.]",
+      "fonte": "[PREENCHER origem e data do dado]",
+      "layout": "afirmacao",
+      "minutos": 1,
+      "notas": "1 min.",
+      "titulo": "[PREENCHER conclusão em uma frase]"
+    },
+    {
+      "fonte": "[PREENCHER origem e data do dado]",
+      "layout": "numero",
+      "metrica": "metric_id",
+      "minutos": 1,
+      "notas": "1 min.",
+      "rotulo": "[PREENCHER o que o número significa]",
+      "titulo": "[PREENCHER o que o número mostra]"
+    },
+    {
+      "itens": [
+        "[PREENCHER item 1]",
+        "[PREENCHER item 2]",
+        "[PREENCHER item 3]"
+      ],
+      "layout": "lista",
+      "minutos": 1,
+      "notas": "1 min.",
+      "titulo": "[PREENCHER título]"
+    },
+    {
+      "itens": [
+        "[PREENCHER decisão com responsável e prazo]"
+      ],
+      "layout": "encaminhamentos",
+      "minutos": 1,
+      "notas": "1 min.",
+      "titulo": "Decisões solicitadas"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "ok": false,
+  "execution_status": "concluido",
+  "validation_status": "valido",
+  "verification_status": "nao_verificado",
+  "coverage_status": "integral",
+  "blocking_issues": [
+    "nao_aplicaveis_em_excesso"
+  ],
+  "next_action": "corrigir os controles falhos ou pendentes e recalcular o parecer",
+  "formato": "legado",
+  "perfis": [],
+  "decisao": "rejeitado",
+  "motivo": "nao_aplicaveis_em_excesso",
+  "nota_bruta": 45.0,
+  "nota_normalizada": 100.0,
+  "peso_aplicavel": 45,
+  "nao_aplicaveis": {
+    "rigor_metodologico": "motivo",
+    "integridade_dados": "motivo",
+    "interpretacao": "motivo",
+    "visualizacao": "motivo",
+    "reprodutibilidade": "motivo",
+    "seguranca_conformidade": "motivo"
+  },
+  "bloqueios_falhos": [],
+  "controles": {
+    "obrigatorios": [
+      "controle"
+    ],
+    "executados": [
+      "controle"
+    ],
+    "falhos": [],
+    "pendentes": [],
+    "dispensados": [],
+    "nao_verificados": []
+  },
+  "partes_comprometidas": [],
+  "partes_pendentes": [],
+  "nota": "Decisão proposta pelo cálculo. Aprovação cabe à revisão humana."
+}

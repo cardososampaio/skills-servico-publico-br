@@ -104,4 +104,16 @@ Construir blocos por conceito, usando a terminologia das áreas e da produção 
 
 Uma consulta por expressão inglesa não equivale a filtrar o idioma dos documentos. Seleção por idioma deve ser conferida nos metadados ou no texto, com pendências identificadas.
 
+Exemplo de consulta em espanhol (mesmo conceito, outra formulação):
+
+```json
+{"source": "openalex", "query": "\"inteligencia artificial\" AND democracia", "language": "es"}
+```
+
 Antes de encerrar, verificar se documentos conhecidos ou documentos-semente pertinentes foram recuperados. Essa verificação avalia a sensibilidade do plano, sem usar a existência de uma semente como garantia de cobertura.
+
+## Bases pagas e Portal CAPES
+
+A skill não consulta bases pagas nem contrata acesso: as fontes dos scripts são abertas (OpenAlex, SciELO, DOAJ, Crossref, Semantic Scholar) e as credenciais aceitas são apenas as gratuitas e pessoais de cada base, configuradas no ambiente de quem executa. Não use credencial institucional ou pessoal de serviço pago, não ative plano pago e não contorne paywall ou autenticação para executar a busca.
+
+O Portal de Periódicos CAPES dá acesso a conteúdo por assinatura mediante autenticação institucional e não é consultado pelos scripts. Quem tem acesso pelo órgão pode pesquisar no portal com as próprias credenciais, exportar os registros e importá-los pelo comando `import` no formato canônico, com a procedência e a cobertura declaradas. Registros vindos do portal entram no mesmo corpus, com a fonte identificada; a busca no portal não é apresentada como busca executada pelos scripts.

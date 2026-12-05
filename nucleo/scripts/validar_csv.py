@@ -10,6 +10,9 @@ Regras que o agente costuma esquecer, e que o script aplica:
   - chave primária duplicada ou faltante é erro, não aviso.
 
 O relatório traz tipo de problema, coluna e número da linha, nunca o valor.
+Quando o cabeçalho diverge do contrato, o relatório lista as colunas
+faltantes, extras e duplicadas, em vez de só registrar "schema". A leitura
+usa utf-8-sig, para aceitar arquivo com marca de ordem de byte.
 Arquivo interno, restrito ou com dado pessoal é validado quando o servidor
 avaliar que pode; o contrato declara a classificação.
 
@@ -24,6 +27,8 @@ import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+
+import contrato_saida
 
 TIPOS = ("string", "integer", "decimal", "date", "boolean")
 CLASSIFICACOES = ("publico_agregado_nao_pessoal", "publico_microdado_anonimizado", "interno", "restrito",
@@ -46,13 +51,20 @@ class Relatorio:
         if len(self.exemplos) < 30:
             self.exemplos.append({"tipo": tipo, "coluna": coluna, "linha": linha})
 
-    def resultado(self, linhas):
-        return {
+    def resultado(self, linhas, colunas_faltantes=None, colunas_extras=None, colunas_duplicadas=None):
+        saida = {
             "ok": not self.contagens,
             "linhas": linhas,
             "contagens": self.contagens,
             "exemplos": self.exemplos,
         }
+        if colunas_faltantes is not None:
+            saida["colunas_faltantes"] = colunas_faltantes
+        if colunas_extras is not None:
+            saida["colunas_extras"] = colunas_extras
+        if colunas_duplicadas is not None:
+            saida["colunas_duplicadas"] = colunas_duplicadas
+        return saida
 
 
 def _vazio(valor, espec):
@@ -77,15 +89,16 @@ def validar(caminho, contrato):
     relatorio = Relatorio()
     vistas = set()
     linhas = 0
-    with Path(caminho).open(encoding=contrato.get("encoding", "utf-8"), newline="") as f:
+    with Path(caminho).open(encoding=contrato.get("encoding", "utf-8-sig"), newline="") as f:
         leitor = csv.DictReader(f, delimiter=contrato.get("delimiter", ","), strict=True)
         cabecalho = leitor.fieldnames or []
-        duplicado = len(cabecalho) != len(set(cabecalho))
-        faltando = not set(colunas) <= set(cabecalho)
-        extras = not contrato.get("allow_extra_columns", False) and set(cabecalho) != set(colunas)
-        if duplicado or faltando or extras:
+        duplicadas = sorted({c for c in cabecalho if cabecalho.count(c) > 1})
+        faltantes = sorted(set(colunas) - set(cabecalho))
+        extras = sorted(set(cabecalho) - set(colunas)) if not contrato.get("allow_extra_columns", False) else []
+        if duplicadas or faltantes or extras:
             relatorio.registrar("schema")
-            return relatorio.resultado(0)
+            return relatorio.resultado(0, colunas_faltantes=faltantes,
+                                       colunas_extras=extras, colunas_duplicadas=duplicadas)
         for linha in leitor:
             linhas += 1
             if None in linha or any(v is None for v in linha.values()):
@@ -144,13 +157,26 @@ def principal():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("csv")
     parser.add_argument("contrato")
+    parser.add_argument("--modo", choices=contrato_saida.MODOS, default="estrito")
     args = parser.parse_args()
     try:
-        resultado = validar(args.csv, json.loads(Path(args.contrato).read_text(encoding="utf-8")))
+        base = validar(args.csv, json.loads(Path(args.contrato).read_text(encoding="utf-8")))
+        resultado = contrato_saida.montar_saida(
+            execution_status="concluido",
+            validation_status="valido" if base["ok"] else "invalido",
+            verification_status="nao_aplicavel", coverage_status="desconhecida",
+            blocking_issues=list(base["contagens"]) if not base["ok"] else [],
+            next_action=("Corrigir os problemas listados em contagens antes de usar o arquivo."
+                         if not base["ok"] else ""),
+            dados=base)
     except (OSError, ValueError, KeyError, TypeError, csv.Error, InvalidOperation) as erro:
-        resultado = {"ok": False, "tipo_erro": type(erro).__name__, "mensagem": str(erro)}
-    print(json.dumps(resultado, ensure_ascii=False, indent=2))
-    raise SystemExit(0 if resultado["ok"] else 1)
+        resultado = contrato_saida.montar_saida(
+            execution_status="falhou", validation_status="nao_verificado",
+            verification_status="nao_aplicavel", coverage_status="inexistente",
+            blocking_issues=["entrada_ou_contrato_invalido"], next_action=str(erro)[:200],
+            dados={"tipo_erro": type(erro).__name__, "mensagem": str(erro)})
+    raise SystemExit(contrato_saida.imprimir(resultado, args.modo, exigir_verificacao=False,
+                                             exigir_cobertura=False))
 
 
 if __name__ == "__main__":

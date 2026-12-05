@@ -132,7 +132,7 @@ Um exemplo completo, da coleta à planilha, está em
 - `references/`: arquivos locais, fontes oficiais, ingestão e API, qualidade e junções, métodos estatísticos, amostras e pesquisas, avaliação de políticas, semântica por domínio, painéis, acessibilidade e governança.
 - `assets/`: modelos de contrato de dados e de tabela de métricas.
 - `scripts/` e `tests/`: código e testes.
-- `evals/`: sete casos de avaliação de comportamento. Os dois sobre amostras têm execução registrada, com e sem a skill, em `evals/registro.json`.
+- `evals/`: nove casos de avaliação de comportamento. Os dois sobre amostras têm execução registrada, com e sem a skill, em `evals/registro.json`.
 
 ## Limites
 

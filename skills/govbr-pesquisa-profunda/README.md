@@ -58,12 +58,16 @@ Execute a partir desta pasta. Só usam a biblioteca padrão do Python.
 | `verificar_links.py` | Ver quais endereços respondem, sem desativar a validação de certificado |
 | `verificar_referencias.py` | Conferir DOI, título e ano |
 | `registro_afirmacoes.py` | Validar a forma do registro de afirmações |
+| `manifesto.py` | Registrar origem e integridade de arquivos de coleta ou análise |
+| `conciliar.py` | Comparar valores recalculados com os do produtor, com tolerância explícita |
 
 ```
 python scripts/verificar_links.py enderecos.txt
 python scripts/verificar_links.py enderecos.txt --offline
 python scripts/verificar_referencias.py referencias.csv --saida evidence
 python scripts/registro_afirmacoes.py evidence/afirmacoes.json
+python scripts/manifesto.py criar PASTA_OU_ARQUIVO --raiz PROJETO
+python scripts/conciliar.py PRODUTOR.csv REVISOR.csv --tolerancias TOLERANCIAS.json
 ```
 
 O registro é uma lista em que cada item tem `afirmacao`, `fonte`, `url`, `citacao`,
@@ -81,5 +85,6 @@ declaração de uso de IA. Não é parecer jurídico, homologação nem decisão
 ## Conteúdo da pasta
 
 - `references/`: busca e triangulação, credibilidade e verificação, evidência e proveniência, fontes oficiais e governança.
+- `assets/`: modelo de minuta, modelo de trilha de busca e registro de afirmações de exemplo.
 - `scripts/` e `tests/`: código e testes.
 - `evals/`: cinco casos de avaliação, incluindo instrução maliciosa em página pública, ainda sem execução registrada.

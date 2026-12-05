@@ -38,11 +38,19 @@ Antes de paginar, confirme a base do índice, o tamanho máximo por endpoint, se
 - Detecte página ou cursor repetido, ausência de progresso, divergência de totais, mudança durante a coleta e truncamento.
 - Divida o intervalo em janelas sem lacuna ou sobreposição não controlada. Deduplique apenas pela chave correta e registre revisões.
 - Se não houver como demonstrar a completude, declare a limitação no manifesto (`completeness` igual a `partial` ou `unknown`).
-- Depois da coleta, confira os envelopes com `paginacao.py` conforme os [comandos da skill](../SKILL.md#fluxo-de-trabalho). APIs com cursor ou com 204 precisam de adaptador próprio.
+- Depois da coleta, confira os envelopes com `paginacao.py` conforme os [comandos da skill](comandos.md). APIs com cursor ou com 204 precisam de adaptador próprio: registre cada passo como envelope, com cursor enviado e recebido, status e contagem, sem inferir fim por página vazia. Exemplo de envelope de cursor:
+
+```json
+{"cursor_enviado": "abc123", "cursor_recebido": "def456", "status": 200, "registros": 100, "fim": false}
+```
+
+Para 204, registre `{"status": 204, "registros": 0, "fim_documentado": true}` somente quando a documentação da API definir 204 como fim da coleção; sem essa definição, 204 é lacuna a investigar, não fim demonstrado.
 
 ## 4. O que `baixar.py` faz e não faz
 
-O script aplica parte destas regras: só HTTPS, limites de tempo, bytes e tentativas, espera crescente, tratamento de 204 e de tipo inesperado, gravação dos bytes sem alteração e ocultação de segredo na consulta. Ele não filtra destino nem redirecionamento. Use-o somente se o ambiente autorizado restringir os destinos e redirecionamentos. No Perfil Núcleo, obtenha um arquivo público pela ferramenta autorizada ou peça a exportação oficial e processe-o localmente.
+O script aplica parte destas regras: só HTTPS, limites de tempo, bytes e tentativas, espera crescente, tratamento de 204 e de tipo inesperado, gravação dos bytes sem alteração e ocultação de segredo na consulta. Ele também filtra destino e redirecionamento: só baixa de hosts de uma allowlist explícita (`--hosts-permitidos` ou `fontes-oficiais.csv`), e destinos privados, loopback, link-local e endpoints de metadados de infraestrutura são bloqueados, com verificação do endereço literal, do redirecionamento e da resolução DNS; IPv4 mapeado em IPv6 vale o IPv4 correspondente. A allowlist é fail-closed: ausente, vazia ou inválida, nenhum download ocorre, e o erro diz qual é o problema (`allowlist_ausente`, `allowlist_vazia` ou `allowlist_invalida`). O corpo da resposta de erro nunca é registrado: só o código HTTP e rótulos fixos.
+
+O que o script não garante sozinho: isolamento do arquivo baixado, permissões de sistema operacional sobre ele e controles de rede externos. A allowlist e o bloqueio de destino privado valem para este processo; não substituem firewall, proxy ou política de egresso da rede, nem impedem que outro programa acesse os mesmos destinos. A checagem de DNS ocorre antes da conexão, e um nome pode resolver de forma diferente entre a checagem e a conexão; só um controle de egresso na rede fecha essa brecha. No Perfil Núcleo, obtenha um arquivo público pela ferramenta autorizada ou peça a exportação oficial e processe-o localmente.
 
 ## 5. Integrações de terceiros: candidatos, não homologados
 

@@ -41,6 +41,16 @@ e as duas fontes coincidem.
   reproduzir o dado do IBGE. Ela mostra que a coleta e o tratamento não alteraram
   os valores.
 
+## Reexecução em 4 de dezembro de 2026
+
+O exemplo foi reexecutado após a revisão 1.1.0, com os mesmos valores
+(0,16%, 1,31%, 0,56%) e saída 0. O script foi ajustado ao novo contrato do
+manifesto: classificação explícita (`publico_agregado_nao_pessoal`) e
+completude `complete` com justificativa de cobertura. A conciliação desta
+reexecução usou tolerância absoluta de 0,01 ponto percentual pré-registrada
+em 2026-12-04. Os artefatos estão em `testes-reais/dados/ipca-2026-12-04/`
+na raiz da biblioteca.
+
 ## Duas lições do exemplo
 
 - **Ler os descritores antes de consultar.** Uma consulta preliminar usou um

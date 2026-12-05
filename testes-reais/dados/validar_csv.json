@@ -1,0 +1,12 @@
+{
+  "execution_status": "concluido",
+  "validation_status": "valido",
+  "verification_status": "nao_aplicavel",
+  "coverage_status": "desconhecida",
+  "blocking_issues": [],
+  "next_action": "",
+  "ok": true,
+  "linhas": 6,
+  "contagens": {},
+  "exemplos": []
+}

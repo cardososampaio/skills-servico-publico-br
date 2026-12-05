@@ -62,9 +62,12 @@ def principal(saida=None):
     resumo = {"projeto": str(projeto), "fontes": []}
 
     # 1. Coleta: bytes originais preservados, com hash e data em arquivo ao lado.
+    # Allowlist explícita: sem ela, baixar() recusa o download (fail-closed).
     origens = {
-        "IBGE": baixar.baixar(URL_IBGE, projeto / "raw" / "ibge_agregados_1737.json", tipo_esperado="application/json"),
-        "BCB": baixar.baixar(URL_BCB, projeto / "raw" / "bcb_sgs_433.json", tipo_esperado="application/json"),
+        "IBGE": baixar.baixar(URL_IBGE, projeto / "raw" / "ibge_agregados_1737.json", tipo_esperado="application/json",
+                              hosts_permitidos={"servicodados.ibge.gov.br"}),
+        "BCB": baixar.baixar(URL_BCB, projeto / "raw" / "bcb_sgs_433.json", tipo_esperado="application/json",
+                             hosts_permitidos={"api.bcb.gov.br"}),
     }
     for fonte, meta in origens.items():
         resumo["fontes"].append({"fonte": fonte, "resultado": meta["resultado"], "bytes": meta["bytes"], "sha256": meta["sha256"]})
@@ -89,17 +92,27 @@ def principal(saida=None):
         return resumo
 
     # 4. Manifesto: cada arquivo com hash, origem e data de coleta.
+    # Classificação explícita (dados públicos agregados, sem dado pessoal) e
+    # completude com justificativa: o contrato novo reprova manifesto sem
+    # classificação e "complete" sem o critério de cobertura.
     for arquivo, fonte in (("raw/ibge_agregados_1737.json", "IBGE"), ("raw/bcb_sgs_433.json", "BCB")):
         meta = origens[fonte]
         registro = manifesto.entrada(projeto / arquivo, projeto, meta["url"], "2025-01 a 2025-03",
-                                     meta["consulta_redigida"], "raw", meta["recuperado_em"])
+                                     meta["consulta_redigida"], "raw", meta["recuperado_em"],
+                                     classificacao="publico_agregado_nao_pessoal")
         manifesto.adicionar(projeto / "manifesto.json", registro, "exemplo-ipca-2025")
     registro = manifesto.entrada(tratado, projeto, origens["IBGE"]["url"], "2025-01 a 2025-03",
-                                 "Derivado dos arquivos raw do IBGE e BCB neste manifesto", "processed")
+                                 "Derivado dos arquivos raw do IBGE e BCB neste manifesto", "processed",
+                                 classificacao="publico_agregado_nao_pessoal")
     manifesto.adicionar(projeto / "manifesto.json", registro, "exemplo-ipca-2025")
+    completo = len(linhas) - 1 == len(PERIODOS) * 2
+    manifesto.definir_completude(
+        projeto / "manifesto.json",
+        "complete" if completo else "partial",
+        "Cobertura: os tres periodos pedidos (202501 a 202503) nas duas fontes; "
+        f"{len(linhas) - 1} linhas = {len(PERIODOS)} periodos x 2 fontes." if completo else
+        "Cobertura parcial: nem todos os periodos pedidos nas duas fontes; ver linhas do CSV tratado.")
     dados_manifesto = json.loads((projeto / "manifesto.json").read_text(encoding="utf-8"))
-    dados_manifesto["completeness"] = "complete" if len(linhas) - 1 == len(PERIODOS) * 2 else "partial"
-    (projeto / "manifesto.json").write_text(json.dumps(dados_manifesto, ensure_ascii=False, indent=2), encoding="utf-8")
     resumo["manifesto"] = manifesto.verificar(projeto, dados_manifesto, exigir_completo=True)
 
     # 5. Conciliação: a mesma métrica por dois produtores independentes.

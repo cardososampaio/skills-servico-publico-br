@@ -1,0 +1,14 @@
+{
+  "execution_status": "concluido",
+  "validation_status": "valido",
+  "verification_status": "verificado",
+  "coverage_status": "completa",
+  "blocking_issues": [],
+  "next_action": "",
+  "conferidos": 3,
+  "problemas": [],
+  "nao_registrados": 0,
+  "completude_declarada": "complete",
+  "nota": "O hash verifica a integridade local; a completude declarada exige auditoria.",
+  "ok": true
+}

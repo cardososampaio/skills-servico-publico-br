@@ -1,0 +1,47 @@
+{
+  "run_id": "exemplo-ipca-2025",
+  "classification": "publico_agregado_nao_pessoal",
+  "completeness": "complete",
+  "files": [
+    {
+      "path": "raw/ibge_agregados_1737.json",
+      "sha256": "221300beb351ab87de06db42f07b2127929201e7ae24cf8fb3a646a1a7abb0d8",
+      "bytes": 249,
+      "origin": "url",
+      "source_url": "https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/202501%7C202502%7C202503/variaveis/63",
+      "origin_note": "nao_informado",
+      "classification": "publico_agregado_nao_pessoal",
+      "retrieved_at": "2026-12-05T00:31:14Z",
+      "reference_period": "2025-01 a 2025-03",
+      "query_redacted": "localidades=N1%5Ball%5D",
+      "role": "raw"
+    },
+    {
+      "path": "raw/bcb_sgs_433.json",
+      "sha256": "4407a19798bf9ce64d1ee7ca30c120f5bb7be5452ee3881569d5f7e5f09f82a5",
+      "bytes": 149,
+      "origin": "url",
+      "source_url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados",
+      "origin_note": "nao_informado",
+      "classification": "publico_agregado_nao_pessoal",
+      "retrieved_at": "2026-12-05T00:31:15Z",
+      "reference_period": "2025-01 a 2025-03",
+      "query_redacted": "dataInicial=01%2F01%2F2025&dataFinal=01%2F04%2F2025&formato=json",
+      "role": "raw"
+    },
+    {
+      "path": "processed/ipca_mensal.csv",
+      "sha256": "1a55cd31a9b71c6aa03c7dc113d1331e345e968601df7e01de8aa0a8683a2c3c",
+      "bytes": 139,
+      "origin": "url",
+      "source_url": "https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/202501%7C202502%7C202503/variaveis/63",
+      "origin_note": "nao_informado",
+      "classification": "publico_agregado_nao_pessoal",
+      "retrieved_at": "2026-12-05T00:31:16Z",
+      "reference_period": "2025-01 a 2025-03",
+      "query_redacted": "Derivado dos arquivos raw do IBGE e BCB neste manifesto",
+      "role": "processed"
+    }
+  ],
+  "completeness_justification": "Cobertura: os tres periodos pedidos (202501 a 202503) nas duas fontes; 6 linhas = 3 periodos x 2 fontes."
+}

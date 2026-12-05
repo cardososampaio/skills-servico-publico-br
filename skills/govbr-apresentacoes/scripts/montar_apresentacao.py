@@ -9,9 +9,23 @@ o arquivo, o script confere cada slide e RECUSA o roteiro quando:
   - uma cor de texto não alcança contraste de 4,5:1 com o fundo.
 A saída é dividir o slide ou cortar texto. A fonte nunca desce abaixo do piso.
 
-Pisos, na lâmina de 13,33 x 7,5 polegadas: título 32 pt, corpo 22 pt, célula
-de tabela 18 pt, rótulo e fonte 14 pt. Gráficos são desenhados no tamanho de
-uso, com rótulos de 16 pt.
+Números entram por vínculo com a tabela de métricas (o mesmo módulo
+metricas.py do núcleo usado por govbr-relatorios): no deck,
+`"metricas": "metricas-publicacao.csv"` e, no texto, `{{m:metric_id}}`; no
+slide de número, `"metrica": "metric_id"` no lugar de `"valor"`; no gráfico,
+`"metricas": ["id1", "id2"]` no lugar de `"valores"`. O montador resolve os
+valores contra o CSV e grava `<saida>.numeros.json` com os valores inseridos.
+Métrica ausente recusa o roteiro. Sem a tabela, `{{m:...}}` e `metrica` são
+erro; valor literal continua aceito, mas sem registro de origem.
+
+Pisos, na lâmina de 13,33 x 7,5 polegadas: título 32 pt, capa 40 pt, corpo
+22 pt, número em destaque 60 pt, célula de tabela 18 pt, rótulo e fonte
+14 pt. Gráficos são desenhados no tamanho de uso, com rótulos de 16 pt.
+
+Modos de identidade: `neutro` (sem marca; o produto registra "identidade
+visual a confirmar"), `governo_federal` (paleta e tipografia do manual da
+Secom) e `orgao` (cores do manual do órgão em `identidade.cores`, exigidas).
+Modo desconhecido é erro, não queda silenciosa em neutro.
 
 Uso:
     python montar_apresentacao.py deck.json --saida apresentacao.pptx
@@ -25,8 +39,9 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import cores  # noqa: E402
-import grafico  # noqa: E402
+# cores, grafico e metricas são importados dentro das funções que os usam: se a
+# dependência faltar, o ImportError chega a principal() e vira JSON com a
+# mensagem de instalação, em vez de traceback na importação do módulo.
 
 LARGURA, ALTURA = 13.333, 7.5
 MARGEM = 0.6
@@ -42,6 +57,7 @@ PERFIS = {
 }
 LIMITE_TITULO = {"capa": 12, "secao": 8, "afirmacao": 18}
 LAYOUTS = ("capa", "secao", "afirmacao", "lista", "numero", "grafico", "comparacao", "tabela", "imagem", "encaminhamentos")
+MODOS = ("neutro", "governo_federal", "orgao")
 EXIGE_FONTE = ("numero", "grafico", "tabela", "imagem")
 TEMAS = {
     "neutro": {"fundo": "#FFFFFF", "texto": "#1F2328", "secundario": "#4A5560", "destaque": "#1B4F9C",
@@ -64,6 +80,25 @@ PASTAS_FONTES = [Path(r"C:\Windows\Fonts"), Path.home() / "AppData/Local/Microso
                  Path("/usr/share/fonts"), Path("/usr/local/share/fonts"), Path.home() / ".fonts",
                  Path("/Library/Fonts"), Path.home() / "Library/Fonts",
                  Path(r"C:\Program Files\LibreOffice\share\fonts")]
+
+
+def _mensagem_import(erro):
+    """Mensagem de instalação para um ImportError, sem depender do núcleo.
+
+    Usada quando o próprio metricas.py está ausente: o principal tenta
+    metricas.mensagem_dependencia primeiro e cai aqui se ele não existir.
+    """
+    nome = getattr(erro, "name", None) or ""
+    pacotes = {"docx": "python-docx", "pptx": "python-pptx", "PIL": "Pillow",
+               "matplotlib": "matplotlib", "pymupdf": "PyMuPDF", "fitz": "PyMuPDF"}
+    if nome in ("metricas", "cores", "grafico", "auditar_texto", "renderizar"):
+        return (f"módulo '{nome}' não encontrado: arquivo da skill ou do núcleo ausente. "
+                "Rode python scripts/sincronizar_nucleo.py na raiz da biblioteca "
+                "e rode o comando novamente.")
+    if nome in pacotes:
+        return (f"dependência ausente: módulo '{nome}' (pacote {pacotes[nome]}). "
+                f"Instale com pip install {pacotes[nome]} e rode o comando novamente.")
+    return f"dependência ausente: {erro}. Instale o pacote correspondente e rode novamente."
 
 
 class Medidor:
@@ -154,6 +189,19 @@ class Montador:
             self.perfil = "gestores"
         ident = deck.get("identidade", {})
         self.modo = ident.get("modo", "neutro")
+        if self.modo not in MODOS:
+            # Modo desconhecido é erro, não queda silenciosa em neutro.
+            self.erros.append({"slide": None, "erro": f"modo desconhecido: {self.modo}; use {sorted(MODOS)}"})
+            self.modo = "neutro"
+        if self.modo == "orgao" and not (ident.get("cores") or {}):
+            self.erros.append({"slide": None, "erro": "modo orgao exige cores do manual do órgão "
+                               "no campo identidade.cores"})
+        if self.modo == "orgao":
+            self.avisos.append({"slide": None, "aviso": "modo orgao: confira cores e tipografia "
+                                "no manual do órgão antes de entregar"})
+        if self.modo == "neutro":
+            self.avisos.append({"slide": None, "aviso": "modo neutro: identidade visual a confirmar; "
+                                "nenhuma marca aplicada"})
         tema = dict(TEMAS["governo_federal" if self.modo == "governo_federal" else "neutro"])
         tema.update({k: v for k, v in (ident.get("cores") or {}).items() if k in tema})
         self.tema = tema
@@ -172,9 +220,110 @@ class Montador:
         if self.modo != "neutro" and not self.logo:
             self.avisos.append({"slide": None, "aviso": "identidade sem arquivo de marca: nenhuma marca aplicada; "
                                 "registre a pendência de identidade visual"})
+        self._resolver_metricas()
         self._conferir_contraste()
 
+    def _resolver_metricas(self):
+        """Resolve o vínculo de métricas do deck com o módulo compartilhado.
+
+        Carrega a tabela indicada em ``metricas`` e substitui ``{{m:...}}``
+        nos textos, ``metrica`` no slide de número e ``metricas`` no gráfico.
+        Métrica ausente é erro e o roteiro é recusado. As inserções vão para
+        ``self.inseridos`` e depois para <saida>.numeros.json.
+        """
+        import metricas
+        self.metricas, self.inseridos = {}, []
+        caminho = self.deck.get("metricas")
+        self.usou_metricas = bool(caminho)
+        if caminho:
+            try:
+                self.metricas, pendencias = metricas.carregar_csv(self.base / caminho)
+                self.avisos += [{"slide": None, "aviso": f"tabela de métricas: {p}"} for p in pendencias]
+            except (OSError, ValueError) as erro:
+                self.erros.append({"slide": None, "erro": f"tabela de métricas: {erro}"})
+        for i, s in enumerate(self.deck.get("slides") or [], 1):
+            for campo in ("titulo", "subtitulo", "apoio", "rotulo", "mensagem"):
+                if isinstance(s.get(campo), str) and "{{m:" in s[campo]:
+                    resolvido, inseridos, erros = metricas.resolver_texto(
+                        s[campo], self.metricas, onde=f"slide {i} ({campo})")
+                    s[campo] = resolvido
+                    self.inseridos += inseridos
+                    self.erros += [{"slide": i, "erro": e} for e in erros]
+            for nome_lista, onde in (("itens", "item"),):
+                for j, item in enumerate(s.get(nome_lista) or [], 1):
+                    if isinstance(item, str) and "{{m:" in item:
+                        resolvido, inseridos, erros = metricas.resolver_texto(
+                            item, self.metricas, onde=f"slide {i} ({onde} {j})")
+                        s[nome_lista][j - 1] = resolvido
+                        self.inseridos += inseridos
+                        self.erros += [{"slide": i, "erro": e} for e in erros]
+            for col in s.get("colunas") or []:
+                if isinstance(col.get("titulo"), str) and "{{m:" in col["titulo"]:
+                    resolvido, inseridos, erros = metricas.resolver_texto(
+                        col["titulo"], self.metricas, onde=f"slide {i} (comparação)")
+                    col["titulo"] = resolvido
+                    self.inseridos += inseridos
+                    self.erros += [{"slide": i, "erro": e} for e in erros]
+                for j, item in enumerate(col.get("itens") or [], 1):
+                    if isinstance(item, str) and "{{m:" in item:
+                        resolvido, inseridos, erros = metricas.resolver_texto(
+                            item, self.metricas, onde=f"slide {i} (comparação, item {j})")
+                        col["itens"][j - 1] = resolvido
+                        self.inseridos += inseridos
+                        self.erros += [{"slide": i, "erro": e} for e in erros]
+            for r, linha in enumerate(s.get("linhas") or [], 1):
+                for c, valor in enumerate(linha):
+                    if isinstance(valor, str) and "{{m:" in valor:
+                        resolvido, inseridos, erros = metricas.resolver_texto(
+                            valor, self.metricas, onde=f"slide {i} (tabela, linha {r})")
+                        linha[c] = resolvido
+                        self.inseridos += inseridos
+                        self.erros += [{"slide": i, "erro": e} for e in erros]
+            if "metrica" in s:
+                if s.get("layout") != "numero":
+                    self.erros.append({"slide": i, "erro": "o campo metrica só vale no layout numero"})
+                elif s.get("valor"):
+                    self.erros.append({"slide": i, "erro": "informe metrica ou valor, não os dois"})
+                else:
+                    linha = self.metricas.get(s["metrica"])
+                    if linha is None:
+                        self.erros.append({"slide": i, "erro": f"métrica não encontrada na tabela: {s['metrica']}"})
+                    else:
+                        texto, exibido = metricas.formatar_metrica(linha)
+                        s["valor"] = texto
+                        self.inseridos.append({"metric_id": s["metrica"], "texto": texto,
+                                               "valor": (linha.get("value") or "").strip(),
+                                               "valor_exibido": format(exibido.normalize(), "f"),
+                                               "unidade": (linha.get("unit") or "").strip(),
+                                               "reference_period": (linha.get("reference_period") or "").strip(),
+                                               "scope": (linha.get("scope") or "").strip(),
+                                               "source_id": (linha.get("source_id") or "").strip(),
+                                               "validation_status": (linha.get("validation_status") or "").strip(),
+                                               "onde": f"slide {i} (valor)"})
+            grafico = s.get("grafico")
+            if isinstance(grafico, dict) and "metricas" in grafico:
+                ids = grafico.pop("metricas")
+                faltando = [m for m in ids if m not in self.metricas]
+                if faltando:
+                    self.erros.append({"slide": i, "erro": f"métricas não encontradas na tabela: {faltando}"})
+                else:
+                    grafico["valores"] = [float(self.metricas[m]["value"])
+                                          if (self.metricas[m].get("value") or "").strip() else None for m in ids]
+                    for m in ids:
+                        linha = self.metricas[m]
+                        texto, exibido = metricas.formatar_metrica(linha)
+                        self.inseridos.append({"metric_id": m, "texto": texto,
+                                               "valor": (linha.get("value") or "").strip(),
+                                               "valor_exibido": format(exibido.normalize(), "f"),
+                                               "unidade": (linha.get("unit") or "").strip(),
+                                               "reference_period": (linha.get("reference_period") or "").strip(),
+                                               "scope": (linha.get("scope") or "").strip(),
+                                               "source_id": (linha.get("source_id") or "").strip(),
+                                               "validation_status": (linha.get("validation_status") or "").strip(),
+                                               "onde": f"slide {i} (gráfico)"})
+
     def _conferir_contraste(self):
+        import cores
         for texto, fundo in (("texto", "fundo"), ("secundario", "fundo"), ("destaque", "fundo"),
                              ("texto_secao", "fundo_secao"), ("texto", "fundo_cabecalho")):
             razao = cores.contraste(self.tema[texto], self.tema[fundo])
@@ -223,6 +372,7 @@ class Montador:
                     self.erros.append({"slide": i, "erro": f"arquivo de imagem não encontrado: {s.get('imagem')}"})
             if layout == "grafico":
                 try:
+                    import grafico
                     grafico.validar(s.get("grafico") or {})
                 except ValueError as erro:
                     self.erros.append({"slide": i, "erro": f"gráfico: {erro}"})
@@ -269,7 +419,10 @@ class Montador:
         self.prs, self.vazio = prs, prs.slide_layouts[6]
         prs.core_properties.title = self.deck.get("contrato", {}).get("titulo", "")
         prs.core_properties.language = "pt-BR"
-        prs.core_properties.comments = "Minuta gerada com apoio de inteligência artificial; requer revisão humana."
+        comentarios = "Minuta gerada com apoio de inteligência artificial; requer revisão humana."
+        if self.modo == "neutro":
+            comentarios += " Identidade visual a confirmar."
+        prs.core_properties.comments = comentarios
         with tempfile.TemporaryDirectory() as tmp:
             self.tmp = Path(tmp)
             for i, s in enumerate(self.deck["slides"], 1):
@@ -277,6 +430,8 @@ class Montador:
                 slide = prs.slides.add_slide(self.vazio)
                 getattr(self, f"_l_{s['layout'].replace('-', '_')}")(slide, s)
                 notas = s.get("notas", "")
+                if self.modo == "neutro" and s.get("layout") == "capa":
+                    notas = f"{notas}\n\nIdentidade visual a confirmar: modo neutro, sem marca.".strip()
                 if s.get("fonte"):
                     notas = f"{notas}\n\nFonte: {s['fonte']}".strip()
                 if notas:
@@ -284,6 +439,9 @@ class Montador:
             if self.erros:
                 return False
             prs.save(destino)
+        if self.usou_metricas:
+            Path(str(destino) + ".numeros.json").write_text(
+                json.dumps(self.inseridos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         return True
 
     # caixas e texto
@@ -411,6 +569,7 @@ class Montador:
         w = 8.4 if s.get("mensagem") else LARGURA - 2 * MARGEM
         png = self.tmp / f"grafico-{self.indice}.png"
         try:
+            import grafico
             alt = grafico.desenhar(s["grafico"], png, w, 4.7, self.tema["paleta"], tamanho=18)
             self._imagem(slide, png, MARGEM, 2.0, w, 4.7, s.get("alt") or alt)
         except ValueError as erro:
@@ -494,6 +653,8 @@ def montar(deck, base, destino):
     return {"ok": bool(gravado), "arquivo": str(destino) if gravado else None, "perfil": m.perfil,
             "slides": len(deck.get("slides") or []), "erros": m.erros, "avisos": m.avisos,
             "menor_fonte_pt": min((x["pt"] for x in m.medidas), default=None), "medidas": m.medidas,
+            "numeros_json": str(destino) + ".numeros.json" if gravado and m.usou_metricas else None,
+            "metricas_inseridas": len(m.inseridos),
             "nota": "Encaixe medido com a fonte; confira o resultado renderizado com verificar_apresentacao.py."}
 
 
@@ -505,6 +666,15 @@ def principal():
     try:
         deck = json.loads(Path(args.deck).read_text(encoding="utf-8"))
         resultado = montar(deck, Path(args.deck).resolve().parent, args.saida)
+    except ImportError as erro:
+        # Dependência ausente (python-pptx, matplotlib, Pillow ou o núcleo):
+        # JSON com a mensagem de instalação, sem traceback.
+        try:
+            import metricas
+            mensagem = metricas.mensagem_dependencia(erro)
+        except ImportError:
+            mensagem = _mensagem_import(erro)
+        resultado = {"ok": False, "erros": [{"slide": None, "erro": mensagem}]}
     except (OSError, ValueError, KeyError) as erro:
         resultado = {"ok": False, "erros": [{"slide": None, "erro": f"{type(erro).__name__}: {erro}"}]}
     resultado.pop("medidas", None) if resultado.get("ok") else None

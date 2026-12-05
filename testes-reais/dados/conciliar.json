@@ -1,0 +1,42 @@
+{
+  "execution_status": "concluido",
+  "validation_status": "valido",
+  "verification_status": "verificado",
+  "coverage_status": "completa",
+  "blocking_issues": [],
+  "next_action": "",
+  "ok": true,
+  "comparadas": 3,
+  "problemas": [],
+  "avisos": [],
+  "tolerancias": {
+    "ipca_mensal_202501": {
+      "unidade": "%",
+      "tipo": "absoluta",
+      "tolerancia": "0.01",
+      "justificativa": "arredondamento de centavos na fonte",
+      "arredondamento": "meio_para_cima",
+      "pre_registrada": true,
+      "definida_em": "2026-12-04"
+    },
+    "ipca_mensal_202502": {
+      "unidade": "%",
+      "tipo": "absoluta",
+      "tolerancia": "0.01",
+      "justificativa": "arredondamento de centavos na fonte",
+      "arredondamento": "meio_para_cima",
+      "pre_registrada": true,
+      "definida_em": "2026-12-04"
+    },
+    "ipca_mensal_202503": {
+      "unidade": "%",
+      "tipo": "absoluta",
+      "tolerancia": "0.01",
+      "justificativa": "arredondamento de centavos na fonte",
+      "arredondamento": "meio_para_cima",
+      "pre_registrada": true,
+      "definida_em": "2026-12-04"
+    }
+  },
+  "nota": "Concordância não comprova independência do cálculo nem validade metodológica. A tolerância não pode ser alterada depois de conhecida a divergência."
+}

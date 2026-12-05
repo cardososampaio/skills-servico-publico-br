@@ -4,7 +4,7 @@
 > Não sabe instalar? [Veja o tutorial para iniciantes](../../README.md#tutorial-para-iniciantes).
 
 Busca, verifica e sintetiza estudos científicos para formulação, implementação, monitoramento e
-avaliação de políticas públicas, com produção brasileira e internacional.
+avaliação de políticas públicas, com produção brasileira e internacional. Versão 2.0.0.
 
 As instruções que o agente segue estão em [SKILL.md](SKILL.md). Deriva da skill
 [`busca-academica`](https://github.com/cardososampaio/rcs-skills-academicas/tree/main/skills/busca-academica) (MIT).
@@ -85,10 +85,11 @@ inacessíveis, desvios e nível de leitura são declarados.
 - DOI que resolve não comprova a afirmação atribuída ao estudo.
 - Contagem de citações não é medida de qualidade.
 - Não há contorno de paywall, CAPTCHA ou autenticação.
+- A auditoria da entrega confere a estrutura dos arquivos e não substitui `govbr-auditoria`.
 
 ## Conteúdo da pasta
 
-- `references/`: regras e modos, revisão aprofundada, fontes, operação, integrações, qualidade, BDTD e SciELO via R.
+- `references/`: regras e modos, revisão aprofundada, avaliação da qualidade, fontes, operação, integrações, qualidade, BDTD e SciELO via R.
 - `assets/`: plano de busca, exemplo de registro e modelos de relatório.
 - `scripts/` e `tests/`: motor de busca (`academic_core/`), utilitários e testes.
 - `evals/`: quatro casos de avaliação, ainda sem execução registrada.

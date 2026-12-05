@@ -19,11 +19,25 @@ Uso:
     python manifesto.py criar ARQUIVO_OU_PASTA [--origem anexo]
         [--descricao "exportação do formulário"] [--classificacao pessoal]
         [--raiz PASTA] [--manifesto CAMINHO/manifesto.json]
+        [--completude complete --justificativa-completude "criterio de cobertura"]
     python manifesto.py verificar RAIZ RAIZ/manifesto.json [--exigir-completo]
+        [--conferir-pasta]
+    python manifesto.py completude RAIZ/manifesto.json --completude complete
+        --justificativa-completude "criterio de cobertura"
 
 Sem --raiz, a raiz é a própria pasta informada, ou a pasta do arquivo. Sem
 --manifesto, o manifesto.json é gravado na raiz. Registrar uma pasta inclui
 todos os arquivos dela e devolve só contagens.
+
+Classificação: sem classificação informada, classification é sempre
+"nao_informada", qualquer que seja a origem. Nada neste script presume
+que um arquivo é público ou não pessoal; a verificação reprova manifestos
+com classificação não informada e o uso exige classificação explícita.
+
+Completude: "complete" só é aceita com justificativa registrada
+(--justificativa-completude ou campo completeness_justification); declarar
+completude sem dizer segundo qual critério não é completude. A
+justificativa fica no manifesto e a verificação confere a presença dela.
 """
 import argparse
 import hashlib
@@ -32,6 +46,8 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
+
+import contrato_saida
 
 CLASSIFICACAO = "publico_agregado_nao_pessoal"
 CLASSIFICACOES = (CLASSIFICACAO, "publico_microdado_anonimizado", "interno", "restrito",
@@ -89,7 +105,7 @@ def entrada(arquivo, raiz, url=None, periodo=NAO_INFORMADO, consulta="nenhuma", 
         _conferir_url(url)
     elif url:
         raise ValueError("url_informada_para_origem_local")
-    classificacao = classificacao or (CLASSIFICACAO if origem == "url" else "nao_informada")
+    classificacao = classificacao or "nao_informada"
     if classificacao not in CLASSIFICACOES:
         raise ValueError("classificacao_invalida")
     if recuperado_em is None:
@@ -112,12 +128,33 @@ def entrada(arquivo, raiz, url=None, periodo=NAO_INFORMADO, consulta="nenhuma", 
     }
 
 
-def adicionar(manifesto, novo, run_id):
+def definir_completude(manifesto, completude, justificativa=None):
+    """Define a completude declarada de um manifesto existente. "complete"
+    exige justificativa registrada (o critério de cobertura); sem ela, a
+    declaração é recusada em vez de registrada como completa."""
+    if completude not in COMPLETUDES:
+        raise ValueError("completude_invalida")
+    if completude == "complete" and not (justificativa or "").strip():
+        raise ValueError("completude_complete_exige_justificativa")
+    caminho = Path(manifesto)
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    dados["completeness"] = completude
+    if justificativa:
+        dados["completeness_justification"] = justificativa
+    elif completude != "complete":
+        dados.pop("completeness_justification", None)
+    caminho.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return dados
+
+
+def adicionar(manifesto, novo, run_id, completude=None, justificativa=None):
     """Acrescenta um registro ao manifesto, criando o arquivo se necessário.
     Um mesmo caminho não pode aparecer duas vezes: atualize o registro existente.
-    Classificações diferentes deixam o manifesto marcado como mista."""
+    Classificações diferentes deixam o manifesto marcado como mista.
+    Sem classificação no registro, o manifesto fica "nao_informada": nada
+    aqui presume que o conteúdo é público ou não pessoal."""
     caminho = Path(manifesto)
-    classe = novo.get("classification", CLASSIFICACAO)
+    classe = novo.get("classification", "nao_informada")
     if caminho.is_file():
         dados = json.loads(caminho.read_text(encoding="utf-8"))
         if dados["classification"] != classe:
@@ -129,6 +166,8 @@ def adicionar(manifesto, novo, run_id):
         raise ValueError("caminho_ja_registrado")
     dados["files"].append(novo)
     caminho.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if completude is not None:
+        dados = definir_completude(caminho, completude, justificativa)
     return dados
 
 
@@ -167,15 +206,23 @@ def adicionar_pasta(manifesto, pasta, raiz, run_id, **campos):
             "bytes_novos": total}
 
 
-def verificar(raiz, manifesto, exigir_completo=False):
+def verificar(raiz, manifesto, exigir_completo=False, conferir_pasta=False, manifesto_caminho=None):
     """Confere cada registro: caminho seguro, metadados, hash e tamanho.
     --exigir-completo só verifica a declaração de completude; a completude
-    real depende de auditoria externa a este script."""
+    real depende de auditoria externa a este script. Classificação não
+    informada reprova: o uso exige classificação explícita, e nenhum
+    padrão aqui presume conteúdo público ou não pessoal. Com
+    conferir_pasta, arquivos presentes na pasta e ausentes do manifesto
+    são contados como problema (só a contagem é devolvida, não os nomes)."""
     raiz = Path(raiz).resolve()
     problemas, vistos, conferidos = [], set(), 0
     arquivos = manifesto.get("files")
     if manifesto.get("classification") not in CLASSIFICACOES + ("mista",):
         problemas.append("classificacao")
+    if manifesto.get("classification") == "nao_informada":
+        problemas.append("classificacao_nao_informada")
+    if manifesto.get("completeness") == "complete" and not (manifesto.get("completeness_justification") or "").strip():
+        problemas.append("completude_sem_justificativa")
     if not isinstance(manifesto.get("run_id"), str) or not manifesto["run_id"].strip():
         problemas.append("run_id")
     if manifesto.get("completeness") not in COMPLETUDES:
@@ -211,8 +258,13 @@ def verificar(raiz, manifesto, exigir_completo=False):
                 _conferir_url(item["source_url"])
             elif item.get("source_url"):
                 raise ValueError("url_informada_para_origem_local")
-            if item.get("classification", CLASSIFICACAO) not in CLASSIFICACOES:
+            classe_item = item.get("classification", "nao_informada")
+            if classe_item not in CLASSIFICACOES:
                 raise ValueError("classificacao_invalida")
+            if "classification" in item and classe_item == "nao_informada":
+                # Campo presente sem classificação: uso exige declaração
+                # explícita. Manifesto legado sem o campo continua válido.
+                raise ValueError("classificacao_nao_informada")
             if datetime.fromisoformat(item["retrieved_at"].replace("Z", "+00:00")).utcoffset() is None:
                 raise ValueError("data_sem_fuso")
             if item["role"] not in PAPEIS:
@@ -226,10 +278,29 @@ def verificar(raiz, manifesto, exigir_completo=False):
             # para os demais erros, o nome da exceção identifica a falha.
             rotulo = str(erro) if isinstance(erro, ValueError) else type(erro).__name__
             problemas.append(f"arquivo_{i}:{rotulo}")
+    nao_registrados = 0
+    if conferir_pasta:
+        registrados = set()
+        for item in arquivos if isinstance(arquivos, list) else []:
+            try:
+                registrados.add(str(_caminho_seguro(item["path"])))
+            except (ValueError, TypeError, KeyError):
+                continue
+        proprio = Path(manifesto_caminho).resolve() if manifesto_caminho else None
+        for arquivo in sorted(raiz.rglob("*")):
+            if "__pycache__" in arquivo.parts or arquivo.is_symlink() or not arquivo.is_file():
+                continue
+            if proprio is not None and arquivo.resolve() == proprio:
+                continue
+            if arquivo.relative_to(raiz).as_posix() not in registrados:
+                nao_registrados += 1
+        if nao_registrados:
+            problemas.append(f"arquivos_nao_registrados:{nao_registrados}")
     return {
         "ok": not problemas,
         "conferidos": conferidos,
         "problemas": problemas,
+        "nao_registrados": nao_registrados,
         "completude_declarada": manifesto.get("completeness"),
         "nota": "O hash verifica a integridade local; a completude declarada exige auditoria.",
     }
@@ -250,11 +321,26 @@ def principal(argv=None):
     c.add_argument("--papel", default="raw", choices=PAPEIS)
     c.add_argument("--run-id")
     c.add_argument("--manifesto")
+    c.add_argument("--completude", choices=COMPLETUDES,
+                   help="completude declarada; complete exige --justificativa-completude")
+    c.add_argument("--justificativa-completude",
+                   help="criterio de cobertura que sustenta a completude declarada")
+    c.add_argument("--modo", choices=contrato_saida.MODOS, default="estrito")
     v = sub.add_parser("verificar", help="confere hashes e metadados")
     v.add_argument("raiz")
     v.add_argument("manifesto")
     v.add_argument("--exigir-completo", action="store_true")
+    v.add_argument("--conferir-pasta", action="store_true",
+                   help="conta arquivos da pasta ausentes do manifesto")
+    v.add_argument("--modo", choices=contrato_saida.MODOS, default="estrito")
+    d = sub.add_parser("completude", help="define a completude declarada do manifesto")
+    d.add_argument("manifesto")
+    d.add_argument("--completude", choices=COMPLETUDES, required=True)
+    d.add_argument("--justificativa-completude",
+                   help="obrigatoria quando --completude complete")
+    d.add_argument("--modo", choices=contrato_saida.MODOS, default="estrito")
     args = parser.parse_args(argv)
+    modo = getattr(args, "modo", "estrito")
     try:
         if args.comando == "criar":
             alvo = Path(args.arquivo).resolve(strict=True)
@@ -268,18 +354,45 @@ def principal(argv=None):
                 if args.url:
                     raise ValueError("url_vale_para_um_arquivo_por_vez")
                 resumo = adicionar_pasta(destino, alvo, raiz, run_id, **campos)
-                resultado = {"ok": True, "manifesto": destino, **resumo}
+                dados = definir_completude(destino, args.completude, args.justificativa_completude) \
+                    if args.completude else json.loads(Path(destino).read_text(encoding="utf-8"))
+                resultado = contrato_saida.montar_saida(
+                    execution_status="concluido", validation_status="valido",
+                    verification_status="nao_aplicavel", coverage_status="desconhecida",
+                    dados={"manifesto": destino, "arquivos": len(dados["files"]), **resumo})
             else:
                 novo = entrada(alvo, raiz, **campos)
-                dados = adicionar(destino, novo, run_id)
-                resultado = {"ok": True, "manifesto": destino, "arquivos": len(dados["files"]), "registro": novo}
+                dados = adicionar(destino, novo, run_id, args.completude, args.justificativa_completude)
+                resultado = contrato_saida.montar_saida(
+                    execution_status="concluido", validation_status="valido",
+                    verification_status="nao_aplicavel", coverage_status="desconhecida",
+                    dados={"manifesto": destino, "arquivos": len(dados["files"]), "registro": novo})
+        elif args.comando == "completude":
+            dados = definir_completude(args.manifesto, args.completude, args.justificativa_completude)
+            resultado = contrato_saida.montar_saida(
+                execution_status="concluido", validation_status="valido",
+                verification_status="nao_aplicavel", coverage_status="desconhecida",
+                dados={"manifesto": args.manifesto, "completeness": dados["completeness"]})
         else:
             dados = json.loads(Path(args.manifesto).read_text(encoding="utf-8"))
-            resultado = verificar(args.raiz, dados, args.exigir_completo)
+            base = verificar(args.raiz, dados, args.exigir_completo,
+                             conferir_pasta=args.conferir_pasta, manifesto_caminho=args.manifesto)
+            resultado = contrato_saida.montar_saida(
+                execution_status="concluido",
+                validation_status="valido" if base["ok"] else "invalido",
+                verification_status="verificado" if base["ok"] else "nao_verificado",
+                coverage_status="completa" if base["ok"] else "parcial",
+                blocking_issues=base["problemas"],
+                next_action=("Resolver os problemas listados antes de usar o manifesto."
+                             if base["problemas"] else ""),
+                dados={k: v for k, v in base.items() if k != "ok"})
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as erro:
-        resultado = {"ok": False, "tipo_erro": type(erro).__name__, "mensagem": str(erro)}
-    print(json.dumps(resultado, ensure_ascii=False, indent=2))
-    raise SystemExit(0 if resultado["ok"] else 1)
+        resultado = contrato_saida.montar_saida(
+            execution_status="falhou", validation_status="nao_verificado",
+            verification_status="erro", coverage_status="inexistente",
+            blocking_issues=[f"erro:{type(erro).__name__}"], next_action=str(erro)[:200],
+            dados={"tipo_erro": type(erro).__name__, "mensagem": str(erro)})
+    raise SystemExit(contrato_saida.imprimir(resultado, modo))
 
 
 if __name__ == "__main__":

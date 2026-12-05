@@ -1,0 +1,66 @@
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Carlito' not found.
+{
+  "ok": true,
+  "arquivo": "testes-reais/apresentacoes/deck-ipca.pptx",
+  "perfil": "gestores",
+  "slides": 6,
+  "erros": [],
+  "avisos": [
+    {
+      "slide": null,
+      "aviso": "modo neutro: identidade visual a confirmar; nenhuma marca aplicada"
+    },
+    {
+      "slide": null,
+      "aviso": "fonte Calibri não encontrada nesta máquina; encaixe estimado e o PowerPoint de quem abrir pode substituir a fonte"
+    }
+  ],
+  "menor_fonte_pt": 16,
+  "numeros_json": "testes-reais/apresentacoes/deck-ipca.pptx.numeros.json",
+  "metricas_inseridas": 7,
+  "nota": "Encaixe medido com a fonte; confira o resultado renderizado com verificar_apresentacao.py."
+}

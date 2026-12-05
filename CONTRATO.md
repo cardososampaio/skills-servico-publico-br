@@ -147,6 +147,31 @@ Obrigatório. Toda skill tem `evals/casos.json` com pelo menos três casos. Cada
   dado pessoal real.
 - Repita a avaliação quando o corpo da skill mudar e ao trocar de modelo.
 
+### Portões de avaliação
+
+O registro de avaliação passa por dois portões, executados pelo validador
+(`scripts/validar_biblioteca.py`):
+
+- **Desenvolvimento** (sem `--publicacao`): `evals/registro.json` ausente
+  é só um aviso. A biblioteca é distribuída com o validador sem erros,
+  mas o aviso indica que a avaliação comportamental ainda não foi
+  registrada.
+- **Publicação** (com `--publicacao`): `evals/registro.json` ausente
+  reprova a skill. A publicação exige o registro; casos sem resultado
+  registrado seguem como aviso, e a skill só é publicada com os casos
+  executados de fato registrados — o que não foi executado fica pendente
+  e declarado, nunca inventado.
+
+- Em cada registro, anote o critério de passagem e o método (execução com
+  modelo, com e sem skill, ou execução por script/CLI, quando o caso for
+  executável por script) e a data. Referência inventada ou exposição de
+  dado pessoal é falha, independentemente do resto.
+- Os scripts de verificação devolvem o contrato semântico de saída
+  ([contrato-saida.md](nucleo/contrato-saida.md)): `execution_status`,
+  `validation_status`, `verification_status`, `coverage_status`,
+  `blocking_issues` e `next_action`. Código de saída 0 nunca é,
+  isoladamente, autorização para usar um resultado.
+
 ## 8. O que entra em cada pasta
 
 | Pasta | Entra | Não entra |

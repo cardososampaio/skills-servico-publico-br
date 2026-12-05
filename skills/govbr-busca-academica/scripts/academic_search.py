@@ -207,6 +207,7 @@ def run_search(args):
                 "query_attempts": state.get("query_attempts", []), "http_events": state.get("http_events", []),
                 "coverage_complete": all(j["complete"] for j in state["jobs"].values()), "limitations": [j for j in state["jobs"].values() if j["status"] not in ("ok", "empty") or j["truncated"]]}
     finalize(state["records"], out, plan["config"], manifest)
+    write_contingencia(out, list(state["jobs"].values()))
     return 0 if all(j["status"] in ("ok", "empty") for j in state["jobs"].values()) else 2
 
 def run_import(args):
@@ -227,6 +228,34 @@ def run_import(args):
     config = read_config(args.config) if args.config else {"citation_style": args.style, "languages": args.languages.split(",") if args.languages else [], "types": args.types.split(",")}
     finalize(prepared, args.out, config, {"method": "import", "input": Path(args.input).name, "source": source, "format": args.format, "coverage": args.coverage, "finished_at": now()} | ({"route": args.route} if args.route else {}))
     return 0
+
+def aplicar_enriquecimento(registro, alternativo):
+    """Mescla metadados do Crossref sem fundir autores sem conferência humana.
+
+    Autores e editores do registro original são preservados exatamente como
+    estavam, inclusive quando vazios: nomes mudam de forma entre bases
+    (ordem, abreviatura, sobrenome composto) e preencher ou trocar a autoria
+    a partir do Crossref criaria uma autoria que nenhuma conferência humana
+    validou. Quando a autoria alternativa difere, a diferença fica registrada
+    em metadata_conflicts para revisão humana. Devolve o registro enriquecido;
+    a fusão de autores nunca acontece aqui.
+    """
+    from copy import deepcopy
+    autores = deepcopy(registro.get("authors"))
+    editores = deepcopy(registro.get("editors"))
+    alt_autores = deepcopy(alternativo.get("authors"))
+    alt_editores = deepcopy(alternativo.get("editors"))
+    enriquecido = merge_records(registro, alternativo)
+    enriquecido["authors"] = autores
+    enriquecido["editors"] = editores
+    for campo, original, valor_alternativo in (("authors", autores, alt_autores),
+                                               ("editors", editores, alt_editores)):
+        if valor_alternativo and valor_alternativo != original:
+            if not any(c.get("field") == campo for c in enriquecido.get("metadata_conflicts", [])):
+                enriquecido.setdefault("metadata_conflicts", []).append(
+                    {"field": campo, "kept": original, "alternative": valor_alternativo,
+                     "sources": alternativo.get("sources", []), "needs_human_review": True})
+    return enriquecido
 
 def run_enrich(args):
     records, checks = [canonical(r) for r in load_records(args.input)], []
@@ -252,10 +281,10 @@ def run_enrich(args):
             similarity = SequenceMatcher(None, normalize_text(r["title"]), normalize_text(alternative["title"])).ratio()
             years_ok = r["year"] is None or alternative["year"] is None or abs(r["year"] - alternative["year"]) <= 1
             status = "needs_author_and_version_review" if similarity >= .90 and years_ok else "metadata_mismatch"
-            checks.append({"record_id": r["record_id"], "status": status, "title_similarity": round(similarity, 4), "crossref_title": alternative["title"]})
+            checks.append({"record_id": r["record_id"], "status": status, "title_similarity": round(similarity, 4), "crossref_title": alternative["title"],
+                           "authors_merged": False, "next_action": "human_review_of_authors_and_version"})
             if status != "metadata_mismatch":
-                enriched = merge_records(r, alternative)
-                # Prefer structured author metadata only if names have been independently matched by the agent.
+                enriched = aplicar_enriquecimento(r, alternative)
                 r.clear()
                 r.update(enriched)
         except (ValueError, TypeError, KeyError):
@@ -298,7 +327,17 @@ def run_citations(args):
                 "seeds_without_openalex_id": [r["record_id"] for r in records if not openalex_id(r)],
                 "limitations": [j for j in jobs if j["status"] not in ("ok", "empty") or j["truncated"]], "http_events": client.events, "config": config}
     finalize(found, args.out, config, manifest)
+    write_contingencia(args.out, jobs)
     return 0 if all(j["status"] in ("ok", "empty") for j in jobs) else 2
+
+def doctor_ok(rows):
+    """O diagnóstico só passa quando todas as fontes consultadas respondem.
+
+    Uma fonte que responda não basta: qualquer falha deixa a cobertura
+    incompleta e o diagnóstico sai com código 2.
+    """
+    return bool(rows) and all(row["status"] in ("ok", "empty") for row in rows)
+
 
 def run_doctor(args):
     client = Client(args.out, timeout=args.timeout, retries=0)
@@ -316,7 +355,55 @@ def run_doctor(args):
               "Ask the user to create their own free key at https://openalex.org/settings/api and set it in their own environment.", file=sys.stderr)
     if any(row["source"] == "scielo" and row["status"] not in ("ok", "empty") for row in result):
         print("SciELO portal unavailable to this script: searches recover SciELO-listed journals through OpenAlex, labelled as indirect.", file=sys.stderr)
-    return 0 if any(r["status"] in ("ok", "empty") for r in result) else 2
+    failed = [row["source"] for row in result if row["status"] not in ("ok", "empty")]
+    if failed:
+        print("Doctor failed for sources: " + ", ".join(failed) + ". Coverage is incomplete; record each failure and its contingency.", file=sys.stderr)
+    return 0 if doctor_ok(result) else 2
+
+
+CONTINGENCIA_CAMPOS = ("fonte", "status", "recuperados", "truncado", "erro", "rota", "acao")
+
+
+def _acao_contingencia(job):
+    if (job.get("options") or {}).get("route") == "scielo_indirect_via_openalex":
+        return "recuperacao_indireta_via_openalex_declarada"
+    if job["status"] not in ("ok", "empty"):
+        return "registrar_limite_e_declarar_entrega_parcial"
+    if job.get("truncated"):
+        return "declarar_truncamento_no_relatorio"
+    return "nenhuma"
+
+
+def write_contingencia(out, jobs):
+    """Tabela de contingência por fonte: o que respondeu, o que falhou e a ação.
+
+    Uma linha por fonte consultada, com status, recuperados, truncamento,
+    erro, rota e a ação de contingência. A tabela acompanha o manifesto.
+    """
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "contingencia_fontes.csv").open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(CONTINGENCIA_CAMPOS))
+        writer.writeheader()
+        for job in jobs:
+            writer.writerow({"fonte": job["source"], "status": job["status"],
+                             "recuperados": job.get("retrieved_count", ""),
+                             "truncado": bool(job.get("truncated")),
+                             "erro": job.get("error", ""),
+                             "rota": (job.get("options") or {}).get("route", ""),
+                             "acao": _acao_contingencia(job)})
+    return out / "contingencia_fontes.csv"
+
+
+def run_download(args):
+    """Baixa PDFs após aceite; sai com 1 quando nenhum PDF for baixado."""
+    records = [canonical(r) for r in load_records(args.input)]
+    log = retrieve_pdfs(records, Client(Path(args.out) / "requests"), args.out, args.approved, args.maximum)
+    downloaded = sum(1 for row in log if row["status"] in ("downloaded", "already_downloaded"))
+    summary = {"downloaded": downloaded, "attempted": len(log),
+               "not_found": sum(1 for row in log if row["status"] == "not_found"), "output": str(args.out)}
+    print(json.dumps(summary, ensure_ascii=False))
+    return 0 if downloaded else 1
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
@@ -353,7 +440,7 @@ def parser():
     d.add_argument("--out", required=True); d.add_argument("--bdtd", action="store_true"); d.add_argument("--timeout", type=int, default=12); d.set_defaults(func=run_doctor)
     f = sub.add_parser("download", help="Optional PDF downloads, after the user's acceptance")
     f.add_argument("--input", required=True); f.add_argument("--out", required=True); f.add_argument("--approved", action="store_true"); f.add_argument("--maximum", type=int, default=20)
-    f.set_defaults(func=lambda a: (retrieve_pdfs([canonical(r) for r in load_records(a.input)], Client(Path(a.out) / "requests"), a.out, a.approved, a.maximum), 0)[1])
+    f.set_defaults(func=run_download)
     return p
 
 def main():

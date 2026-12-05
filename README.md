@@ -131,9 +131,77 @@ arquivo em `nucleo/` e sincronize; não edite a cópia dentro da skill.
 
 ## Estado de verificação
 
-- Em 2 de dezembro de 2026, o validador não apontou erros e os 301 testes de unidade passaram, com 1 pulado.
-- Cada skill tem casos de avaliação de comportamento em `evals/casos.json`. Quatro têm execução registrada, todos da `govbr-dados`, em [`evals/registro.json`](skills/govbr-dados/evals/registro.json): sem a skill o resultado foi parcial em três e não atendeu em um; com ela, os quatro atenderam. As execuções com skill dos dois casos de arquivo local foram feitas na sessão que implementou a mudança e não são independentes; as demais não são. **Os demais casos ainda não foram executados.**
-- O acesso a fontes externas foi testado em 2 de dezembro de 2026. O [registro de fontes](nucleo/fontes-oficiais.csv) tem 65 entradas, cada uma com status; 31 ainda estão marcadas como não verificadas. Detalhes em [como usar o registro](nucleo/fontes-oficiais.md).
+Versão 1.1.0, 4 de dezembro de 2026. O que mudou nesta revisão, em resumo:
+contrato semântico de saída dos scripts (`nucleo/contrato-saida.md`);
+classificação explícita e completude com justificativa no manifesto;
+tolerâncias pré-registradas na conciliação; rubrica de auditoria por perfis
+com controles obrigatórios; tabela única de métricas de publicação
+(`nucleo/metricas.md`) para relatórios e apresentações; avaliação de
+qualidade na busca acadêmica; verificação de links e afirmações na pesquisa
+profunda; e os pacotes ZIP em `baixar/` regravados.
+
+- Na rodada de empacotamento final de 4 de dezembro de 2026, a suíte
+  completa tem 449 testes: **0 falhas, 2 pulados** (ambiente virtual
+  Python 3.12.3 em Linux, com `python-pptx` 1.0.2, `python-docx` 1.2.0,
+  `pymupdf` 2.2 e LibreOffice). No Python do sistema (3.12.3, sem
+  `python-pptx` e sem PyMuPDF), a mesma suíte registra 1 falha e 24 erros,
+  todos por dependência ausente. O validador em modo de desenvolvimento
+  passa nas 6 skills, com 23 avisos, todos sobre avaliações de
+  comportamento sem resultado registrado. Detalhes, ambiente completo e o
+  que ficou sem verificação em [`TESTES.md`](TESTES.md). A portabilidade
+  por plataforma não foi testada aqui; ver
+  [`PORTABILIDADE.md`](PORTABILIDADE.md).
+- Cada skill tem casos de avaliação de comportamento em `evals/casos.json`.
+  Em `govbr-auditoria`, 3 dos 6 casos foram executados por script/CLI e
+  registrados em [`evals/registro.json`](skills/govbr-auditoria/evals/registro.json)
+  (recálculo com divergência detectada e 2 casos de rubrica, todos com o
+  resultado esperado). Em `govbr-dados`, 4 dos 9 casos têm execução
+  registrada, todos em [`evals/registro.json`](skills/govbr-dados/evals/registro.json):
+  sem a skill o resultado foi parcial em três e não atendeu em um; com ela,
+  os quatro atenderam. As execuções com skill dos dois casos de arquivo
+  local foram feitas na sessão que implementou a mudança e não são
+  independentes; as demais não são. **Os demais 28 casos ainda não foram
+  executados com modelo.** Por isso o portão de publicação
+  (`python scripts/validar_biblioteca.py --publicacao`) ainda reprova 4
+  skills pela ausência de `evals/registro.json`.
+
+### Caráter experimental: o que continua sem verificação
+
+Esta biblioteca é experimental. Nada abaixo foi verificado nesta rodada,
+e nenhum uso dispensa a conferência e a responsabilidade de uma pessoa.
+
+1. **Avaliações de comportamento com modelo: 28 dos 35 casos pendentes.**
+   Só `govbr-auditoria` (3 casos, por script/CLI) e `govbr-dados` (4 casos,
+   de 2–3 de dezembro de 2026) têm resultados registrados. Os demais 28
+   casos exigem execução com modelo, com e sem skill, e nenhum foi
+   executado. Por isso o portão de publicação
+   (`python scripts/validar_biblioteca.py --publicacao`) reprova 4 skills.
+2. **Plataformas de destino: nenhuma das 6 testada.** Claude, Codex,
+   Copilot, Gemini, Antigravity e OpenCode não foram executados aqui; ver
+   [`PORTABILIDADE.md`](PORTABILIDADE.md), onde nenhuma célula é
+   demonstrada.
+3. **Fontes oficiais: 60 das 65 entradas não retestadas.** Só SIOP,
+   Tesouro Transparente, TCU, Ipeadata e Datasus foram retestadas por HTTP
+   em 4 de dezembro de 2026; as demais permanecem com o status anterior.
+4. **Windows não testado.** Todos os testes rodaram em Linux. O uso de
+   `py` no Windows, os caminhos e o LibreOffice no Windows não foram
+   testados.
+5. **Rubrica de auditoria: defeitos P0 corrigidos em 5 de dezembro de 2026.**
+   O formato legado nunca produz `apto_para_revisao_humana` (todo parecer
+   legado é bloqueado com motivo `formato_legado`); controles essenciais por
+   perfil jamais podem ser dispensados como `nao_aplicavel`; justificativa
+   genérica de dispensa é rejeitada; e o vocabulário da saída segue o
+   contrato semântico (`coverage_status` `completa`, sem `integral`).
+   Regressão em `skills/govbr-auditoria/tests/test_calcular_rubrica.py`
+   (classe `RegressaoRodadaCorrecoes`): os testes falham na versão anterior
+   e passam após a correção.
+- O acesso a fontes externas foi testado em 2 e 4 de dezembro de 2026. O
+  [registro de fontes](nucleo/fontes-oficiais.csv) tem 65 entradas, cada
+  uma com status; 26 ainda estão marcadas como não verificadas. Em 4 de
+  dezembro foram retestadas SIOP (parcial: redireciona para a tela de
+  login), Tesouro Transparente, TCU, Ipeadata e Datasus (verificadas).
+  Detalhes em [como usar o registro](nucleo/fontes-oficiais.md) e em
+  [`TESTES.md`](TESTES.md).
 
 ## Licença e procedência
 

@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "erros": [],
+  "avisos": [
+    "revisão humana pendente: registre quem revisou antes da versão final"
+  ],
+  "paginas": 2,
+  "renderizacao": "verificado",
+  "folha_de_contato": "testes-reais/relatorios/verificacao/folha-de-contato.png",
+  "contagens": {
+    "palavras": 126,
+    "frases": 14,
+    "paragrafos": 12,
+    "media_palavras_por_frase": 9.0,
+    "travessoes": 0,
+    "reticencias": 0
+  },
+  "nota": "Conferência mecânica: não avalia argumento, precisão jurídica nem adequação ao pedido."
+}

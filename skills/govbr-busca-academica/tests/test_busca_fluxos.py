@@ -139,7 +139,8 @@ class WorkflowTests(unittest.TestCase):
     def test_complete_deep_structure_is_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            rows = [record(title=f"Fixture sintética {i}", year=2024+i%2, selection="included", themes=["Tema sintético"]) for i in range(21)]
+            rows = [record(title=f"Fixture sintética {i}", year=2024+i%2, selection="included", themes=["Tema sintético"],
+                           quality_appraisal="nao_avaliado: só resumo disponível") for i in range(21)]
             export_all(rows, root, {}, {})
             generate(rows, root / "figuras")
             bibliography = (root / "bibliografia_completa.md").read_text(encoding="utf-8")

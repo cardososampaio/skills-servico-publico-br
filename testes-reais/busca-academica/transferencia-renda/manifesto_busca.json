@@ -1,0 +1,367 @@
+{
+  "plan": {
+    "mode": "simple",
+    "config": {
+      "languages": [
+        "pt",
+        "en"
+      ],
+      "year_start": 2015,
+      "year_end": 2025,
+      "max_per_query": 5,
+      "types": [
+        "article",
+        "review"
+      ],
+      "citation_style": "auto"
+    },
+    "queries": [
+      {
+        "source": "openalex",
+        "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness"
+      },
+      {
+        "source": "scielo",
+        "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness"
+      },
+      {
+        "source": "doaj",
+        "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness"
+      },
+      {
+        "source": "crossref",
+        "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness"
+      },
+      {
+        "source": "semantic_scholar",
+        "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness"
+      }
+    ]
+  },
+  "started_at": "2026-12-05T00:31:41.376198+00:00",
+  "finished_at": "2026-12-05T00:32:06.681408+00:00",
+  "queries": [
+    {
+      "source": "openalex",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "ok",
+      "reported_total": 3,
+      "truncated": false,
+      "complete": true,
+      "error": "",
+      "raw_paths": [
+        "raw/0d5ceacafb2a3655ea7df1100a8fc91126b901222488545b46fc6fd4f8315160.bin"
+      ],
+      "options": {
+        "scope": "title_abstract"
+      },
+      "quota": {
+        "remaining_usd": "0.0332",
+        "limit_usd": "0.1"
+      },
+      "retrieved_at": "2026-12-05T00:31:41.376793+00:00",
+      "retrieved_count": 3
+    },
+    {
+      "source": "scielo",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "blocked",
+      "reported_total": null,
+      "truncated": false,
+      "complete": false,
+      "error": "authentication_or_access_denied",
+      "raw_paths": [],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:42.226575+00:00",
+      "retrieved_count": 0
+    },
+    {
+      "source": "openalex",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "empty",
+      "reported_total": 0,
+      "truncated": false,
+      "complete": true,
+      "error": "",
+      "raw_paths": [
+        "raw/2022d3f66d5328caf75cd70dea9d80e191a1d04bbfa7d04e2cd2b0c24b0968c8.bin"
+      ],
+      "options": {
+        "lens": "scielo_listed",
+        "scope": "title_abstract",
+        "route": "scielo_indirect_via_openalex"
+      },
+      "quota": {
+        "remaining_usd": "0.0322",
+        "limit_usd": "0.1"
+      },
+      "retrieved_at": "2026-12-05T00:31:42.748452+00:00",
+      "retrieved_count": 0
+    },
+    {
+      "source": "doaj",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "empty",
+      "reported_total": 0,
+      "truncated": false,
+      "complete": true,
+      "error": "",
+      "raw_paths": [
+        "raw/071618543a1721d813ca0151962e0c6fe7a41139b8c2963741632310b81dd706.bin"
+      ],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:43.341321+00:00",
+      "retrieved_count": 0
+    },
+    {
+      "source": "crossref",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "ok",
+      "reported_total": 1192775,
+      "truncated": true,
+      "complete": false,
+      "error": "",
+      "raw_paths": [
+        "raw/6b73955bead6afd363c4983ae258c59bf1f80f1d43ae79f876245e2fa0da9556.bin"
+      ],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:43.979188+00:00",
+      "retrieved_count": 5
+    },
+    {
+      "source": "semantic_scholar",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "error",
+      "reported_total": null,
+      "truncated": false,
+      "complete": false,
+      "error": "TimeoutError",
+      "raw_paths": [],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:44.905514+00:00",
+      "retrieved_count": 0
+    }
+  ],
+  "scielo_route": "indirect_via_openalex",
+  "query_attempts": [
+    {
+      "job_id": "751fa03c68c6fc99e0f0",
+      "source": "openalex",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "ok",
+      "reported_total": 3,
+      "truncated": false,
+      "complete": true,
+      "error": "",
+      "raw_paths": [
+        "raw/0d5ceacafb2a3655ea7df1100a8fc91126b901222488545b46fc6fd4f8315160.bin"
+      ],
+      "options": {
+        "scope": "title_abstract"
+      },
+      "quota": {
+        "remaining_usd": "0.0332",
+        "limit_usd": "0.1"
+      },
+      "retrieved_at": "2026-12-05T00:31:41.376793+00:00",
+      "retrieved_count": 3
+    },
+    {
+      "job_id": "cf882a0f33c1522bd21c",
+      "source": "scielo",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "blocked",
+      "reported_total": null,
+      "truncated": false,
+      "complete": false,
+      "error": "authentication_or_access_denied",
+      "raw_paths": [],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:42.226575+00:00",
+      "retrieved_count": 0
+    },
+    {
+      "job_id": "237770e185c311236138",
+      "source": "openalex",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "empty",
+      "reported_total": 0,
+      "truncated": false,
+      "complete": true,
+      "error": "",
+      "raw_paths": [
+        "raw/2022d3f66d5328caf75cd70dea9d80e191a1d04bbfa7d04e2cd2b0c24b0968c8.bin"
+      ],
+      "options": {
+        "lens": "scielo_listed",
+        "scope": "title_abstract",
+        "route": "scielo_indirect_via_openalex"
+      },
+      "quota": {
+        "remaining_usd": "0.0322",
+        "limit_usd": "0.1"
+      },
+      "retrieved_at": "2026-12-05T00:31:42.748452+00:00",
+      "retrieved_count": 0
+    },
+    {
+      "job_id": "69f620a4ba3b46e3b143",
+      "source": "doaj",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "empty",
+      "reported_total": 0,
+      "truncated": false,
+      "complete": true,
+      "error": "",
+      "raw_paths": [
+        "raw/071618543a1721d813ca0151962e0c6fe7a41139b8c2963741632310b81dd706.bin"
+      ],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:43.341321+00:00",
+      "retrieved_count": 0
+    },
+    {
+      "job_id": "f7e574c2c1f322e9d90f",
+      "source": "crossref",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "ok",
+      "reported_total": 1192775,
+      "truncated": true,
+      "complete": false,
+      "error": "",
+      "raw_paths": [
+        "raw/6b73955bead6afd363c4983ae258c59bf1f80f1d43ae79f876245e2fa0da9556.bin"
+      ],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:43.979188+00:00",
+      "retrieved_count": 5
+    },
+    {
+      "job_id": "ca9c29bd468c63ffbe69",
+      "source": "semantic_scholar",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "error",
+      "reported_total": null,
+      "truncated": false,
+      "complete": false,
+      "error": "TimeoutError",
+      "raw_paths": [],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:44.905514+00:00",
+      "retrieved_count": 0
+    }
+  ],
+  "http_events": [
+    {
+      "url": "https://api.openalex.org/works?per_page=5&cursor=%2A&search.title_and_abstract=cash+transfer+poverty+reduction+Brazil+Bolsa+Familia+effectiveness&filter=from_publication_date%3A2015-01-01%2Cto_publication_date%3A2025-12-31%2Ctype%3Aarticle%7Creview",
+      "at": "2026-12-05T00:31:42.211177+00:00",
+      "status": 200,
+      "attempt": 1,
+      "error": ""
+    },
+    {
+      "url": "https://search.scielo.org/?q=cash+transfer+poverty+reduction+Brazil+Bolsa+Familia+effectiveness&lang=pt&count=5&from=1&output=site&format=summary",
+      "at": "2026-12-05T00:31:42.737036+00:00",
+      "status": 403,
+      "attempt": 1,
+      "error": "http_error"
+    },
+    {
+      "url": "https://api.openalex.org/works?per_page=5&cursor=%2A&search.title_and_abstract=cash+transfer+poverty+reduction+Brazil+Bolsa+Familia+effectiveness&filter=from_publication_date%3A2015-01-01%2Cto_publication_date%3A2025-12-31%2Ctype%3Aarticle%7Creview%2Cprimary_location.source.listed_in%3Ascielo",
+      "at": "2026-12-05T00:31:43.335097+00:00",
+      "status": 200,
+      "attempt": 1,
+      "error": ""
+    },
+    {
+      "url": "https://doaj.org/api/search/articles/cash%20transfer%20poverty%20reduction%20Brazil%20Bolsa%20Familia%20effectiveness?page=1&pageSize=5",
+      "at": "2026-12-05T00:31:43.972312+00:00",
+      "status": 200,
+      "attempt": 1,
+      "error": ""
+    },
+    {
+      "url": "https://api.crossref.org/works?query=cash+transfer+poverty+reduction+Brazil+Bolsa+Familia+effectiveness&rows=5&cursor=%2A&filter=from-pub-date%3A2015-01-01%2Cuntil-pub-date%3A2025-12-31",
+      "at": "2026-12-05T00:31:44.894779+00:00",
+      "status": 200,
+      "attempt": 1,
+      "error": ""
+    },
+    {
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search/bulk?query=cash+transfer+poverty+reduction+Brazil+Bolsa+Familia+effectiveness&fields=paperId%2Ctitle%2Cyear%2Cauthors%2Cvenue%2Cabstract%2CexternalIds%2CpublicationTypes%2Cjournal%2Curl%2CopenAccessPdf%2CcitationCount&year=2015%3A2025",
+      "at": "2026-12-05T00:31:45.337540+00:00",
+      "status": 429,
+      "attempt": 1,
+      "error": "http_error"
+    },
+    {
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search/bulk?query=cash+transfer+poverty+reduction+Brazil+Bolsa+Familia+effectiveness&fields=paperId%2Ctitle%2Cyear%2Cauthors%2Cvenue%2Cabstract%2CexternalIds%2CpublicationTypes%2Cjournal%2Curl%2CopenAccessPdf%2CcitationCount&year=2015%3A2025",
+      "at": "2026-12-05T00:32:06.673792+00:00",
+      "status": 0,
+      "attempt": 2,
+      "error": "TimeoutError"
+    }
+  ],
+  "coverage_complete": false,
+  "limitations": [
+    {
+      "source": "scielo",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "blocked",
+      "reported_total": null,
+      "truncated": false,
+      "complete": false,
+      "error": "authentication_or_access_denied",
+      "raw_paths": [],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:42.226575+00:00",
+      "retrieved_count": 0
+    },
+    {
+      "source": "crossref",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "ok",
+      "reported_total": 1192775,
+      "truncated": true,
+      "complete": false,
+      "error": "",
+      "raw_paths": [
+        "raw/6b73955bead6afd363c4983ae258c59bf1f80f1d43ae79f876245e2fa0da9556.bin"
+      ],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:43.979188+00:00",
+      "retrieved_count": 5
+    },
+    {
+      "source": "semantic_scholar",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness",
+      "status": "error",
+      "reported_total": null,
+      "truncated": false,
+      "complete": false,
+      "error": "TimeoutError",
+      "raw_paths": [],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:44.905514+00:00",
+      "retrieved_count": 0
+    }
+  ],
+  "unique_records": 8,
+  "input_records": 8,
+  "probable_duplicates": 0,
+  "candidates": 5,
+  "outside_scope": 3,
+  "software_version": "2.0.0",
+  "exported_at": "2026-12-05T00:32:06.707603+00:00"
+}

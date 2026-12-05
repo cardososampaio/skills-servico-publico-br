@@ -1,0 +1,86 @@
+{
+  "contrato": {
+    "titulo": "Inflação de 2025 e efeito no orçamento de custeio",
+    "publico": "Secretaria-Executiva",
+    "objetivo": "Decidir sobre a recomposição do custeio",
+    "duracao_min": 10,
+    "perfil": "gestores"
+  },
+  "identidade": {
+    "modo": "neutro"
+  },
+  "metricas": "metricas-ipca.csv",
+  "slides": [
+    {
+      "data": "dezembro de 2026",
+      "layout": "capa",
+      "orgao": "Unidade de Planejamento",
+      "subtitulo": "Subsídio para a reunião da Secretaria-Executiva",
+      "titulo": "Inflação de 2025 pressiona o custeio do órgão"
+    },
+    {
+      "apoio": "Variação mensal de {{m:ipca_fev}} contra {{m:ipca_jan}}, segundo o IBGE.",
+      "fonte": "IBGE, tabela 1737, variável 63, consultada em 4 de dezembro de 2026",
+      "layout": "afirmacao",
+      "minutos": 1,
+      "notas": "1 min. Mostrar que o salto se concentrou em um mês.",
+      "titulo": "O IPCA de fevereiro de 2025 foi oito vezes o de janeiro"
+    },
+    {
+      "layout": "grafico",
+      "titulo": "A alta concentrou-se em fevereiro",
+      "grafico": {
+        "casas": 2,
+        "destaque": [
+          1
+        ],
+        "metricas": [
+          "ipca_jan",
+          "ipca_fev",
+          "ipca_mar"
+        ],
+        "rotulos": [
+          "jan/2025",
+          "fev/2025",
+          "mar/2025"
+        ],
+        "tipo": "barras",
+        "unidade": "%"
+      },
+      "mensagem": "Fevereiro respondeu por {{m:participacao_fev|0}} da soma das variações do trimestre.",
+      "fonte": "IBGE, tabela 1737, variável 63, consultada em 4 de dezembro de 2026",
+      "notas": "2 min. O percentual da mensagem é a razão entre 1,31 e a soma dos três meses.",
+      "minutos": 2
+    },
+    {
+      "fonte": "IBGE, tabela 1737",
+      "layout": "numero",
+      "metrica": "ipca_soma_tri",
+      "minutos": 1,
+      "notas": "1 min.",
+      "rotulo": "Soma simples das variações mensais; o acumulado composto é calculado no anexo.",
+      "titulo": "Soma das variações mensais no primeiro trimestre"
+    },
+    {
+      "itens": [
+        "Contratos com reajuste anual pelo IPCA",
+        "Energia e combustível acima da média",
+        "Pressão concentrada no primeiro semestre"
+      ],
+      "layout": "lista",
+      "minutos": 2,
+      "notas": "2 min.",
+      "titulo": "Três efeitos sobre o custeio"
+    },
+    {
+      "itens": [
+        "Autorizar estudo de recomposição até março",
+        "Priorizar contratos de serviços contínuos"
+      ],
+      "layout": "encaminhamentos",
+      "minutos": 2,
+      "notas": "2 min.",
+      "titulo": "Decisões solicitadas"
+    }
+  ]
+}

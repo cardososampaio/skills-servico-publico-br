@@ -1,0 +1,102 @@
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+findfont: Font family 'Calibri' not found.
+findfont: Font family 'Carlito' not found.
+{
+  "ok": true,
+  "arquivo": "testes-reais/relatorios/nota-tecnica-ipca.docx",
+  "pdf": null,
+  "tabelas": 1,
+  "figuras": 1,
+  "metricas_inseridas": 9,
+  "erros": [],
+  "avisos": [
+    "revisão humana pendente: registre quem revisou antes da versão final"
+  ]
+}

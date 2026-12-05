@@ -274,6 +274,122 @@ class TransportAndDownloadTests(unittest.TestCase):
         self.assertFalse(validate_pdf(b"<html>Blocked</html>")[0])
     def test_incomplete_pdf_is_rejected(self):
         self.assertFalse(validate_pdf(b"%PDF-1.4\nunfinished")[0])
+    def test_error_body_is_not_read_or_stored(self):
+        class CorpoProibido(BytesIO):
+            def read(self, *args, **kwargs):
+                raise AssertionError("o corpo da resposta de erro não deve ser lido")
+        body = CorpoProibido(b"pagina de erro com dado sensivel")
+        def opener(req, timeout):
+            raise HTTPError(req.full_url, 401, "Unauthorized", {"WWW-Authenticate": 'Basic realm="Area"'}, body)
+        with tempfile.TemporaryDirectory() as tmp:
+            r = Client(tmp, opener=opener).get("https://example.org/api")
+            self.assertEqual(r.status, 401)
+            self.assertEqual(r.body, b"")
+            self.assertEqual(r.raw_path, "")
+            self.assertFalse(list(Path(tmp).rglob("*.bin")))
+    def test_download_returns_nothing_when_no_pdf_found(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = retrieve_pdfs([record()], FakeClient([]), tmp, approved=True)
+        self.assertEqual([row["status"] for row in log], ["not_found"])
+    def test_downloaded_pdf_counts_as_downloaded(self):
+        # PDF estruturalmente válido: com pypdf instalado, validate_pdf
+        # confere a estrutura e o sintético "%PDF-1.4 ... %%EOF" sem
+        # objetos seria rejeitado como pdf_structural_error. Sem pypdf,
+        # vale a assinatura com EOF.
+        try:
+            from io import BytesIO as _BytesIO
+            from pypdf import PdfWriter as _PdfWriter
+            _buffer = _BytesIO()
+            _writer = _PdfWriter()
+            _writer.add_blank_page(72, 72)
+            _writer.write(_buffer)
+            pdf = _buffer.getvalue()
+        except ImportError:
+            pdf = b"%PDF-1.4\nconteudo sintetico\n%%EOF"
+        with tempfile.TemporaryDirectory() as tmp:
+            log = retrieve_pdfs([record(pdf_urls=["https://example.org/a.pdf"])],
+                                FakeClient([Response(200, pdf, "application/pdf")]), tmp, approved=True)
+        self.assertEqual(log[0]["status"], "downloaded")
+
+class EnrichAndVerificationTests(unittest.TestCase):
+    def test_enrich_never_merges_authors_without_human_review(self):
+        from academic_search import aplicar_enriquecimento
+        sem_autor = record(authors=[])
+        alternativo = record(authors=[{"given": "Ana", "family": "Silva"}])
+        enriquecido = aplicar_enriquecimento(sem_autor, alternativo)
+        self.assertEqual(enriquecido["authors"], [])
+        self.assertTrue(any(c.get("field") == "authors" and c.get("needs_human_review")
+                            for c in enriquecido["metadata_conflicts"]))
+        com_autor = record(authors=[{"given": "Ana", "family": "Silva"}])
+        outro = record(authors=[{"given": "Ana", "family": "Silva Santos"}])
+        enriquecido = aplicar_enriquecimento(com_autor, outro)
+        self.assertEqual([a.get("family") for a in enriquecido["authors"]], ["Silva"])
+    def test_preparar_verificacao_normalizes_doi_and_keeps_authors_year(self):
+        from preparar_verificacao import preparar
+        registros = [
+            {"record_id": "R1", "title": "Estudo A", "doi": "HTTPS://DOI.ORG/10.1234/A ",
+             "authors": [{"name": "Ana Silva"}], "year": 2024, "url": "https://doi.org/10.1234/a"},
+            {"record_id": "R2", "title": "Estudo A", "doi": "10.1234/a",
+             "authors": [{"name": "Ana Silva"}], "year": 2024, "url": "https://doi.org/10.1234/a"},
+            {"record_id": "R3", "title": "Estudo B", "doi": "",
+             "authors": [{"given": "João", "family": "Souza"}], "year": 2023,
+             "url": "https://example.org/b"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            resultado = preparar(registros, tmp)
+            self.assertEqual((resultado["com_doi"], resultado["sem_doi"]), (1, 1))
+            com_doi = (Path(tmp) / "referencias_doi.csv").read_text(encoding="utf-8")
+            self.assertIn("10.1234/a", com_doi)
+            sem_doi = json.loads((Path(tmp) / "sem_doi.json").read_text(encoding="utf-8"))
+            self.assertEqual(sem_doi[0]["autores"], ["João Souza"])
+            self.assertEqual(sem_doi[0]["ano"], 2023)
+
+class DoctorAndContingencyTests(unittest.TestCase):
+    def test_doctor_passes_only_when_all_sources_answer(self):
+        from academic_search import doctor_ok
+        ok = [{"source": "openalex", "status": "ok"}, {"source": "scielo", "status": "empty"}]
+        self.assertTrue(doctor_ok(ok))
+        self.assertFalse(doctor_ok([{"source": "openalex", "status": "ok"},
+                                    {"source": "scielo", "status": "blocked"}]))
+        self.assertFalse(doctor_ok([]))
+    def test_contingency_table_records_failure_and_action(self):
+        from academic_search import write_contingencia
+        jobs = [{"source": "openalex", "status": "ok", "retrieved_count": 5, "truncated": False, "error": "", "options": {}},
+                {"source": "scielo", "status": "blocked", "retrieved_count": 0, "truncated": False, "error": "authentication_or_access_denied", "options": {}}]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_contingencia(tmp, jobs)
+            rows = list(csv.DictReader(Path(path).open(encoding="utf-8-sig", newline="")))
+        self.assertEqual([r["fonte"] for r in rows], ["openalex", "scielo"])
+        self.assertEqual(rows[1]["acao"], "registrar_limite_e_declarar_entrega_parcial")
+
+class QualityAppraisalAuditTests(unittest.TestCase):
+    def _deep_delivery(self, tmp, appraisal, executive_words=400):
+        row = record(selection="included", quality_appraisal=appraisal)
+        export_all([row], tmp, {}, {})
+        (Path(tmp) / "figuras").mkdir(exist_ok=True)
+        (Path(tmp) / "figuras" / "manifesto_figuras.json").write_text(json.dumps({"figures": []}), encoding="utf-8")
+        bibliography = (Path(tmp) / "bibliografia_completa.md").read_text(encoding="utf-8")
+        text = "<!-- narrative:start -->\n<!-- executive:start -->" + "palavra " * executive_words + "<!-- executive:end -->\n"
+        text += "<!-- summary:start -->\n| Tema | Documentos |\n|---|---|\n| Sintético | 1 |\n<!-- summary:end -->\n"
+        text += "<!-- top20:start -->\n" + row["record_id"] + "\n<!-- top20:end -->\n"
+        text += "palavra " * 1700 + "\n<!-- narrative:end -->\n<!-- bibliography:start -->\n" + bibliography + "\n<!-- bibliography:end -->"
+        report = Path(tmp) / "report.md"
+        report.write_text(text, encoding="utf-8")
+        return audit(tmp, report, "deep")
+    def test_included_without_appraisal_fails_deep_audit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self._deep_delivery(tmp, "")
+        self.assertTrue(any(e.startswith("included_record_without_quality_appraisal") for e in result["errors"]))
+        self.assertFalse(result["ok"])
+    def test_declared_nao_avaliado_with_reason_passes_appraisal_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self._deep_delivery(tmp, "nao_avaliado: só resumo disponível")
+        self.assertFalse([e for e in result["errors"] if "quality_appraisal" in e])
+        self.assertTrue(result["ok"], result)
+    def test_executive_summary_range_is_350_to_600_words(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self._deep_delivery(tmp, "nao_avaliado: só resumo disponível", executive_words=300)
+        self.assertIn("executive_outside_one_page_approximation", result["errors"])
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,86 @@
+[
+  {
+    "metric_id": "ipca_fev",
+    "texto": "1,31%",
+    "valor": "1.31",
+    "valor_exibido": "1.31",
+    "unidade": "%",
+    "reference_period": "2025-02",
+    "scope": "Brasil",
+    "source_id": "IBGE, Sistema IBGE de Recuperação Automática (SIDRA), tabela 1737, variável 63; conferido com Banco Central, SGS série 433",
+    "validation_status": "verificado",
+    "onde": "slide 2 (apoio)"
+  },
+  {
+    "metric_id": "ipca_jan",
+    "texto": "0,16%",
+    "valor": "0.16",
+    "valor_exibido": "0.16",
+    "unidade": "%",
+    "reference_period": "2025-01",
+    "scope": "Brasil",
+    "source_id": "IBGE, Sistema IBGE de Recuperação Automática (SIDRA), tabela 1737, variável 63; conferido com Banco Central, SGS série 433",
+    "validation_status": "verificado",
+    "onde": "slide 2 (apoio)"
+  },
+  {
+    "metric_id": "participacao_fev",
+    "texto": "65%",
+    "valor": "64.53",
+    "valor_exibido": "65",
+    "unidade": "%",
+    "reference_period": "2025-T1",
+    "scope": "Brasil",
+    "source_id": "IBGE, Sistema IBGE de Recuperação Automática (SIDRA), tabela 1737, variável 63; conferido com Banco Central, SGS série 433",
+    "validation_status": "verificado",
+    "onde": "slide 3 (mensagem)"
+  },
+  {
+    "metric_id": "ipca_jan",
+    "texto": "0,16%",
+    "valor": "0.16",
+    "valor_exibido": "0.16",
+    "unidade": "%",
+    "reference_period": "2025-01",
+    "scope": "Brasil",
+    "source_id": "IBGE, Sistema IBGE de Recuperação Automática (SIDRA), tabela 1737, variável 63; conferido com Banco Central, SGS série 433",
+    "validation_status": "verificado",
+    "onde": "slide 3 (gráfico)"
+  },
+  {
+    "metric_id": "ipca_fev",
+    "texto": "1,31%",
+    "valor": "1.31",
+    "valor_exibido": "1.31",
+    "unidade": "%",
+    "reference_period": "2025-02",
+    "scope": "Brasil",
+    "source_id": "IBGE, Sistema IBGE de Recuperação Automática (SIDRA), tabela 1737, variável 63; conferido com Banco Central, SGS série 433",
+    "validation_status": "verificado",
+    "onde": "slide 3 (gráfico)"
+  },
+  {
+    "metric_id": "ipca_mar",
+    "texto": "0,56%",
+    "valor": "0.56",
+    "valor_exibido": "0.56",
+    "unidade": "%",
+    "reference_period": "2025-03",
+    "scope": "Brasil",
+    "source_id": "IBGE, Sistema IBGE de Recuperação Automática (SIDRA), tabela 1737, variável 63; conferido com Banco Central, SGS série 433",
+    "validation_status": "verificado",
+    "onde": "slide 3 (gráfico)"
+  },
+  {
+    "metric_id": "ipca_soma_tri",
+    "texto": "2,03%",
+    "valor": "2.03",
+    "valor_exibido": "2.03",
+    "unidade": "%",
+    "reference_period": "2025-T1",
+    "scope": "Brasil",
+    "source_id": "IBGE, Sistema IBGE de Recuperação Automática (SIDRA), tabela 1737, variável 63; conferido com Banco Central, SGS série 433",
+    "validation_status": "verificado",
+    "onde": "slide 4 (valor)"
+  }
+]

@@ -1,0 +1,7 @@
+﻿fonte,status,recuperados,truncado,erro,rota,acao
+openalex,ok,3,False,,,nenhuma
+scielo,blocked,0,False,authentication_or_access_denied,,registrar_limite_e_declarar_entrega_parcial
+openalex,empty,0,False,,scielo_indirect_via_openalex,recuperacao_indireta_via_openalex_declarada
+doaj,empty,0,False,,,nenhuma
+crossref,ok,5,True,,,declarar_truncamento_no_relatorio
+semantic_scholar,error,0,False,TimeoutError,,registrar_limite_e_declarar_entrega_parcial

@@ -1,0 +1,14 @@
+{
+  "url": "https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/202501%7C202502%7C202503/variaveis/63",
+  "consulta_redigida": "localidades=N1%5Ball%5D",
+  "host_solicitado": "servicodados.ibge.gov.br",
+  "host_final": "servicodados.ibge.gov.br",
+  "recuperado_em": "2026-12-05T00:31:14Z",
+  "tentativas": 1,
+  "http_status": 200,
+  "content_type": "application/json",
+  "resultado": "ok",
+  "bytes": 249,
+  "sha256": "221300beb351ab87de06db42f07b2127929201e7ae24cf8fb3a646a1a7abb0d8",
+  "ok": true
+}

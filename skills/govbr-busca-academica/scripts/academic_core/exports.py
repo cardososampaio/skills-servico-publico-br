@@ -226,7 +226,7 @@ def export_all(records, out, config, manifest=None):
     (out / "bibliografia_completa.md").write_text(bibliography, encoding="utf-8")
     missing = [{"record_id": r["record_id"], "missing_fields": r["missing_fields"], "metadata_conflicts": r["metadata_conflicts"], "reading_level": r["reading_level"]} for r in records if r["missing_fields"] or r["metadata_conflicts"]]
     atomic_json(out / "pendencias_metadados.json", missing)
-    evidence_fields = ["record_id", "title", "selection", "exclusion_reason", "reading_level", "study_kind", "themes", "method", "main_finding", "supports", "contradicts", "limitations", "locator", "url"]
+    evidence_fields = ["record_id", "title", "selection", "exclusion_reason", "reading_level", "study_kind", "themes", "method", "main_finding", "supports", "contradicts", "limitations", "locator", "quality_appraisal", "url"]
     with (out / "matriz_evidencias.csv").open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=evidence_fields)
         writer.writeheader()

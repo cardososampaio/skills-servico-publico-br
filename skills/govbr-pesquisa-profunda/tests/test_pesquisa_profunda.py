@@ -58,6 +58,42 @@ class VerificacaoDeLinks(unittest.TestCase):
                 navegador.open.assert_not_called()
                 abridor.assert_called_once()
 
+    def test_keyword_e_signal_nao_sao_parametro_de_credencial(self):
+        # Parâmetros reais de busca em órgãos públicos: ?keyword= e ?signal=
+        # contêm "key" e "sig" como substring e não indicam credencial.
+        urls = [
+            "https://exemplo.gov.br/busca?keyword=licitacao",
+            "https://exemplo.gov.br/pesquisa?signal=alerta&keyword=contrato",
+            "https://exemplo.gov.br/busca?q=licitacao",
+        ]
+        resultados = verificar_links.verificar_lista(urls, offline=True, abridor=Mock())
+        self.assertEqual([item["estado"] for item in resultados], ["nao_verificado"] * 3)
+        for nome in ("token", "api_key", "apiKey", "access-token", "client_secret", "senha"):
+            with self.subTest(nome=nome):
+                resultado = verificar_links.verificar_lista(
+                    [f"https://exemplo.gov.br/busca?{nome}=valor-ficticio"],
+                    offline=True, abridor=Mock())
+                self.assertEqual(resultado[0]["estado"], "invalida")
+                self.assertEqual(resultado[0]["mensagem"], "parametro_de_credencial")
+
+    def test_401_registra_www_authenticate_sem_ler_corpo(self):
+        class CorpoProibido(BytesIO):
+            def read(self, *args, **kwargs):
+                raise AssertionError("o corpo da resposta de erro não deve ser lido")
+
+        url = "https://exemplo.gov.br/restrito"
+        erro = HTTPError(url, 401, "Unauthorized",
+                         {"WWW-Authenticate": 'Basic realm="Area restrita"'},
+                         CorpoProibido(b"conteudo sensivel que nao deve ser registrado"))
+        resultado = verificar_links.verificar(url, Mock(side_effect=erro), 1, esperar=Mock())
+        self.assertEqual((resultado["estado"], resultado["http_status"]), ("erro_http", 401))
+        self.assertEqual(resultado["www_authenticate"], 'Basic realm="Area restrita"')
+        self.assertNotIn("conteudo sensivel", json.dumps(resultado))
+        sem_cabecalho = HTTPError(url, 403, "Forbidden", {}, BytesIO(b""))
+        resultado = verificar_links.verificar(url, Mock(side_effect=sem_cabecalho), 1, esperar=Mock())
+        self.assertEqual((resultado["estado"], resultado["http_status"]), ("erro_http", 403))
+        self.assertNotIn("www_authenticate", resultado)
+
     def test_403_nao_e_repetido(self):
         url = "https://exemplo.gov.br/restrito"
         abridor = Mock(side_effect=HTTPError(url, 403, "Forbidden", {}, None))
@@ -112,6 +148,20 @@ class RegistroDeAfirmacoes(unittest.TestCase):
         indicio = dict(self.afirmacao, status="indicio", citacao="", localizacao="")
         self.assertEqual(registro_afirmacoes.conferir_afirmacao(indicio, self.hoje), ["central:nao_verificada"])
         self.assertEqual(registro_afirmacoes.conferir_afirmacao(dict(indicio, central=False), self.hoje), [])
+
+    def test_arquivo_local_sem_url_exige_hash_no_manifesto(self):
+        local = dict(self.afirmacao, url="", origem="arquivo_local",
+                     manifesto_hash="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+        self.assertEqual(registro_afirmacoes.conferir_afirmacao(local, self.hoje), [])
+        sem_hash = dict(local, manifesto_hash="")
+        self.assertIn("manifesto_hash:vazio_em_arquivo_local",
+                      registro_afirmacoes.conferir_afirmacao(sem_hash, self.hoje))
+        hash_invalido = dict(local, manifesto_hash="abc123")
+        self.assertIn("manifesto_hash:fora_do_formato",
+                      registro_afirmacoes.conferir_afirmacao(hash_invalido, self.hoje))
+        sem_origem = dict(self.afirmacao, url="")
+        self.assertIn("url:vazio",
+                      registro_afirmacoes.conferir_afirmacao(sem_origem, self.hoje))
 
     def test_item_malformado_nao_interrompe_registro(self):
         registro = [None, dict(self.afirmacao, url="https://[invalido"), self.afirmacao]

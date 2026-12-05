@@ -39,6 +39,7 @@ PACOTES_NUCLEO = {
 }
 PACOTES_ESTENDIDO = {"duckdb", "polars", "pandera", "statsmodels", "requests"}
 LIMITE_LINHAS = 500
+LIMITE_LINHAS_REFERENCIAS = 150
 LIMITE_CARACTERES = 20_000
 LIMITE_DESCRICAO = 1024
 ALVO_DESCRICAO = 350
@@ -211,7 +212,7 @@ def validar_imports(pasta):
     return erros
 
 
-def validar_avaliacoes(pasta):
+def validar_avaliacoes(pasta, publicacao=False):
     erros, avisos = [], []
     casos_arquivo = pasta / "evals" / "casos.json"
     if not casos_arquivo.is_file():
@@ -233,7 +234,11 @@ def validar_avaliacoes(pasta):
             erros.append(f"caso {caso.get('id')} sem comportamentos_esperados")
     registro = pasta / "evals" / "registro.json"
     if not registro.is_file():
-        avisos.append("evals/registro.json ausente: avaliação comportamental ainda não registrada")
+        mensagem = "evals/registro.json ausente: avaliação comportamental ainda não registrada"
+        if publicacao:
+            erros.append(mensagem + " (obrigatório para publicação)")
+        else:
+            avisos.append(mensagem)
         return erros, avisos
     try:
         registrados = {r.get("id"): r for r in json.loads(registro.read_text(encoding="utf-8"))}
@@ -248,17 +253,27 @@ def validar_avaliacoes(pasta):
 
 
 def validar_nucleo(pasta, raiz):
-    """Uma cópia do núcleo que difira da origem indica que foi editada à mão."""
+    """Uma cópia do núcleo que difira da origem indica que foi editada à mão;
+    uma cópia prevista na distribuição e ausente indica distribuição incompleta."""
     erros, nucleo = [], raiz / "nucleo"
     if not nucleo.is_dir():
         return erros
-    origens = [p for p in nucleo.iterdir() if p.is_file() and p.suffix in (".md", ".csv", ".json")]
-    copias = [(p, pasta / "references" / p.name) for p in origens]
-    if (nucleo / "scripts").is_dir():
-        copias += [(p, pasta / "scripts" / p.name) for p in (nucleo / "scripts").glob("*.py")]
-    for origem, copia in copias:
-        if copia.is_file() and copia.read_bytes() != origem.read_bytes():
-            erros.append(f"cópia do núcleo divergente: {copia.relative_to(pasta).as_posix()}")
+    try:
+        distribuicao = json.loads((nucleo / "distribuicao.json").read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return ["nucleo/distribuicao.json inválido ou ausente"]
+    skill = pasta.name
+    for chave, destinos in distribuicao.items():
+        if skill not in destinos and "*" not in destinos:
+            continue
+        origem = nucleo / chave
+        destino = pasta / ("scripts" if chave.startswith("scripts/") else "references") / Path(chave).name
+        if not origem.is_file():
+            erros.append(f"origem do núcleo ausente: nucleo/{chave}")
+        elif not destino.is_file():
+            erros.append(f"cópia do núcleo ausente: {destino.relative_to(pasta).as_posix()}")
+        elif destino.read_bytes() != origem.read_bytes():
+            erros.append(f"cópia do núcleo divergente: {destino.relative_to(pasta).as_posix()}")
     return erros
 
 
@@ -275,7 +290,7 @@ def validar_segredos(pasta):
     return erros
 
 
-def validar_skill(pasta, raiz):
+def validar_skill(pasta, raiz, publicacao=False):
     skill = pasta.name
     erros, avisos, campos = [], [], {}
     caminho = pasta / "SKILL.md"
@@ -321,22 +336,26 @@ def validar_skill(pasta, raiz):
     for vazia in secoes_vazias(corpo):
         erros.append(f"seção vazia: {vazia}")
     erros += validar_estrutura(pasta)
+    for arquivo in sorted((pasta / "references").glob("*.md")):
+        linhas = len(arquivo.read_text(encoding="utf-8", errors="replace").splitlines())
+        if linhas > LIMITE_LINHAS_REFERENCIAS:
+            erros.append(f"{arquivo.name} com {linhas} linhas (limite {LIMITE_LINHAS_REFERENCIAS} do CONTRATO; dividir por assunto)")
     for arquivo in [caminho] + sorted((pasta / "references").glob("*.md")):
         erros += validar_links(arquivo)
     erros += validar_imports(pasta)
-    e, a = validar_avaliacoes(pasta)
+    e, a = validar_avaliacoes(pasta, publicacao)
     erros, avisos = erros + e, avisos + a
     erros += validar_nucleo(pasta, raiz)
     erros += validar_segredos(pasta)
     return {"skill": skill, "erros": sorted(set(erros)), "avisos": sorted(set(avisos)), "campos": campos}
 
 
-def validar_biblioteca(raiz, apenas=None):
+def validar_biblioteca(raiz, apenas=None, publicacao=False):
     pasta_skills = raiz / "skills"
     if not pasta_skills.is_dir():
         return [{"skill": "(biblioteca)", "erros": ["pasta skills/ ausente"], "avisos": [], "campos": {}}]
     pastas = sorted(p for p in pasta_skills.iterdir() if p.is_dir() and (not apenas or p.name == apenas))
-    resultados = [validar_skill(p, raiz) for p in pastas]
+    resultados = [validar_skill(p, raiz, publicacao) for p in pastas]
     for i, a in enumerate(resultados):
         for b in resultados[i + 1:]:
             for chave in ("name", "description"):
@@ -349,9 +368,10 @@ def principal():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--skill", help="valida só a skill informada")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--publicacao", action="store_true", help="portão de publicação: registro de avaliação ausente reprova")
     parser.add_argument("--raiz", default=str(Path(__file__).resolve().parents[1]))
     args = parser.parse_args()
-    resultados = validar_biblioteca(Path(args.raiz).resolve(), args.skill)
+    resultados = validar_biblioteca(Path(args.raiz).resolve(), args.skill, args.publicacao)
     if args.json:
         print(json.dumps(resultados, ensure_ascii=False, indent=2))
     else:

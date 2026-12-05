@@ -1,0 +1,58 @@
+{
+  "ok": true,
+  "execution_status": "concluido",
+  "validation_status": "valido",
+  "verification_status": "verificado",
+  "coverage_status": "integral",
+  "blocking_issues": [],
+  "next_action": "encaminhar para revisao humana",
+  "formato": "novo",
+  "perfis": [
+    "analise_quantitativa",
+    "relatorio"
+  ],
+  "decisao": "apto_para_revisao_humana",
+  "motivo": "controles_obrigatorios_verificados",
+  "nota_bruta": 96.25,
+  "nota_normalizada": 96.25,
+  "peso_aplicavel": 100,
+  "nao_aplicaveis": {},
+  "bloqueios_falhos": [],
+  "controles": {
+    "obrigatorios": [
+      "cobertura_declarada",
+      "conciliacao_metricas",
+      "conclusoes_proporcionais",
+      "contrato_e_completude",
+      "legibilidade",
+      "manifesto_verificado",
+      "metodo_e_incerteza",
+      "rastreabilidade_afirmacoes",
+      "recalculo_independente",
+      "sem_exposicao_indevida",
+      "sem_fonte_inventada",
+      "valores_conferidos"
+    ],
+    "executados": [
+      "cobertura_declarada",
+      "conciliacao_metricas",
+      "conclusoes_proporcionais",
+      "contrato_e_completude",
+      "legibilidade",
+      "manifesto_verificado",
+      "metodo_e_incerteza",
+      "rastreabilidade_afirmacoes",
+      "recalculo_independente",
+      "sem_exposicao_indevida",
+      "sem_fonte_inventada",
+      "valores_conferidos"
+    ],
+    "falhos": [],
+    "pendentes": [],
+    "dispensados": [],
+    "nao_verificados": []
+  },
+  "partes_comprometidas": [],
+  "partes_pendentes": [],
+  "nota": "Decisão proposta pelo cálculo. Aprovação cabe à revisão humana."
+}

@@ -1,0 +1,14 @@
+{
+  "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados",
+  "consulta_redigida": "dataInicial=01%2F01%2F2025&dataFinal=01%2F04%2F2025&formato=json",
+  "host_solicitado": "api.bcb.gov.br",
+  "host_final": "api.bcb.gov.br",
+  "recuperado_em": "2026-12-05T00:31:15Z",
+  "tentativas": 1,
+  "http_status": 200,
+  "content_type": "application/json",
+  "resultado": "ok",
+  "bytes": 149,
+  "sha256": "4407a19798bf9ce64d1ee7ca30c120f5bb7be5452ee3881569d5f7e5f09f82a5",
+  "ok": true
+}

@@ -1,0 +1,153 @@
+{
+  "perfis": [
+    "analise_quantitativa",
+    "relatorio"
+  ],
+  "dimensoes": {
+    "exatidao_numerica": {
+      "nota": 1,
+      "evidencia": "evidência de exatidao_numerica"
+    },
+    "fontes_proveniencia": {
+      "nota": 1,
+      "evidencia": "evidência de fontes_proveniencia"
+    },
+    "rigor_metodologico": {
+      "nota": 1,
+      "evidencia": "evidência de rigor_metodologico"
+    },
+    "integridade_dados": {
+      "nota": 0.75,
+      "evidencia": "evidência de integridade_dados"
+    },
+    "interpretacao": {
+      "nota": 1,
+      "evidencia": "evidência de interpretacao"
+    },
+    "visualizacao": {
+      "nota": 1,
+      "evidencia": "evidência de visualizacao"
+    },
+    "reprodutibilidade": {
+      "nota": 0.5,
+      "evidencia": "evidência de reprodutibilidade"
+    },
+    "seguranca_conformidade": {
+      "nota": 1,
+      "evidencia": "evidência de seguranca_conformidade"
+    }
+  },
+  "nao_aplicaveis": {},
+  "controles": [
+    {
+      "nome": "cobertura_declarada",
+      "estado": "aprovado",
+      "evidencia": "execução de cobertura_declarada"
+    },
+    {
+      "nome": "conciliacao_metricas",
+      "estado": "aprovado",
+      "evidencia": "execução de conciliacao_metricas"
+    },
+    {
+      "nome": "conclusoes_proporcionais",
+      "estado": "aprovado",
+      "evidencia": "execução de conclusoes_proporcionais"
+    },
+    {
+      "nome": "contrato_e_completude",
+      "estado": "aprovado",
+      "evidencia": "execução de contrato_e_completude"
+    },
+    {
+      "nome": "legibilidade",
+      "estado": "aprovado",
+      "evidencia": "execução de legibilidade"
+    },
+    {
+      "nome": "manifesto_verificado",
+      "estado": "aprovado",
+      "evidencia": "execução de manifesto_verificado"
+    },
+    {
+      "nome": "metodo_e_incerteza",
+      "estado": "aprovado",
+      "evidencia": "execução de metodo_e_incerteza"
+    },
+    {
+      "nome": "rastreabilidade_afirmacoes",
+      "estado": "aprovado",
+      "evidencia": "execução de rastreabilidade_afirmacoes"
+    },
+    {
+      "nome": "recalculo_independente",
+      "estado": "aprovado",
+      "evidencia": "execução de recalculo_independente"
+    },
+    {
+      "nome": "sem_exposicao_indevida",
+      "estado": "aprovado",
+      "evidencia": "execução de sem_exposicao_indevida"
+    },
+    {
+      "nome": "sem_fonte_inventada",
+      "estado": "reprovado",
+      "evidencia": "a referência citada não existe no Crossref nem no OpenAlex"
+    },
+    {
+      "nome": "valores_conferidos",
+      "estado": "aprovado",
+      "evidencia": "execução de valores_conferidos"
+    }
+  ],
+  "controles_essenciais": [
+    {
+      "nome": "cobertura_declarada",
+      "verificado": true
+    },
+    {
+      "nome": "conciliacao_metricas",
+      "verificado": true
+    },
+    {
+      "nome": "conclusoes_proporcionais",
+      "verificado": true
+    },
+    {
+      "nome": "contrato_e_completude",
+      "verificado": true
+    },
+    {
+      "nome": "legibilidade",
+      "verificado": true
+    },
+    {
+      "nome": "manifesto_verificado",
+      "verificado": true
+    },
+    {
+      "nome": "metodo_e_incerteza",
+      "verificado": true
+    },
+    {
+      "nome": "rastreabilidade_afirmacoes",
+      "verificado": true
+    },
+    {
+      "nome": "recalculo_independente",
+      "verificado": true
+    },
+    {
+      "nome": "sem_exposicao_indevida",
+      "verificado": true
+    },
+    {
+      "nome": "sem_fonte_inventada",
+      "verificado": true
+    },
+    {
+      "nome": "valores_conferidos",
+      "verificado": true
+    }
+  ]
+}

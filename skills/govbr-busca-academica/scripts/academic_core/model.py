@@ -99,6 +99,10 @@ def canonical(record):
     r.setdefault("metadata_conflicts", [])
     r.setdefault("reading_level", "metadata")
     r.setdefault("selection", "unassessed")
+    # Avaliação da qualidade (references/avaliacao-qualidade.md): preenchida
+    # na leitura ou "nao_avaliado: <motivo>". Não é pontuação: cada desenho
+    # usa seu instrumento e o campo guarda o julgamento por desenho.
+    r.setdefault("quality_appraisal", "")
     r.setdefault("exclusion_reason", "")
     r.setdefault("study_kind", "unassessed")
     r.setdefault("brazil_topic", None)

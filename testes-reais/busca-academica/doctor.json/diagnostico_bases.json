@@ -1,0 +1,91 @@
+{
+  "sources": [
+    {
+      "source": "openalex",
+      "query": "democracia",
+      "status": "ok",
+      "reported_total": 70969,
+      "truncated": true,
+      "complete": false,
+      "error": "",
+      "raw_paths": [
+        "raw/b42c339fb2d71d4edcf85b8bd5b16bd78ec067f68d6f61b3e86260477b5e71e8.bin"
+      ],
+      "options": {
+        "scope": "title_abstract"
+      },
+      "quota": {
+        "remaining_usd": "0.0187",
+        "limit_usd": "0.1"
+      },
+      "retrieved_at": "2026-12-05T00:31:35.732238+00:00",
+      "retrieved_count": 1
+    },
+    {
+      "source": "scielo",
+      "query": "democracia",
+      "status": "blocked",
+      "reported_total": null,
+      "truncated": false,
+      "complete": false,
+      "error": "authentication_or_access_denied",
+      "raw_paths": [],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:36.494264+00:00",
+      "retrieved_count": 0
+    },
+    {
+      "source": "doaj",
+      "query": "democracia",
+      "status": "ok",
+      "reported_total": 20717,
+      "truncated": true,
+      "complete": false,
+      "error": "",
+      "raw_paths": [
+        "raw/ace6c92ae69a0239d730ca13dd3a0e73c57a88c7493e916e4b7f511a7a72774d.bin"
+      ],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:37.058826+00:00",
+      "retrieved_count": 1
+    },
+    {
+      "source": "crossref",
+      "query": "democracia",
+      "status": "ok",
+      "reported_total": 23196,
+      "truncated": true,
+      "complete": false,
+      "error": "",
+      "raw_paths": [
+        "raw/ef2292df9ae96eda800829fee827900fe97a19621a4784e0e0538b288a9c65d6.bin"
+      ],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:37.973359+00:00",
+      "retrieved_count": 1
+    },
+    {
+      "source": "semantic_scholar",
+      "query": "democracia",
+      "status": "rate_limited",
+      "reported_total": null,
+      "truncated": false,
+      "complete": false,
+      "error": "request_quota_or_rate_limit",
+      "raw_paths": [],
+      "options": {},
+      "quota": {},
+      "retrieved_at": "2026-12-05T00:31:38.488922+00:00",
+      "retrieved_count": 0
+    }
+  ],
+  "credentials": {
+    "OPENALEX_API_KEY": "absent",
+    "S2_API_KEY": "absent",
+    "CROSSREF_EMAIL": "absent",
+    "UNPAYWALL_EMAIL": "absent"
+  }
+}

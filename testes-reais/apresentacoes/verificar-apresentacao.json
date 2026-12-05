@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "perfil": "gestores",
+  "slides": 6,
+  "erros": 0,
+  "renderizacao": "verificado",
+  "folha_de_contato": "testes-reais/apresentacoes/verificacao/folha-de-contato.png",
+  "por_slide": [
+    {
+      "slide": 1,
+      "palavras": 6,
+      "itens": 0,
+      "erros": [],
+      "avisos": [],
+      "menor_fonte_pt": 18.0
+    },
+    {
+      "slide": 2,
+      "palavras": 9,
+      "itens": 0,
+      "erros": [],
+      "avisos": [],
+      "menor_fonte_pt": 40.0
+    },
+    {
+      "slide": 3,
+      "palavras": 10,
+      "itens": 0,
+      "erros": [],
+      "avisos": [],
+      "menor_fonte_pt": 16.0
+    },
+    {
+      "slide": 4,
+      "palavras": 12,
+      "itens": 0,
+      "erros": [],
+      "avisos": [],
+      "menor_fonte_pt": 16.0
+    },
+    {
+      "slide": 5,
+      "palavras": 17,
+      "itens": 3,
+      "erros": [],
+      "avisos": [],
+      "menor_fonte_pt": 40.0
+    },
+    {
+      "slide": 6,
+      "palavras": 13,
+      "itens": 2,
+      "erros": [],
+      "avisos": [],
+      "menor_fonte_pt": 40.0
+    }
+  ],
+  "nota": "Medição é condição necessária: olhe a folha de contato antes de entregar."
+}

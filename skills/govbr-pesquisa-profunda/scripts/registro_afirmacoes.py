@@ -1,8 +1,11 @@
 """Confere a forma de um registro de afirmações em JSON.
 
 O registro é uma lista de afirmações. Cada uma precisa de: afirmacao, fonte,
-url, citacao, localizacao, data_acesso, status, tipo e central. O script
-confere a forma e a coerência entre os campos:
+url, citacao, localizacao, data_acesso, status, tipo e central. A url pode
+ficar vazia quando a origem é um arquivo local: nesse caso, informe
+origem "arquivo_local" e manifesto_hash com o SHA-256 do arquivo registrado
+no manifesto (64 caracteres hexadecimais). O script confere a forma e a
+coerência entre os campos:
   - status no vocabulário do núcleo: verificado, indicio, nao_verificado,
     indisponivel, bloqueado ou exige_credencial;
   - tipo: fato, estimativa, interpretacao ou recomendacao;
@@ -37,9 +40,12 @@ from verificar_links import problema_de_forma
 
 STATUS = ("verificado", "indicio", "nao_verificado", "indisponivel", "bloqueado", "exige_credencial")
 TIPOS = ("fato", "estimativa", "interpretacao", "recomendacao")
-CAMPOS = ("afirmacao", "fonte", "url", "citacao", "localizacao", "data_acesso", "status", "tipo")
-SEMPRE_PREENCHIDOS = ("afirmacao", "fonte", "url", "data_acesso", "status", "tipo")
+ORIGENS = ("url", "arquivo_local", "anexo")
+CAMPOS = ("afirmacao", "fonte", "url", "citacao", "localizacao", "data_acesso", "status", "tipo",
+          "origem", "manifesto_hash")
+SEMPRE_PREENCHIDOS = ("afirmacao", "fonte", "data_acesso", "status", "tipo")
 PADRAO_DATA = re.compile(r"\d{4}-\d{2}-\d{2}")
+PADRAO_HASH = re.compile(r"[0-9a-f]{64}")
 TOLERANCIA_DE_DIA = 1  # a data do agente e a da máquina podem diferir em um dia
 
 
@@ -58,6 +64,18 @@ def conferir_afirmacao(afirmacao, hoje):
         problemas.append("status:fora_do_vocabulario")
     if campos["tipo"] and campos["tipo"] not in TIPOS:
         problemas.append("tipo:fora_do_vocabulario")
+    origem = campos["origem"]
+    if origem and origem not in ORIGENS:
+        problemas.append("origem:fora_do_vocabulario")
+    hash_valido = bool(campos["manifesto_hash"]) and bool(PADRAO_HASH.fullmatch(campos["manifesto_hash"].lower()))
+    if campos["manifesto_hash"] and not hash_valido:
+        problemas.append("manifesto_hash:fora_do_formato")
+    if origem == "arquivo_local":
+        # Fonte local sem URL pública: a localização é o hash no manifesto.
+        if not campos["manifesto_hash"]:
+            problemas.append("manifesto_hash:vazio_em_arquivo_local")
+    elif not campos["url"]:
+        problemas.append("url:vazio")
     if campos["url"]:
         motivo = problema_de_forma(campos["url"])
         if motivo:

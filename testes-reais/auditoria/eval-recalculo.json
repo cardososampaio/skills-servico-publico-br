@@ -1,0 +1,42 @@
+{
+  "execution_status": "concluido",
+  "validation_status": "invalido",
+  "verification_status": "divergente",
+  "coverage_status": "parcial",
+  "blocking_issues": [
+    "valor_diferente"
+  ],
+  "next_action": "Revisar as divergencias ou o calculo antes de usar os valores.",
+  "ok": false,
+  "comparadas": 2,
+  "problemas": [
+    {
+      "metric_id": "despesa_paga_total",
+      "tipo": "valor_diferente",
+      "diferenca": "-6216.75",
+      "tolerancia": "0.01"
+    }
+  ],
+  "avisos": [],
+  "tolerancias": {
+    "despesa_paga_total": {
+      "unidade": "BRL",
+      "tipo": "absoluta",
+      "tolerancia": "0.01",
+      "justificativa": "arredondamento de centavos na fonte",
+      "arredondamento": "meio_para_cima",
+      "pre_registrada": true,
+      "definida_em": "2026-12-01"
+    },
+    "despesa_empenhada_total": {
+      "unidade": "BRL",
+      "tipo": "absoluta",
+      "tolerancia": "0.01",
+      "justificativa": "arredondamento de centavos na fonte",
+      "arredondamento": "meio_para_cima",
+      "pre_registrada": true,
+      "definida_em": "2026-12-01"
+    }
+  },
+  "nota": "Concordância não comprova independência do cálculo nem validade metodológica. A tolerância não pode ser alterada depois de conhecida a divergência."
+}

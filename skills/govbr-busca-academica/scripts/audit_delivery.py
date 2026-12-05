@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Check corpus/export consistency and report structure, without claiming to verify scientific conclusions."""
+"""Check corpus/export consistency and report structure, without claiming to verify scientific conclusions.
+
+Structural audit only: it does not verify claim support, thematic
+classification or style compliance, and it does not replace govbr-auditoria,
+which is the independent review of a finished product.
+"""
 from __future__ import annotations
 import argparse
 import csv
@@ -96,10 +101,18 @@ def audit(directory, report=None, mode="simple", insufficient_reason=""):
             if not insufficient_reason:
                 if not 2000 <= stats["narrative_words"] <= 5000:
                     errors.append("deep_narrative_outside_2000_5000_words")
-                if not 300 <= stats["executive_words"] <= 650:
+                if not 350 <= stats["executive_words"] <= 600:
                     errors.append("executive_outside_one_page_approximation")
                 if not stats["included"]:
                     errors.append("no_included_corpus_for_complete_deep_review")
+                for r in records:
+                    if r.get("selection") != "included":
+                        continue
+                    appraisal = r.get("quality_appraisal")
+                    if not isinstance(appraisal, str) or not appraisal.strip():
+                        errors.append("included_record_without_quality_appraisal " + r["record_id"])
+                    elif appraisal.strip() == "nao_avaliado":
+                        errors.append("included_record_quality_appraisal_without_reason " + r["record_id"])
             if not re.search(r"^\|.*\|", marked(text, "summary"), re.M):
                 errors.append("missing_summary_table")
             top_ids = re.findall(r"\bR[0-9a-f]{16}\b", top)
@@ -126,7 +139,7 @@ def audit(directory, report=None, mode="simple", insufficient_reason=""):
             if insufficient_reason:
                 warnings.append("incomplete_deep_investigation " + insufficient_reason)
     return {"ok": not errors, "errors": errors, "warnings": warnings, "stats": stats, "insufficient_reason": insufficient_reason,
-            "limit": "Structural checks do not verify claim support, thematic classification or style compliance"}
+            "limit": "Structural checks do not verify claim support, thematic classification or style compliance and do not replace govbr-auditoria (independent review of a finished product)"}
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)

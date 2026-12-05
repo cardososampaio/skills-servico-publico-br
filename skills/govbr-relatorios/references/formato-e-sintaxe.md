@@ -8,6 +8,7 @@
 4. Números da tabela de métricas
 5. Tabelas, figuras e gráficos
 6. Identidade visual
+7. Referências bibliográficas
 
 ## 1. Formatação aplicada
 
@@ -62,16 +63,28 @@ Obrigatórios: `tipo`, `titulo`, `orgao`, `data`. Sem `status`, sai a linha de m
 
 ## 4. Números da tabela de métricas
 
-A tabela é o `metricas-publicacao.csv` produzido pela skill `govbr-dados`, com as
-colunas `metric_id`, `value`, `unit` e, opcionalmente, `rounding`.
+A tabela é o `metricas-publicacao.csv` produzido pela skill `govbr-dados`, no
+esquema completo de [métricas](metricas.md): uma linha por métrica, com
+`metric_id`, `value` (valor original), `unit`, `reference_period`, `scope`,
+`source_id`, `formula`, `rounding`, `validation_status` e `presentation`, entre
+outras. Período ou fonte ausentes viram pendência; valor ausente ou vazio
+recusa o documento: ausência não vira zero.
 
 - `{{m:ipca_fev}}` insere 1,31% (formato brasileiro, unidade da tabela).
 - `{{m:participacao_fev|0}}` força zero casas: 65%.
+- `{{m:proporcao|aprox}}` força a forma aproximada: aprox. 13%.
+- A regra de apresentação (`presentation`) deriva a exibição do valor original:
+  `percent` lê proporção (0,125 vira 12,5%); `approx` arredonda só na exibição.
 - Unidade `BRL` vira "R$ "; `%` e `pp` (pontos percentuais) são grafados junto.
-- Métrica ausente ou sem valor recusa o documento: ausência não vira zero.
+- Métrica ausente recusa o documento. Métrica no título é resolvida ou o
+  documento é recusado; nunca sai `ok:true` com `{{m:...}}` literal no título.
 
-Os valores inseridos ficam em `<saida>.numeros.json`. O verificador compara os números
-do texto com esse registro e avisa quando algum foi digitado à mão.
+Os valores inseridos ficam em `<saida>.numeros.json`, com valor original, valor
+exibido, unidade, período, recorte, fonte, estado de verificação e localização.
+O verificador compara os números do corpo, das tabelas e das legendas com esse
+registro por valor normalizado, e reprova número sem origem: "2,5%" não casa
+dentro de "12,5%". Sem o `.numeros.json`, documento com números é reprovado
+com "origem dos números não conferida".
 
 ## 5. Tabelas, figuras e gráficos
 
@@ -108,3 +121,18 @@ do órgão (Manual de Redação, 5.1.1). Em relatório e nota técnica, siga o m
 a marca fornecida pelo órgão: `cabecalho_imagem: brasao.png` e
 `cabecalho_alt: Brasão de Armas da República`. Nunca desenhe nem gere brasão ou marca.
 Perguntas e regras em [identidade institucional](identidade-institucional.md).
+
+## 7. Referências bibliográficas
+
+A lista de referências vai num CSV com as colunas `doi`, `titulo`, `ano` (o ano
+pode ficar vazio). Confira com:
+
+```
+python scripts/verificar_referencias.py referencias.csv --saida verificacao
+```
+
+Sem rede (sandbox do Copilot ou do Gemini), use `--offline`: o script examina
+só a forma do DOI (situação `nao_verificado`) e cada referência é conferida
+pela ferramenta de busca do agente, uma por vez, no registro oficial (Crossref
+ou OpenAlex). DOI existente não prova que a referência corresponde ao documento
+citado nem que a afirmação atribuída está no texto.

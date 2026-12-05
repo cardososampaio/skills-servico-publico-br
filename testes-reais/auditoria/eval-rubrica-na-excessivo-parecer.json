@@ -1,0 +1,20 @@
+{
+  "dimensoes": {
+    "exatidao_numerica": 1,
+    "fontes_proveniencia": 1
+  },
+  "nao_aplicaveis": {
+    "rigor_metodologico": "motivo",
+    "integridade_dados": "motivo",
+    "interpretacao": "motivo",
+    "visualizacao": "motivo",
+    "reprodutibilidade": "motivo",
+    "seguranca_conformidade": "motivo"
+  },
+  "bloqueios": [
+    {
+      "nome": "controle",
+      "falhou": false
+    }
+  ]
+}

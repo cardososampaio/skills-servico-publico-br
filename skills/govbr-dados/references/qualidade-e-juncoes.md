@@ -33,6 +33,33 @@ SELECT COUNT(*), SUM(valor) FROM fatos;
 SELECT COUNT(*), SUM(f.valor) FROM fatos f LEFT JOIN dimensao d ON f.chave=d.chave;
 ```
 
+## Modelo de conferência em SQL
+
+Para bases grandes que não cabem na memória, execute os controles equivalentes em blocos ou SQL antes de usar o resultado. Copie o modelo, substitua os nomes entre `< >` pelos reais e guarde as saídas com a consulta. O modelo não decide nada sozinho: compare os números antes e depois e bloqueie o total afetado se houver divergência sem explicação.
+
+```sql
+-- 1. Chaves duplicadas e nulas nos dois lados
+SELECT 'fatos_chave_duplicada' AS controle, chave, COUNT(*) AS n
+FROM <fatos> GROUP BY chave HAVING COUNT(*) > 1;
+SELECT 'fatos_chave_nula' AS controle, COUNT(*) AS n FROM <fatos> WHERE chave IS NULL;
+SELECT 'dimensao_chave_duplicada' AS controle, chave, COUNT(*) AS n
+FROM <dimensao> GROUP BY chave HAVING COUNT(*) > 1;
+SELECT 'dimensao_chave_nula' AS controle, COUNT(*) AS n FROM <dimensao> WHERE chave IS NULL;
+
+-- 2. Chaves sem par nos dois lados
+SELECT 'fatos_sem_par' AS controle, COUNT(*) AS n
+FROM <fatos> f LEFT JOIN <dimensao> d ON f.chave = d.chave WHERE d.chave IS NULL;
+SELECT 'dimensao_sem_par' AS controle, COUNT(*) AS n
+FROM <dimensao> d LEFT JOIN <fatos> f ON f.chave = d.chave WHERE f.chave IS NULL;
+
+-- 3. Contagens e totais antes e depois da junção
+SELECT 'antes' AS etapa, COUNT(*) AS linhas, SUM(valor) AS total FROM <fatos>;
+SELECT 'depois' AS etapa, COUNT(*) AS linhas, SUM(f.valor) AS total
+FROM <fatos> f LEFT JOIN <dimensao> d ON f.chave = d.chave;
+```
+
+Regra de leitura: `depois` tem as mesmas linhas e o mesmo total que `antes` quando a junção é N:1 e não há perda; qualquer diferença é investigada (duplicata, chave sem par, estorno) e registrada antes de publicar o total.
+
 ## Reconciliação, completude e valores monetários
 
 Valide contagem da extração contra metadados/paginação e totais oficiais com o mesmo recorte; compare por período e entidade. Reconciliar não significa forçar igualdade quando conceitos divergem. Use Decimal/DECIMAL ou centavos inteiros, precisão suficiente, regra de arredondamento explícita, tolerância derivada da fonte (ex.: diferença por arredondamento de publicação). Não misture valores nominais/reais, unidade milhares/milhões, percentuais/frações. Se total não bate, investigue filtro, partição, duplicata, revisão, granularidade, estorno e dados ausentes. Bloqueie se discrepância material não resolvida.

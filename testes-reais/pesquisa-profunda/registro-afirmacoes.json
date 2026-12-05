@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "total": 5,
+  "resumo": {
+    "verificado": 5,
+    "indicio": 0,
+    "nao_verificado": 0,
+    "indisponivel": 0,
+    "bloqueado": 0,
+    "exige_credencial": 0
+  },
+  "centrais": {
+    "total": 3,
+    "verificadas": 3
+  },
+  "problemas": []
+}

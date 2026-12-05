@@ -1,0 +1,7 @@
+{
+  "url": "https://api.openalex.org/works?per_page=5&cursor=%2A&search.title_and_abstract=cash+transfer+poverty+reduction+Brazil+Bolsa+Familia+effectiveness&filter=from_publication_date%3A2015-01-01%2Cto_publication_date%3A2025-12-31%2Ctype%3Aarticle%7Creview",
+  "status": 200,
+  "content_type": "application/json",
+  "error": "",
+  "at": "2026-12-05T00:31:42.211720+00:00"
+}

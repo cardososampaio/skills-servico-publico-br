@@ -13,8 +13,12 @@ português do Brasil.
 Números do texto entram por referência à tabela de métricas, nunca digitados:
     {{m:metric_id}}      valor com a unidade da tabela
     {{m:metric_id|2}}    o mesmo, com 2 casas decimais
+    {{m:metric_id|aprox}} forma aproximada (aprox. 13%)
 Os valores inseridos são gravados em <saida>.numeros.json, que o verificador
-usa para apontar números digitados à mão.
+usa para apontar números digitados à mão. A carga, a formatação e a
+resolução das métricas vivem no módulo compartilhado metricas.py (núcleo):
+este script não duplica essa lógica. Métrica no título é resolvida ou o
+documento é recusado; nunca sai ok:true com {{m:...}} literal no título.
 
 Sintaxe aceita: cabeçalho entre linhas ---; títulos #, ## e ###; parágrafos;
 listas com "- " e "1. "; citação com "> "; negrito **x** e itálico *x*;
@@ -28,24 +32,42 @@ Uso:
 Saída: JSON com erros e avisos. Código 0 só se gravou o arquivo.
 """
 import argparse
-import csv
 import json
 import re
 import sys
 import tempfile
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import grafico  # noqa: E402
+# grafico e metricas são importados dentro das funções que os usam: se a
+# dependência faltar, o ImportError chega a principal() e vira JSON com a
+# mensagem de instalação, em vez de traceback na importação do módulo.
 
 TIPOS = {"nota_tecnica": "NOTA TÉCNICA", "relatorio_tecnico": "RELATÓRIO TÉCNICO",
          "diagnostico": "DIAGNÓSTICO", "estudo": "ESTUDO TÉCNICO"}
-PADRAO_METRICA = re.compile(r"\{\{\s*m:([\w.\-]+)(?:\|(\d+))?\s*\}\}")
 PADRAO_INLINE = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*)")
 FONTE = "Calibri"
 DECLARACAO_IA = ("Minuta elaborada com apoio de ferramenta de inteligência artificial generativa. "
                  "A responsabilidade pelo conteúdo é de quem produz, revisa e aprova o documento.")
+
+
+def _mensagem_import(erro):
+    """Mensagem de instalação para um ImportError, sem depender do núcleo.
+
+    Usada quando o próprio metricas.py está ausente: o principal tenta
+    metricas.mensagem_dependencia primeiro e cai aqui se ele não existir.
+    """
+    nome = getattr(erro, "name", None) or ""
+    pacotes = {"docx": "python-docx", "pptx": "python-pptx", "PIL": "Pillow",
+               "matplotlib": "matplotlib", "pymupdf": "PyMuPDF", "fitz": "PyMuPDF"}
+    if nome in ("metricas", "cores", "grafico", "auditar_texto", "renderizar"):
+        return (f"módulo '{nome}' não encontrado: arquivo da skill ou do núcleo ausente. "
+                "Rode python scripts/sincronizar_nucleo.py na raiz da biblioteca "
+                "e rode o comando novamente.")
+    if nome in pacotes:
+        return (f"dependência ausente: módulo '{nome}' (pacote {pacotes[nome]}). "
+                f"Instale com pip install {pacotes[nome]} e rode o comando novamente.")
+    return f"dependência ausente: {erro}. Instale o pacote correspondente e rode novamente."
 
 
 def ler_cabecalho(texto):
@@ -62,45 +84,6 @@ def ler_cabecalho(texto):
             chave, _, valor = linha.partition(":")
             campos[chave.strip()] = valor.strip().strip('"')
     return campos, linhas[fim + 1:]
-
-
-def formatar_numero(valor, casas):
-    # Arredondamento comercial (metade para cima), o mesmo de grafico.py: 1,305 vira 1,31.
-    d = Decimal(valor).quantize(Decimal(1).scaleb(-casas), rounding=ROUND_HALF_UP)
-    inteiro, _, fracao = f"{abs(d):,.{casas}f}".partition(".")
-    return ("-" if d < 0 else "") + inteiro.replace(",", ".") + ("," + fracao if fracao else "")
-
-
-def formatar_metrica(linha, casas=None):
-    """Valor da tabela de métricas no formato brasileiro, com a unidade."""
-    bruto = (linha.get("value") or "").strip()
-    if not bruto:
-        raise ValueError(f"métrica {linha.get('metric_id')} sem valor: ausência não vira zero")
-    try:
-        Decimal(bruto)
-    except InvalidOperation:
-        raise ValueError(f"métrica {linha.get('metric_id')} com valor não numérico: {bruto}")
-    if casas is None:
-        arred = (linha.get("rounding") or "").strip()
-        casas = int(arred) if arred.isdigit() else len(bruto.partition(".")[2])
-    numero = formatar_numero(bruto, casas)
-    unidade = (linha.get("unit") or "").strip()
-    if unidade in ("BRL", "R$"):
-        return f"R$ {numero}"
-    if unidade == "%":
-        return f"{numero}%"
-    if unidade in ("pp", "p.p."):
-        return f"{numero} p.p."
-    return f"{numero} {unidade}".strip()
-
-
-def carregar_metricas(caminho):
-    with open(caminho, encoding="utf-8", newline="") as f:
-        linhas = list(csv.DictReader(f))
-    ids = [l.get("metric_id") for l in linhas]
-    if len(set(ids)) != len(ids):
-        raise ValueError("tabela de métricas com metric_id repetido")
-    return {l["metric_id"]: l for l in linhas}
 
 
 ESPECIAL = re.compile(r"^(#{1,3}\s|\||>|!\[|```|- |\* |\d+\.\s|(Tabela|Figura|Fonte):)")
@@ -139,9 +122,19 @@ class Gerador:
                 self.erros.append(f"cabeçalho sem {chave}")
         if campos.get("metricas"):
             try:
-                self.metricas = carregar_metricas(self.base / campos["metricas"])
+                import metricas
+                self.metricas, pendencias = metricas.carregar_csv(self.base / campos["metricas"])
+                self.avisos += [f"tabela de métricas: {p}" for p in pendencias]
             except (OSError, ValueError) as erro:
                 self.erros.append(f"tabela de métricas: {erro}")
+        # Métrica no título é resolvida ou o documento é recusado: nunca sai
+        # ok:true com {{m:...}} literal no título.
+        if campos.get("titulo") and "{{m:" in campos["titulo"]:
+            import metricas
+            titulo, inseridos, erros = metricas.resolver_texto(campos["titulo"], self.metricas, onde="título")
+            self.campos["titulo"] = titulo
+            self.inseridos += inseridos
+            self.erros += erros
 
     # ---------- documento e estilos ----------
     def _documento(self):
@@ -209,24 +202,17 @@ class Gerador:
             run._r.append(elemento)
 
     # ---------- texto ----------
-    def _metricas_no_texto(self, texto):
-        def trocar(m):
-            linha = self.metricas.get(m.group(1))
-            if linha is None:
-                self.erros.append(f"métrica não encontrada na tabela: {m.group(1)}")
-                return m.group(0)
-            try:
-                valor = formatar_metrica(linha, int(m.group(2)) if m.group(2) else None)
-            except ValueError as erro:
-                self.erros.append(str(erro))
-                return m.group(0)
-            self.inseridos.append({"metric_id": m.group(1), "texto": valor})
-            return valor
-        return PADRAO_METRICA.sub(trocar, texto)
+    def _metricas_no_texto(self, texto, onde=None):
+        """Resolve {{m:...}} pelo módulo compartilhado e registra a inserção."""
+        import metricas
+        resolvido, inseridos, erros = metricas.resolver_texto(texto, self.metricas, onde=onde)
+        self.inseridos += inseridos
+        self.erros += erros
+        return resolvido
 
-    def _inline(self, paragrafo, texto, tamanho=None):
+    def _inline(self, paragrafo, texto, tamanho=None, onde=None):
         from docx.shared import Pt
-        for parte in PADRAO_INLINE.split(self._metricas_no_texto(texto)):
+        for parte in PADRAO_INLINE.split(self._metricas_no_texto(texto, onde=onde)):
             if not parte:
                 continue
             if parte.startswith("**") and parte.endswith("**"):
@@ -249,7 +235,7 @@ class Gerador:
         if numerar and self.numerar:
             self.paragrafo += 1
             texto = f"{self.paragrafo}. {texto}"
-        return self._inline(p, texto, tamanho)
+        return self._inline(p, texto, tamanho, onde="corpo")
 
     def _legenda(self, doc, rotulo, n, texto):
         from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -289,7 +275,7 @@ class Gerador:
             for c, valor in enumerate(linha):
                 p = tabela.cell(r, c).paragraphs[0]
                 p.paragraph_format.first_line_indent = None
-                self._inline(p, valor, tamanho=11)
+                self._inline(p, valor, tamanho=11, onde=f"tabela {self.tabelas}")
                 if r == 0:
                     for run in p.runs:
                         run.bold = True
@@ -405,16 +391,29 @@ class Gerador:
                     self.figuras += 1
                     self._cabecalho_figura(doc, legenda)
                     try:
+                        import grafico
                         spec = json.loads("\n".join(linhas[i + 1:fim]))
                         if "metricas" in spec:
                             # Valores lidos da tabela de métricas, como no texto: nada digitado à mão.
+                            import metricas
                             faltando = [m for m in spec["metricas"] if m not in self.metricas]
                             if faltando:
                                 raise ValueError(f"métricas não encontradas na tabela: {faltando}")
                             ids = spec.pop("metricas")
                             spec["valores"] = [float(self.metricas[m]["value"]) if (self.metricas[m].get("value") or "").strip()
                                                else None for m in ids]
-                            self.inseridos += [{"metric_id": m, "texto": "gráfico"} for m in ids]
+                            for m in ids:
+                                linha = self.metricas[m]
+                                texto_formatado, exibido = metricas.formatar_metrica(linha)
+                                self.inseridos.append({"metric_id": m, "texto": texto_formatado,
+                                                       "valor": (linha.get("value") or "").strip(),
+                                                       "valor_exibido": format(exibido.normalize(), "f"),
+                                                       "unidade": (linha.get("unit") or "").strip(),
+                                                       "reference_period": (linha.get("reference_period") or "").strip(),
+                                                       "scope": (linha.get("scope") or "").strip(),
+                                                       "source_id": (linha.get("source_id") or "").strip(),
+                                                       "validation_status": (linha.get("validation_status") or "").strip(),
+                                                       "onde": f"figura {self.figuras} (gráfico)"})
                         png = Path(tmp) / f"grafico-{self.figuras}.png"
                         alt = grafico.desenhar(spec, png, 15 / 2.54, 8 / 2.54, self.campos.get("paleta", "neutro"), FONTE, 11)
                         self._figura(doc, png, alt)
@@ -507,6 +506,15 @@ def principal():
     args = parser.parse_args()
     try:
         resultado = gerar(args.origem, args.saida, args.pdf)
+    except ImportError as erro:
+        # Dependência ausente (python-docx, matplotlib, Pillow ou o núcleo):
+        # JSON com a mensagem de instalação, sem traceback.
+        try:
+            import metricas
+            mensagem = metricas.mensagem_dependencia(erro)
+        except ImportError:
+            mensagem = _mensagem_import(erro)
+        resultado = {"ok": False, "erros": [mensagem]}
     except (OSError, ValueError, KeyError) as erro:
         resultado = {"ok": False, "erros": [f"{type(erro).__name__}: {erro}"]}
     print(json.dumps(resultado, ensure_ascii=False, indent=2))

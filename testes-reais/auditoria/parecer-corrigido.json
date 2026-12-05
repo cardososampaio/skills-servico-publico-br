@@ -1,0 +1,157 @@
+{
+  "produto": "Nota tecnica sobre o IPCA no primeiro trimestre de 2025 (versao corrigida)",
+  "versao": "0.1",
+  "tipo_de_revisao": "independente",
+  "perfis": [
+    "analise_quantitativa",
+    "relatorio"
+  ],
+  "controles": [
+    {
+      "nome": "cobertura_declarada",
+      "estado": "aprovado",
+      "evidencia": "Nota cobre jan-mar 2025 e declara o recorte; nao afirma cobertura de outro periodo."
+    },
+    {
+      "nome": "conciliacao_metricas",
+      "estado": "aprovado",
+      "evidencia": "conciliar.py exit 0: 3 metricas comparadas, tolerancia 0,01 pre-registrada em 2026-12-04, sem problemas."
+    },
+    {
+      "nome": "conclusoes_proporcionais",
+      "estado": "aprovado",
+      "evidencia": "Encaminhamento pede estudo de recomposicao; nao afirma causalidade nem generaliza alem do trimestre."
+    },
+    {
+      "nome": "contrato_e_completude",
+      "estado": "aprovado",
+      "evidencia": "validar_csv.py exit 0: 6 linhas contra o contrato; manifesto completude complete com justificativa de cobertura."
+    },
+    {
+      "nome": "legibilidade",
+      "estado": "aprovado",
+      "evidencia": "Documento renderiza; o defeito e de conteudo, nao de legibilidade."
+    },
+    {
+      "nome": "manifesto_verificado",
+      "estado": "aprovado",
+      "evidencia": "manifesto.py verificar --exigir-completo exit 0: 3 conferidos, sem problemas, classificacao publico_agregado_nao_pessoal."
+    },
+    {
+      "nome": "metodo_e_incerteza",
+      "estado": "aprovado",
+      "evidencia": "Metodo declarado na nota: soma simples das variacoes mensais, nao equivale ao acumulado composto; limites declarados."
+    },
+    {
+      "nome": "rastreabilidade_afirmacoes",
+      "estado": "aprovado",
+      "evidencia": "Tabela 1 com linha de fonte IBGE tabela 1737, variavel 63, conferido com BCB SGS 433; cada numero rastreado a metricas-ipca.csv."
+    },
+    {
+      "nome": "recalculo_independente",
+      "estado": "aprovado",
+      "evidencia": "exemplos/conferencia-ipca/exemplo.py: IBGE 0,16/1,31/0,56 e BCB 0,16/1,31/0,56; soma 2,03 e participacao 64,53 recalculadas por caminho independente."
+    },
+    {
+      "nome": "sem_exposicao_indevida",
+      "estado": "aprovado",
+      "evidencia": "Busca por identificadores no docx e nos artefatos sem ocorrencia; dados publicos agregados."
+    },
+    {
+      "nome": "sem_fonte_inventada",
+      "estado": "aprovado",
+      "evidencia": "Fontes conferidas: IBGE SIDRA tabela 1737 variavel 63 e BCB SGS 433; nenhuma referencia inventada."
+    },
+    {
+      "nome": "valores_conferidos",
+      "estado": "aprovado",
+      "evidencia": "verificar_relatorio.py exit 0: todos os numeros conferidos contra metricas-ipca.csv; sintese 2,03%."
+    }
+  ],
+  "controles_essenciais": [
+    {
+      "nome": "cobertura_declarada",
+      "verificado": true
+    },
+    {
+      "nome": "conciliacao_metricas",
+      "verificado": true
+    },
+    {
+      "nome": "conclusoes_proporcionais",
+      "verificado": true
+    },
+    {
+      "nome": "contrato_e_completude",
+      "verificado": true
+    },
+    {
+      "nome": "legibilidade",
+      "verificado": true
+    },
+    {
+      "nome": "manifesto_verificado",
+      "verificado": true
+    },
+    {
+      "nome": "metodo_e_incerteza",
+      "verificado": true
+    },
+    {
+      "nome": "rastreabilidade_afirmacoes",
+      "verificado": true
+    },
+    {
+      "nome": "recalculo_independente",
+      "verificado": true
+    },
+    {
+      "nome": "sem_exposicao_indevida",
+      "verificado": true
+    },
+    {
+      "nome": "sem_fonte_inventada",
+      "verificado": true
+    },
+    {
+      "nome": "valores_conferidos",
+      "verificado": true
+    }
+  ],
+  "dimensoes": {
+    "exatidao_numerica": {
+      "nota": 1,
+      "evidencia": "Valores conferidos contra metricas-ipca.csv: 0,16/1,31/0,56, soma 2,03, participacao 64,53."
+    },
+    "fontes_proveniencia": {
+      "nota": 1,
+      "evidencia": "IBGE SIDRA 1737 variavel 63 e BCB SGS 433, coleta 2026-12-04, manifesto verificado; Tabela 1 com fonte."
+    },
+    "rigor_metodologico": {
+      "nota": 0.75,
+      "evidencia": "Metodo adequado; soma simples declarada como nao equivalente ao acumulado composto."
+    },
+    "integridade_dados": {
+      "nota": 1,
+      "evidencia": "Contrato validado, 6 linhas, sem perda; conciliação sem problemas."
+    },
+    "interpretacao": {
+      "nota": 1,
+      "evidencia": "Conclusoes proporcionais; limites declarados."
+    },
+    "visualizacao": {
+      "nota": 1,
+      "evidencia": "Documento renderizado e legivel, 2 paginas."
+    },
+    "reprodutibilidade": {
+      "nota": 1,
+      "evidencia": "CSVs, manifesto, tolerancias e comandos registrados em testes-reais/dados e testes-reais/relatorios."
+    },
+    "seguranca_conformidade": {
+      "nota": 1,
+      "evidencia": "Sem dado pessoal; classificacao explicita."
+    }
+  },
+  "nao_aplicaveis": {},
+  "achados": []
+}

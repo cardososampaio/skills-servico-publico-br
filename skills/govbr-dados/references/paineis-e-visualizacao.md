@@ -6,6 +6,14 @@
 - Comece com respostas principais; acrescente evolução, comparação, território, detalhes e método apenas quando ajudam a leitura. Para cada visual, registre métrica, unidade, fonte, agregação, filtros, escala, alternativa textual e resultado esperado do teste.
 - Escolha a menor solução que atenda ao pedido. Uma planilha ou HTML autocontido pode bastar; use servidor ou serviço de BI apenas em infraestrutura autorizada. Site estático não dá controle de acesso. Não publique nem envie dados a serviços externos por iniciativa própria.
 
+## O que vira script, código gerado ou instrução
+
+- **Operação recorrente e objetiva** (mesmo cálculo, mesmos filtros, toda semana): vira script determinístico versionado, com saída conferida contra a tabela canônica.
+- **Cálculo variável mas verificável** (recorte ou métrica definidos na hora): vira código gerado com validação — o código roda sobre os arquivos locais, e os valores resultantes são conferidos contra a tabela canônica antes da entrega.
+- **Julgamento** (o que mostrar, como interpretar, o que recomendar): vira instrução em texto, não código: a decisão fica registrada e passa por revisão humana.
+
+Todo artefato gerado (planilha, gráfico ou painel) é conferido antes da entrega: valores da tela e da exportação contra a tabela canônica, filtros, limpeza, recorte vazio e acessibilidade. Sem essa conferência, o artefato é entregue como protótipo com revisão pendente, não como produto verificado.
+
 ## Dados, filtros e exportação
 
 - Use a mesma tabela canônica de métricas para cartões, gráficos, planilha e exportação. Calcule razões agregadas sobre as somas do recorte filtrado quando essa for a definição. Não suavize lacunas nem mostre números fictícios no carregamento.

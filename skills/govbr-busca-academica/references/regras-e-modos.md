@@ -39,7 +39,7 @@ Usar **simples** por padrão em pedidos como encontrar artigos, listar referênc
 4. Registrar um plano e fazer um piloto. Conferir se as consultas recuperam trabalhos pertinentes e produção brasileira. Adaptar a sintaxe a cada base, documentando todas as alterações.
 5. Executar fontes prioritárias, integrações disponíveis e fontes complementares nessa ordem. Fazer busca por referências e citações de documentos pertinentes quando houver recursos para isso. Registrar a origem dos registros adicionais.
 6. Triar e anotar os documentos. Ler resumos e texto aberto em HTML ou XML quando disponível. Não iniciar download em lote de PDFs sem aceite. Nunca afirmar leitura integral de documento observado apenas por resumo.
-7. Construir a matriz de evidências. Registrar tipo de estudo, teoria, método, resultado, limitação, pertinência e localização recuperável. Conservar divergências e possíveis versões do mesmo estudo.
+7. Construir a matriz de evidências. Registrar tipo de estudo, teoria, método, resultado, limitação, pertinência e localização recuperável. Conservar divergências e possíveis versões do mesmo estudo. Preencher `quality_appraisal` para cada incluído conforme [avaliação da qualidade](avaliacao-qualidade.md), ou declarar `nao_avaliado` com o motivo; sem isso a auditoria da entrega reprova o modo aprofundado.
 8. Escrever relatório com **2.000 a 5.000 palavras de texto analítico**, incluindo resumo executivo, sem contar bibliografia, tabelas ou anexos. Ajustar a extensão à pergunta e ao que foi recuperado. Começar por resumo executivo de aproximadamente uma página, normalmente 350 a 600 palavras.
 9. Incluir tabela resumo, top 20 referências comentadas, estado da arte, primeiras interpretações de leitura, avaliação da robustez do tópico e tendências observadas. Se houver menos de 20 referências pertinentes, apresentar a quantidade existente e explicar o limite.
 10. Produzir barras e linhas da produção por ano e mapas de calor quando os dados e a comparação justificarem. Gerar também os CSVs das figuras. Identificar a população representada, dados ausentes, sobreposição de fontes e ano em curso. Gráficos descrevem a busca, não toda a produção do campo.
@@ -78,7 +78,15 @@ Ler `references/bdtd.md`. Dar preferência à busca temática no portal e à con
 
 ## Encerramento e oferta de PDFs
 
-Encerrar a busca após cumprir o recorte e o plano, ou documentar limites de acesso, paginação e orçamento operacional. Não continuar indefinidamente nem prometer exaustividade universal. Não pedir confirmações durante operações rotineiras já autorizadas.
+Consultar todas as fontes planejadas não é suficiência: o encerramento avalia o que as fontes entregaram, não quantas foram abertas. Sem número mínimo de fontes ou de registros como substituto de qualidade.
+
+- **Piloto.** Antes da execução completa, pilote as consultas com documentos-semente conhecidos (fornecidos pelo usuário ou identificados na busca inicial). O piloto só é aceito quando recupera as sementes pertinentes; se não recuperar, revise termos, sintaxe ou fontes antes de prosseguir.
+- **Busca focal (modo simples).** Encerre quando as fontes planejadas foram executadas ou tiveram a falha registrada, o truncamento declarado e a pergunta respondida com os registros recuperados, ou a lacuna declarada.
+- **Pesquisa aprofundada (modo deep).** Trabalhe em rodadas sucessivas (expansão de termos, busca por contraevidências, investigação de contradições, recuperação de referências) e encerre quando, juntas: as fontes do plano foram executadas ou tiveram a falha registrada; a última rodada não trouxer literatura que mude a síntese; as divergências estiverem explicadas; as lacunas restantes estiverem avaliadas, com o que permitiria aprofundar. Recursos (tempo, cota, acesso) entram como limites declarados, não como prova de suficiência.
+- **Revisão rápida.** Encerre com escopo e prazo declarados no protocolo próprio, sem apresentar o resultado como revisão sistemática: declare fontes, recorte temporal e o que ficou fora.
+- **Revisão sistemática ou de escopo.** Só encerra com protocolo próprio cumprido: pergunta, critérios, seleção documentada e avaliação da qualidade dos incluídos. Não declare revisão sistemática apenas por pesquisar várias bases.
+
+Busca encerrada por indisponibilidade de bases ou esgotamento de recursos é **parcial** quando isso compromete a cobertura: declare no relatório o que ficou sem cobertura, o que isso impede concluir e a diligência que permitiria concluir. Não continuar indefinidamente nem prometer exaustividade universal. Não pedir confirmações durante operações rotineiras já autorizadas.
 
 Entregar links para revisão e arquivos. Ao final, perguntar uma única vez, em formulação equivalente à seguinte.
 

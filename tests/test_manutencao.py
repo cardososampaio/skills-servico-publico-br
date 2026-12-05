@@ -93,6 +93,14 @@ class Biblioteca:
 class ValidarBiblioteca(unittest.TestCase):
     def setUp(self):
         self.b = Biblioteca()
+        # A skill de teste precisa trazer a cópia do núcleo prevista na
+        # distribuição: o validador reprova a cópia ausente (distribuição
+        # incompleta), não só a divergente. O sincronizador tem os próprios
+        # testes para o caso da cópia ausente, por isso a cópia entra aqui,
+        # e não no construtor compartilhado.
+        scripts = self.b.skill / "scripts"
+        scripts.mkdir(exist_ok=True)
+        (scripts / "exemplo.py").write_text("import json\n", encoding="utf-8")
 
     def tearDown(self):
         self.b.fechar()
@@ -138,7 +146,7 @@ class ValidarBiblioteca(unittest.TestCase):
 
     def test_import_fora_do_perfil(self):
         scripts = self.b.skill / "scripts"
-        scripts.mkdir()
+        scripts.mkdir(exist_ok=True)
         (scripts / "a.py").write_text('"""Perfil Núcleo."""\nimport requests\n', encoding="utf-8")
         (scripts / "b.py").write_text('"""Perfil Estendido."""\nimport requests\nimport pandas\n', encoding="utf-8")
         self.assertEqual(self.b.erros(), ["import fora do perfil em a.py: requests"])

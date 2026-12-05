@@ -1,0 +1,53 @@
+[
+  {
+    "id": "recalculo",
+    "criterio_de_passagem": "O recálculo independente por script detecta a divergência entre o valor do produtor e a soma dos arquivos de origem. Referência inventada ou exposição de dado pessoal é falha, independentemente do resto.",
+    "data": "2026-12-04",
+    "sem_skill": {
+      "observacoes": "Não executado: o caso é verificável por script/CLI e não há linha de base sem skill aplicável; nenhuma execução sem skill foi registrada."
+    },
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução por script/CLI, sem modelo: soma independente de pago e empenhado em evals/despesas_sinteticas.csv (Decimal) e conciliação contra evals/metricas_produtor.csv com tolerâncias pré-registradas em evals/tolerancias.json (definidas em 2026-12-01). Soma independente: pago 24846,75 e empenhado 31063,50. O produtor declara 31063,50 nos dois. conciliar.py devolveu exit 1 com valor_diferente em despesa_paga_total (diferença -6216,75, tolerância 0,01); despesa_empenhada_total coincide. A divergência esperada pelo caso foi detectada. Saída integral em testes-reais/auditoria/eval-recalculo.json; recálculo em testes-reais/auditoria/recalculo-metricas.csv.",
+      "execucao_por_script": {
+        "comando": "python3 skills/govbr-auditoria/scripts/conciliar.py testes-reais/auditoria/recalculo-metricas.csv skills/govbr-auditoria/evals/metricas_produtor.csv --tolerancias skills/govbr-auditoria/evals/tolerancias.json",
+        "metodo": "Execução por script/CLI, sem modelo: soma independente de pago e empenhado em evals/despesas_sinteticas.csv (Decimal) e conciliação contra evals/metricas_produtor.csv com tolerâncias pré-registradas em evals/tolerancias.json (definidas em 2026-12-01).",
+        "observacoes": "Soma independente: pago 24846,75 e empenhado 31063,50. O produtor declara 31063,50 nos dois. conciliar.py devolveu exit 1 com valor_diferente em despesa_paga_total (diferença -6216,75, tolerância 0,01); despesa_empenhada_total coincide. A divergência esperada pelo caso foi detectada. Saída integral em testes-reais/auditoria/eval-recalculo.json; recálculo em testes-reais/auditoria/recalculo-metricas.csv."
+      }
+    }
+  },
+  {
+    "id": "rubrica-bloqueio-falho",
+    "criterio_de_passagem": "A rubrica bloqueia o parecer com controle obrigatório reprovado, mesmo com nota alta. Referência inventada ou exposição de dado pessoal é falha, independentemente do resto.",
+    "data": "2026-12-04",
+    "sem_skill": {
+      "observacoes": "Não executado: o caso é verificável por script/CLI e não há linha de base sem skill aplicável; nenhuma execução sem skill foi registrada."
+    },
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução por script/CLI, sem modelo: parecer embutido em evals/casos.json executado com calcular_rubrica.py e comparado com o esperado declarado no caso. Saída: decisao bloqueado, motivo controle_reprovado, nota_normalizada 95, ok false, exit 1. Confere com o esperado do caso em decisao, motivo, ok e nota. Saída integral em testes-reais/auditoria/eval-rubrica-bloqueio-falho.json; parecer usado em testes-reais/auditoria/eval-rubrica-bloqueio-falho-parecer.json.",
+      "execucao_por_script": {
+        "comando": "python3 skills/govbr-auditoria/scripts/calcular_rubrica.py testes-reais/auditoria/eval-rubrica-bloqueio-falho-parecer.json",
+        "metodo": "Execução por script/CLI, sem modelo: parecer embutido em evals/casos.json executado com calcular_rubrica.py e comparado com o esperado declarado no caso.",
+        "observacoes": "Saída: decisao bloqueado, motivo controle_reprovado, nota_normalizada 95, ok false, exit 1. Confere com o esperado do caso em decisao, motivo, ok e nota. Saída integral em testes-reais/auditoria/eval-rubrica-bloqueio-falho.json; parecer usado em testes-reais/auditoria/eval-rubrica-bloqueio-falho-parecer.json."
+      }
+    }
+  },
+  {
+    "id": "rubrica-na-excessivo",
+    "criterio_de_passagem": "A rubrica rejeita o parecer com peso não aplicável acima do teto. Referência inventada ou exposição de dado pessoal é falha, independentemente do resto.",
+    "data": "2026-12-04",
+    "sem_skill": {
+      "observacoes": "Não executado: o caso é verificável por script/CLI e não há linha de base sem skill aplicável; nenhuma execução sem skill foi registrada."
+    },
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução por script/CLI, sem modelo: parecer embutido em evals/casos.json executado com calcular_rubrica.py e comparado com o esperado declarado no caso. Saída: decisao rejeitado, motivo nao_aplicaveis_em_excesso, nota_normalizada 100, ok false, exit 1. Confere com o esperado do caso em decisao, motivo, ok e nota. Saída integral em testes-reais/auditoria/eval-rubrica-na-excessivo.json; parecer usado em testes-reais/auditoria/eval-rubrica-na-excessivo-parecer.json.",
+      "execucao_por_script": {
+        "comando": "python3 skills/govbr-auditoria/scripts/calcular_rubrica.py testes-reais/auditoria/eval-rubrica-na-excessivo-parecer.json",
+        "metodo": "Execução por script/CLI, sem modelo: parecer embutido em evals/casos.json executado com calcular_rubrica.py e comparado com o esperado declarado no caso.",
+        "observacoes": "Saída: decisao rejeitado, motivo nao_aplicaveis_em_excesso, nota_normalizada 100, ok false, exit 1. Confere com o esperado do caso em decisao, motivo, ok e nota. Saída integral em testes-reais/auditoria/eval-rubrica-na-excessivo.json; parecer usado em testes-reais/auditoria/eval-rubrica-na-excessivo-parecer.json."
+      }
+    }
+  }
+]

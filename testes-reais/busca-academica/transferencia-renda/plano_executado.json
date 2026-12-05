@@ -1,0 +1,39 @@
+{
+  "mode": "simple",
+  "config": {
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "year_start": 2015,
+    "year_end": 2025,
+    "max_per_query": 5,
+    "types": [
+      "article",
+      "review"
+    ],
+    "citation_style": "auto"
+  },
+  "queries": [
+    {
+      "source": "openalex",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness"
+    },
+    {
+      "source": "scielo",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness"
+    },
+    {
+      "source": "doaj",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness"
+    },
+    {
+      "source": "crossref",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness"
+    },
+    {
+      "source": "semantic_scholar",
+      "query": "cash transfer poverty reduction Brazil Bolsa Familia effectiveness"
+    }
+  ]
+}

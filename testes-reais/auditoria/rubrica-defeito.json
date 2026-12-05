@@ -1,0 +1,71 @@
+{
+  "ok": false,
+  "execution_status": "concluido",
+  "validation_status": "valido",
+  "verification_status": "bloqueado",
+  "coverage_status": "integral",
+  "blocking_issues": [
+    "rastreabilidade_afirmacoes",
+    "valores_conferidos",
+    "controle_reprovado"
+  ],
+  "next_action": "corrigir os controles falhos ou pendentes e recalcular o parecer",
+  "formato": "novo",
+  "perfis": [
+    "analise_quantitativa",
+    "relatorio"
+  ],
+  "decisao": "bloqueado",
+  "motivo": "controle_reprovado",
+  "nota_bruta": 73.75,
+  "nota_normalizada": 73.75,
+  "peso_aplicavel": 100,
+  "nao_aplicaveis": {},
+  "bloqueios_falhos": [
+    "rastreabilidade_afirmacoes",
+    "valores_conferidos"
+  ],
+  "controles": {
+    "obrigatorios": [
+      "cobertura_declarada",
+      "conciliacao_metricas",
+      "conclusoes_proporcionais",
+      "contrato_e_completude",
+      "legibilidade",
+      "manifesto_verificado",
+      "metodo_e_incerteza",
+      "rastreabilidade_afirmacoes",
+      "recalculo_independente",
+      "sem_exposicao_indevida",
+      "sem_fonte_inventada",
+      "valores_conferidos"
+    ],
+    "executados": [
+      "cobertura_declarada",
+      "conciliacao_metricas",
+      "conclusoes_proporcionais",
+      "contrato_e_completude",
+      "legibilidade",
+      "manifesto_verificado",
+      "metodo_e_incerteza",
+      "rastreabilidade_afirmacoes",
+      "recalculo_independente",
+      "sem_exposicao_indevida",
+      "sem_fonte_inventada",
+      "valores_conferidos"
+    ],
+    "falhos": [
+      "rastreabilidade_afirmacoes",
+      "valores_conferidos"
+    ],
+    "pendentes": [],
+    "dispensados": [],
+    "nao_verificados": []
+  },
+  "partes_comprometidas": [
+    "afirmacoes",
+    "produto_final"
+  ],
+  "partes_pendentes": [],
+  "nota": "Decisão proposta pelo cálculo. Aprovação cabe à revisão humana."
+}

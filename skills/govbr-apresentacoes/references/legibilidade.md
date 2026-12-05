@@ -39,7 +39,7 @@ LibreOffice.
 
 | Medida | Erro quando |
 |---|---|
-| Tamanho declarado de cada trecho | título abaixo de 32 pt; qualquer trecho abaixo de 14 pt; texto corrido abaixo de 22 pt |
+| Tamanho declarado de cada trecho | título abaixo de 32 pt; capa abaixo de 40 pt; número em destaque abaixo de 60 pt; qualquer trecho abaixo de 14 pt; texto corrido abaixo de 22 pt |
 | Tamanho renderizado | as mesmas regras, no PDF; pega fonte herdada do modelo |
 | Itens e palavras | acima do limite do perfil |
 | Imagens | texto alternativo vazio ou igual ao nome do arquivo |

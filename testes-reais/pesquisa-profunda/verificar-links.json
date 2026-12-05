@@ -1,0 +1,27 @@
+{
+  "ok": false,
+  "total": 2,
+  "resumo": {
+    "ok": 0,
+    "redirecionado": 0,
+    "indisponivel": 2,
+    "erro_http": 0,
+    "falha_de_certificado": 0,
+    "invalida": 0,
+    "nao_verificado": 0
+  },
+  "resultados": [
+    {
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm",
+      "estado": "indisponivel",
+      "mensagem": "Remote end closed connection without response",
+      "tentativas": 2
+    },
+    {
+      "url": "https://portaldalegislacao.presidencia.gov.br/",
+      "estado": "indisponivel",
+      "mensagem": "Remote end closed connection without response",
+      "tentativas": 2
+    }
+  ]
+}

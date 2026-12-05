@@ -38,9 +38,9 @@ python scripts/academic_search.py doctor --out diagnostico
 
 O atalho `--query` usa a mesma expressão textual nas bases e serve a pilotos simples. Para booleanos, sinônimos e busca aprofundada, usar consultas próprias por fonte no plano.
 
-Saída 0 significa conclusão das operações programáticas, sem garantir leitura ou exaustividade. Saída 2 significa que ao menos uma busca falhou ou foi parcial, com preservação das exportações. Saída 1 significa erro de configuração ou execução. Não ignorar o manifesto quando a saída for 0, pois pode haver truncamento pelo teto.
+Saída 0 significa conclusão das operações programáticas, sem garantir leitura ou exaustividade. Saída 2 significa que ao menos uma busca falhou ou foi parcial, com preservação das exportações. Saída 1 significa erro de configuração ou execução. Não ignorar o manifesto quando a saída for 0, pois pode haver truncamento pelo teto. O comando `doctor` sai com 0 só quando todas as fontes consultadas respondem; qualquer falha devolve 2. O comando `download` sai com 1 quando nenhum PDF for baixado.
 
-O diagnóstico executa uma consulta pequena em cada base e testa acesso e forma da resposta. Informa também a cota restante do OpenAlex e quais credenciais estão configuradas, sem exibir seus valores. Se a chave do OpenAlex estiver ausente, orientar o usuário a criá-la. Se o portal SciELO estiver bloqueado, avisar que a recuperação será indireta. Ele não substitui a busca temática nem demonstra qualidade da recuperação. BDTD só é testada com `--bdtd`, após o pedido explícito.
+O diagnóstico executa uma consulta pequena em cada base e testa acesso e forma da resposta. Informa também a cota restante do OpenAlex e quais credenciais estão configuradas, sem exibir seus valores. Se a chave do OpenAlex estiver ausente, orientar o usuário a criá-la. Se o portal SciELO estiver bloqueado, avisar que a recuperação será indireta. Ele não substitui a busca temática nem demonstra qualidade da recuperação. O diagnóstico só passa quando todas as fontes consultadas respondem: uma fonte que responda não compensa outra que falhe. BDTD só é testada com `--bdtd`, após o pedido explícito.
 
 ## Importar e consolidar
 
@@ -64,7 +64,7 @@ python scripts/academic_search.py citations --input sementes.json --direction bo
 
 Para a busca por citações, preparar uma lista com os documentos-semente pertinentes, como na seleção para download. `--direction` aceita `citing` (quem cita a semente), `references` (o que a semente cita) ou `both`. Sementes sem identificador OpenAlex são listadas no manifesto e não são pesquisadas. Consolidar o resultado com o corpus pelo comando `merge` e triar os novos registros como os demais.
 
-O enriquecimento consulta DOI no Crossref, completa campos ausentes e registra conflitos. Ele não verifica a sustentação de afirmações, nem considera DOI fora do Crossref inexistente. Conferir autores e versões antes de promover o estado de verificação.
+O enriquecimento consulta DOI no Crossref, completa campos ausentes e registra conflitos. Ele nunca funde autores: autores e editores do registro original são preservados e a diferença, quando houver, fica registrada em `metadata_conflicts` para conferência humana. Ele não verifica a sustentação de afirmações, nem considera DOI fora do Crossref inexistente. Conferir autores e versões antes de promover o estado de verificação.
 
 `--config` aceita um objeto de configuração ou um plano contendo `config`, nos comandos de importação, consolidação e enriquecimento. O enriquecimento preserva o manifesto original encontrado ao lado da entrada e o recorte do plano. Para registros vindos de uma consolidação ou de outro diretório, passar `--config plano_busca.json` explicitamente.
 
@@ -93,6 +93,7 @@ Não alterar o estado para `full_text` apenas porque existe uma URL ou porque um
 | `bibliografia_completa.md` | Lista completa preliminar para conferência de estilo |
 | `matriz_evidencias.csv` | Campos de extração, decisões e leitura |
 | `manifesto_busca.json` | Consultas, limites, contagens, falhas, rota usada para a SciELO, versão da skill e data da exportação |
+| `contingencia_fontes.csv` | Uma linha por fonte consultada: status, recuperados, truncamento, erro, rota e ação de contingência |
 | `pendencias_metadados.json` | Campos ausentes e divergências |
 | `duplicatas_provaveis.json` | Pares que exigem conferência |
 | `raw/` | Respostas originais e estados HTTP Os registros e o manifesto apontam para esses arquivos por caminho relativo à pasta de saída, sem expor pastas do computador de quem fez a busca |
@@ -104,7 +105,7 @@ Escrever a revisão final em `relatorio.md`. Pode criar DOCX ou PDF se solicitad
 
 ## Comparar buscas feitas em momentos diferentes
 
-As colunas `skill_version`, `first_retrieved_at` e `last_retrieved_at` do CSV permitem distinguir uma mudança na literatura de uma mudança no procedimento de busca. Ficam vazias quando a procedência do registro não informa esses dados, como em registros digitados manualmente. A data da exportação nunca é usada no lugar da data da consulta. Ao repetir uma busca antiga, comparar as versões antes de interpretar diferenças de contagem. A versão 1.1.0 alterou o procedimento no OpenAlex, conforme o histórico no README.
+As colunas `skill_version`, `first_retrieved_at` e `last_retrieved_at` do CSV permitem distinguir uma mudança na literatura de uma mudança no procedimento de busca. Ficam vazias quando a procedência do registro não informa esses dados, como em registros digitados manualmente. A data da exportação nunca é usada no lugar da data da consulta. Ao repetir uma busca antiga, comparar as versões antes de interpretar diferenças de contagem. A versão corrente da skill é 2.0.0 (campo `versao` no frontmatter de `SKILL.md` e `VERSION` em `scripts/academic_core/__init__.py`); a versão 1.1.0 era a da skill de origem e alterou o procedimento no OpenAlex.
 
 ## Conferir a entrega
 
@@ -112,7 +113,7 @@ A auditoria compara registros, CSV, BibTeX, CSL, bibliografia e estrutura do rel
 
 As figuras omitem a linha quando só existe um ano verificado. Para séries com mais de 70 anos ou mapas de calor com dimensões excessivas, o manifesto registra o limite. Agregar por década ou reduzir categorias a partir dos mesmos dados quando isso fizer sentido, sem ocultar os registros originais.
 
-Conferir manualmente pertinência, apoio das afirmações, classificações temáticas e estilo das referências. O script não avalia a validade das conclusões científicas.
+Conferir manualmente pertinência, apoio das afirmações, classificações temáticas e estilo das referências. O script não avalia a validade das conclusões científicas. A auditoria da entrega é estrutural e não substitui `govbr-auditoria`, que é a revisão independente de um produto já entregue.
 
 Para diagnóstico de investigação insuficiente, usar `--insufficient-reason` com o impedimento concreto. Essa opção registra a entrega como incompleta e flexibiliza apenas o comprimento e o tamanho do corpus, sem dispensar consistência das exportações. Não usá-la para evitar uma análise executável.
 

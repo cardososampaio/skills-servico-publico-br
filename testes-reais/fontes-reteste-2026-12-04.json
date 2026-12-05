@@ -1,0 +1,42 @@
+{
+  "siop": {
+    "url": "https://www.siop.planejamento.gov.br/",
+    "status": 200,
+    "final": "https://www.siop.planejamento.gov.br/modulo/login/",
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 2116,
+    "erro": ""
+  },
+  "stn": {
+    "url": "https://www.tesourotransparente.gov.br/",
+    "status": 200,
+    "final": "https://www.tesourotransparente.gov.br/",
+    "content_type": "text/html;charset=utf-8",
+    "bytes": 41632,
+    "erro": ""
+  },
+  "tcu": {
+    "url": "https://sites.tcu.gov.br/dados-abertos/",
+    "status": 200,
+    "final": "https://sites.tcu.gov.br/dados-abertos/",
+    "content_type": "text/html",
+    "bytes": 15441,
+    "erro": ""
+  },
+  "ipeadata": {
+    "url": "https://www.ipeadata.gov.br/",
+    "status": 200,
+    "final": "https://www.ipeadata.gov.br/",
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 1115,
+    "erro": ""
+  },
+  "datasus": {
+    "url": "https://datasus.saude.gov.br/",
+    "status": 200,
+    "final": "https://datasus.saude.gov.br/",
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 89429,
+    "erro": ""
+  }
+}
