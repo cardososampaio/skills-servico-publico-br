@@ -34,6 +34,14 @@ Classificação: sem classificação informada, classification é sempre
 que um arquivo é público ou não pessoal; a verificação reprova manifestos
 com classificação não informada e o uso exige classificação explícita.
 
+Arquivo baixado por baixar.py: quando existe <arquivo>.meta.json ao lado, o
+registro usa dele a data e hora da coleta (recuperado_em), a URL, a consulta
+redigida e o resultado do download, salvo valor informado explicitamente.
+Sem esse arquivo, retrieved_at é a hora do registro, e o campo
+retrieved_at_basis diz qual das duas é ("download" ou "registro"). Se o
+hash do arquivo diferir do sha256 gravado no .meta.json, o registro é
+recusado: o arquivo mudou depois do download.
+
 Completude: "complete" só é aceita com justificativa registrada
 (--justificativa-completude ou campo completeness_justification); declarar
 completude sem dizer segundo qual critério não é completude. A
@@ -57,6 +65,9 @@ PAPEIS = ("raw", "connector_snapshot", "processed", "metric", "code", "documenta
 COMPLETUDES = ("complete", "partial", "unknown")
 PADRAO_HASH = re.compile(r"[a-f0-9]{64}")
 NAO_INFORMADO = "nao_informado"
+BASES_DATA = ("download", "registro", "informada")
+# Completude declarada no manifesto -> coverage_status do contrato de saída.
+COBERTURA = {"complete": "completa", "partial": "parcial", "unknown": "desconhecida"}
 
 
 def _caminho_seguro(rel):
@@ -86,10 +97,31 @@ def _resumo(arquivo):
     return h.hexdigest(), tamanho
 
 
+def ler_meta(arquivo):
+    """Lê o <arquivo>.meta.json gravado por baixar.py, se existir e tiver o formato
+    dele (campo recuperado_em). Devolve o dicionário ou None. Um .meta.json não tem
+    .meta.json próprio."""
+    arquivo = Path(arquivo)
+    if arquivo.name.endswith(".meta.json"):
+        return None
+    lateral = arquivo.with_name(arquivo.name + ".meta.json")
+    if not lateral.is_file():
+        return None
+    try:
+        meta = json.loads(lateral.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(meta, dict) or not isinstance(meta.get("recuperado_em"), str):
+        return None
+    return meta
+
+
 def entrada(arquivo, raiz, url=None, periodo=NAO_INFORMADO, consulta="nenhuma", papel="raw",
-            recuperado_em=None, origem=None, descricao=None, classificacao=None):
+            recuperado_em=None, origem=None, descricao=None, classificacao=None, usar_meta=True):
     """Calcula hash e tamanho de um arquivo e monta o registro do manifesto.
-    Com url, a origem é url; sem ela, arquivo_local, salvo indicação de anexo."""
+    Com url, a origem é url; sem ela, arquivo_local, salvo indicação de anexo.
+    Com usar_meta, o .meta.json de baixar.py ao lado do arquivo preenche data da
+    coleta, URL, consulta e nota de origem que não foram informadas."""
     raiz = Path(raiz).resolve()
     alvo = Path(arquivo).resolve(strict=True)
     rel = PurePosixPath(alvo.relative_to(raiz).as_posix())
@@ -98,6 +130,22 @@ def entrada(arquivo, raiz, url=None, periodo=NAO_INFORMADO, consulta="nenhuma", 
         raise ValueError("nao_e_arquivo")
     if papel not in PAPEIS:
         raise ValueError("papel_invalido")
+    sha256, tamanho = _resumo(alvo)
+    meta = ler_meta(alvo) if usar_meta else None
+    base_data = "informada" if recuperado_em is not None else "registro"
+    if meta is not None:
+        if meta.get("sha256") and meta["sha256"] != sha256:
+            raise ValueError("arquivo_alterado_desde_o_download")
+        if recuperado_em is None:
+            recuperado_em, base_data = meta["recuperado_em"], "download"
+        if url is None and origem in (None, "url") and isinstance(meta.get("url"), str):
+            url = meta["url"]
+        if consulta in (None, "nenhuma") and meta.get("consulta_redigida"):
+            consulta = meta["consulta_redigida"]
+        if descricao is None:
+            descricao = (f"baixado por baixar.py; resultado {meta.get('resultado', NAO_INFORMADO)}; "
+                         f"HTTP {meta.get('http_status', NAO_INFORMADO)}; "
+                         f"host final {meta.get('host_final', NAO_INFORMADO)}")
     origem = origem or ("url" if url else "arquivo_local")
     if origem not in ORIGENS:
         raise ValueError("origem_invalida")
@@ -112,7 +160,6 @@ def entrada(arquivo, raiz, url=None, periodo=NAO_INFORMADO, consulta="nenhuma", 
         recuperado_em = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     if datetime.fromisoformat(recuperado_em.replace("Z", "+00:00")).utcoffset() is None:
         raise ValueError("data_sem_fuso")
-    sha256, tamanho = _resumo(alvo)
     return {
         "path": str(rel),
         "sha256": sha256,
@@ -122,6 +169,7 @@ def entrada(arquivo, raiz, url=None, periodo=NAO_INFORMADO, consulta="nenhuma", 
         "origin_note": descricao or NAO_INFORMADO,
         "classification": classificacao,
         "retrieved_at": recuperado_em,
+        "retrieved_at_basis": base_data,
         "reference_period": periodo or NAO_INFORMADO,
         "query_redacted": consulta or "nenhuma",
         "role": papel,
@@ -267,6 +315,8 @@ def verificar(raiz, manifesto, exigir_completo=False, conferir_pasta=False, mani
                 raise ValueError("classificacao_nao_informada")
             if datetime.fromisoformat(item["retrieved_at"].replace("Z", "+00:00")).utcoffset() is None:
                 raise ValueError("data_sem_fuso")
+            if "retrieved_at_basis" in item and item["retrieved_at_basis"] not in BASES_DATA:
+                raise ValueError("base_da_data_invalida")
             if item["role"] not in PAPEIS:
                 raise ValueError("papel")
             sha256, tamanho = _resumo(alvo)
@@ -304,6 +354,11 @@ def verificar(raiz, manifesto, exigir_completo=False, conferir_pasta=False, mani
         "completude_declarada": manifesto.get("completeness"),
         "nota": "O hash verifica a integridade local; a completude declarada exige auditoria.",
     }
+
+
+def _cobertura(dados):
+    """coverage_status a partir da completude declarada no manifesto."""
+    return COBERTURA.get(dados.get("completeness"), "desconhecida")
 
 
 def principal(argv=None):
@@ -358,20 +413,22 @@ def principal(argv=None):
                     if args.completude else json.loads(Path(destino).read_text(encoding="utf-8"))
                 resultado = contrato_saida.montar_saida(
                     execution_status="concluido", validation_status="valido",
-                    verification_status="nao_aplicavel", coverage_status="desconhecida",
-                    dados={"manifesto": destino, "arquivos": len(dados["files"]), **resumo})
+                    verification_status="nao_aplicavel", coverage_status=_cobertura(dados),
+                    dados={"manifesto": destino, "arquivos": len(dados["files"]),
+                           "completeness": dados.get("completeness"), **resumo})
             else:
                 novo = entrada(alvo, raiz, **campos)
                 dados = adicionar(destino, novo, run_id, args.completude, args.justificativa_completude)
                 resultado = contrato_saida.montar_saida(
                     execution_status="concluido", validation_status="valido",
-                    verification_status="nao_aplicavel", coverage_status="desconhecida",
-                    dados={"manifesto": destino, "arquivos": len(dados["files"]), "registro": novo})
+                    verification_status="nao_aplicavel", coverage_status=_cobertura(dados),
+                    dados={"manifesto": destino, "arquivos": len(dados["files"]),
+                           "completeness": dados.get("completeness"), "registro": novo})
         elif args.comando == "completude":
             dados = definir_completude(args.manifesto, args.completude, args.justificativa_completude)
             resultado = contrato_saida.montar_saida(
                 execution_status="concluido", validation_status="valido",
-                verification_status="nao_aplicavel", coverage_status="desconhecida",
+                verification_status="nao_aplicavel", coverage_status=_cobertura(dados),
                 dados={"manifesto": args.manifesto, "completeness": dados["completeness"]})
         else:
             dados = json.loads(Path(args.manifesto).read_text(encoding="utf-8"))
@@ -381,7 +438,8 @@ def principal(argv=None):
                 execution_status="concluido",
                 validation_status="valido" if base["ok"] else "invalido",
                 verification_status="verificado" if base["ok"] else "nao_verificado",
-                coverage_status="completa" if base["ok"] else "parcial",
+                # Integridade conferida não é cobertura completa: vale a completude declarada.
+                coverage_status=_cobertura(dados) if base["ok"] else "parcial",
                 blocking_issues=base["problemas"],
                 next_action=("Resolver os problemas listados antes de usar o manifesto."
                              if base["problemas"] else ""),
@@ -392,7 +450,9 @@ def principal(argv=None):
             verification_status="erro", coverage_status="inexistente",
             blocking_issues=[f"erro:{type(erro).__name__}"], next_action=str(erro)[:200],
             dados={"tipo_erro": type(erro).__name__, "mensagem": str(erro)})
-    raise SystemExit(contrato_saida.imprimir(resultado, modo))
+    # coverage_status informa a completude declarada; não é falha do comando. Quem
+    # precisa exigir completude usa verificar --exigir-completo.
+    raise SystemExit(contrato_saida.imprimir(resultado, modo, exigir_cobertura=False))
 
 
 if __name__ == "__main__":

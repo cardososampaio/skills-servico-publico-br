@@ -719,3 +719,25 @@ consultou as APIs oficiais. O juiz não recebeu as pastas `raw/`. O executor com
 apontou quatro defeitos depois corrigidos (nome da opção `--max`, manifesto sem a
 descoberta anterior, rótulo da contagem de registros, instrução para quando a
 `govbr-dados` falta) e dois do núcleo, registrados no ROADMAP.
+
+## 12. Núcleo, `manifesto.py` (7 de dezembro de 2026)
+
+Dois defeitos achados na reavaliação da `govbr-ibge` (seção 11.4) e corrigidos no núcleo,
+com cópias sincronizadas nas skills que usam o script.
+
+1. `retrieved_at` recebia a hora do registro, mesmo com o `.meta.json` de `baixar.py` ao
+   lado do arquivo. Agora o registro usa dele a data da coleta, a URL, a consulta redigida
+   e o resultado do download, salvo valor informado na chamada. O novo campo
+   `retrieved_at_basis` (`download`, `registro`, `informada`) diz de onde veio a data, e
+   arquivo com hash diferente do `.meta.json` é recusado.
+2. `coverage_status` ficava fixo em `desconhecida` em `criar` e `completude`, e
+   `verificar` devolvia `completa` para todo manifesto íntegro, inclusive parcial. Agora
+   os três comandos refletem a completude declarada, sem tratá-la como falha do comando.
+
+Oito testes novos no núcleo (`ManifestoComMetaDoDownload`), entre eles o fluxo
+`baixar.py` seguido de `manifesto.py criar` pela linha de comando. Na `govbr-ibge`, o
+`consultar.py` deixou de ler o `.meta.json` por conta própria e passou a registrar
+também o `.meta.json` da resposta rejeitada; os testes conferem `retrieved_at_basis` e
+`verificar --conferir-pasta`. Manifestos antigos, sem `retrieved_at_basis`, continuam
+válidos.
+

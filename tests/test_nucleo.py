@@ -243,6 +243,94 @@ class Manifesto(CasoBase):
             manifesto.adicionar(caminho, registro, "id1")
 
 
+class ManifestoComMetaDoDownload(CasoBase):
+    """Defeitos achados na avaliação da govbr-ibge (7/12/2026): retrieved_at recebia a
+    hora do registro, e a completude declarada não chegava ao coverage_status."""
+
+    def baixado(self, corpo=b'{"a":1}'):
+        destino = self.root / "raw" / "dados.json"
+        abridor = lambda pedido, timeout: RespostaFake(200, corpo)  # noqa: E731
+        meta = baixar.baixar("https://example.org/api/v1/dados?ano=2025&token=segredo", destino, abridor=abridor,
+                             esperar=lambda s: None, hosts_permitidos={"example.org"})
+        # Data de coleta antiga, para não coincidir com a hora do registro.
+        meta["recuperado_em"] = "2026-12-07T20:13:42Z"
+        (self.root / "raw" / "dados.json.meta.json").write_text(json.dumps(meta), encoding="utf-8")
+        return destino
+
+    def cli(self, *args):
+        """Modo estrito: manifesto parcial válido sai com 0."""
+        saida = io.StringIO()
+        with contextlib.redirect_stdout(saida), self.assertRaises(SystemExit) as fim:
+            manifesto.principal(list(args))
+        self.assertEqual(fim.exception.code, 0, saida.getvalue())
+        return json.loads(saida.getvalue())
+
+    def test_registro_usa_data_url_e_consulta_do_download(self):
+        r = manifesto.entrada(self.baixado(), self.root, classificacao="publico_agregado_nao_pessoal")
+        self.assertEqual(r["retrieved_at"], "2026-12-07T20:13:42Z")
+        self.assertEqual(r["retrieved_at_basis"], "download")
+        self.assertEqual((r["origin"], r["source_url"]), ("url", "https://example.org/api/v1/dados"))
+        self.assertIn("ano=2025", r["query_redacted"])
+        self.assertNotIn("segredo", r["query_redacted"])
+        self.assertIn("baixado por baixar.py", r["origin_note"])
+
+    def test_valor_informado_prevalece_sobre_o_meta(self):
+        r = manifesto.entrada(self.baixado(), self.root, recuperado_em="2026-12-01T10:00:00Z",
+                              descricao="nota do analista", consulta="ano=2024", origem="anexo")
+        self.assertEqual((r["retrieved_at"], r["retrieved_at_basis"]), ("2026-12-01T10:00:00Z", "informada"))
+        self.assertEqual((r["origin"], r["source_url"], r["origin_note"], r["query_redacted"]),
+                         ("anexo", None, "nota do analista", "ano=2024"))
+
+    def test_arquivo_alterado_depois_do_download_e_recusado(self):
+        destino = self.baixado()
+        destino.write_bytes(b'{"a":2}')
+        with self.assertRaisesRegex(ValueError, "arquivo_alterado_desde_o_download"):
+            manifesto.entrada(destino, self.root)
+
+    def test_sem_meta_a_data_e_do_registro(self):
+        r = manifesto.entrada(self.write("a.csv", "x"), self.root)
+        self.assertEqual(r["retrieved_at_basis"], "registro")
+        self.assertEqual(r["origin"], "arquivo_local")
+
+    def test_criar_pela_linha_de_comando_usa_o_meta(self):
+        destino = self.baixado()
+        r = self.cli("criar", str(destino), "--raiz", str(self.root), "--classificacao", "publico_agregado_nao_pessoal")
+        self.assertEqual(r["registro"]["retrieved_at"], "2026-12-07T20:13:42Z")
+        self.assertEqual(r["coverage_status"], "desconhecida")
+
+    def test_completude_declarada_chega_ao_coverage_status(self):
+        p = self.write("a.csv", "x")
+        r = self.cli("criar", str(p), "--classificacao", "interno", "--completude", "complete",
+                     "--justificativa-completude", "todas as 27 UFs voltaram")
+        self.assertEqual(r["coverage_status"], "completa")
+        caminho = str(self.root / "manifesto.json")
+        self.assertEqual(self.cli("completude", caminho, "--completude", "partial")["coverage_status"], "parcial")
+        self.assertEqual(self.cli("verificar", str(self.root), caminho)["coverage_status"], "parcial")
+        self.assertEqual(self.cli("completude", caminho, "--completude", "unknown")["coverage_status"], "desconhecida")
+        self.assertEqual(self.cli("verificar", str(self.root), caminho)["coverage_status"], "desconhecida")
+
+    def test_pasta_com_download_registra_o_meta_sem_meta_do_meta(self):
+        self.baixado()
+        r = self.cli("criar", str(self.root), "--classificacao", "publico_agregado_nao_pessoal")
+        self.assertEqual(r["novos"], 2)
+        dados = json.loads((self.root / "manifesto.json").read_text(encoding="utf-8"))
+        por_nome = {Path(i["path"]).name: i for i in dados["files"]}
+        self.assertEqual(por_nome["dados.json"]["retrieved_at_basis"], "download")
+        self.assertEqual(por_nome["dados.json.meta.json"]["retrieved_at_basis"], "registro")
+        self.assertTrue(manifesto.verificar(self.root, dados, conferir_pasta=True,
+                                            manifesto_caminho=self.root / "manifesto.json")["ok"])
+
+    def test_base_da_data_invalida_reprova(self):
+        p, registro = self.registrar_simples()
+        registro["retrieved_at_basis"] = "palpite"
+        dados = {"run_id": "r", "classification": "interno", "completeness": "unknown", "files": [registro]}
+        self.assertIn("arquivo_0:base_da_data_invalida", manifesto.verificar(self.root, dados)["problemas"])
+
+    def registrar_simples(self):
+        p = self.write("b.csv", "y")
+        return p, manifesto.entrada(p, self.root, classificacao="interno")
+
+
 class RespostaFake:
     def __init__(self, status, corpo, content_type="application/json", headers=None):
         self.status = status

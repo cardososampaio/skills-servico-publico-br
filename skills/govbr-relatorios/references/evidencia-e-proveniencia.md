@@ -104,8 +104,13 @@ python manifesto.py verificar PROJETO PROJETO/manifesto.json --exigir-completo
   `--raiz`, a raiz é a própria pasta, ou a do arquivo, e o manifesto é gravado nela.
 - `source_url`, quando houver, é HTTPS, sem consulta e sem credencial. Os parâmetros vão em
   `query_redacted`, com segredo ocultado.
+- Do `.meta.json` de `baixar.py` vêm data da coleta, URL, consulta e resultado, salvo
+  valor informado. `retrieved_at_basis` diz a origem da data (`download`, `registro` ou
+  `informada`). Hash diferente do `.meta.json` é recusado: o arquivo mudou depois.
 - A completude (`complete`, `partial`, `unknown`) é uma declaração. Coleta parcial não
-  é apresentada como universo completo.
+  é apresentada como universo completo. A saída do script traz a completude declarada
+  em `coverage_status` (`completa`, `parcial`, `desconhecida`) sem tratá-la como falha;
+  para exigir completude, use `verificar --exigir-completo`.
 - Dado bruto não é sobrescrito. Cada nova coleta é uma nova execução.
 
 ## 6. Datas

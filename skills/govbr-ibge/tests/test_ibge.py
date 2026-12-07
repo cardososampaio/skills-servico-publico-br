@@ -463,6 +463,9 @@ class Revisao(Base):
         verificado = manifesto.verificar(self.pasta, dados, conferir_pasta=True,
                                          manifesto_caminho=self.pasta / "manifesto.json")
         self.assertTrue(verificado["ok"], verificado)
+        brutos = [i for i in dados["files"] if i["role"] == "raw"]
+        self.assertTrue(brutos)
+        self.assertTrue(all(i["retrieved_at_basis"] == "download" and i["origin"] == "url" for i in brutos))
         self.assertEqual(len([p for p in (self.pasta / "raw").iterdir() if p.is_dir()]), 2)
 
     def test_periodos_invalidos_nao_somem(self):
@@ -506,6 +509,10 @@ class Revisao(Base):
         entradas = json.loads((self.pasta / "manifesto.json").read_text(encoding="utf-8"))["files"]
         papel = {Path(e["path"]).name: e["role"] for e in entradas}
         self.assertEqual(papel[rejeitadas[0].name], "documentation")
+        dados = json.loads((self.pasta / "manifesto.json").read_text(encoding="utf-8"))
+        verificado = manifesto.verificar(self.pasta, dados, conferir_pasta=True,
+                                         manifesto_caminho=self.pasta / "manifesto.json")
+        self.assertTrue(verificado["ok"], verificado)
 
 
 class Tabelas(Base):
