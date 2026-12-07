@@ -46,6 +46,12 @@ Os status do registro vêm de testes feitos em 2 de dezembro de 2026, do seguint
 - **Servidores MCP** brasileiros: apenas os metadados dos repositórios foram lidos.
   Nenhum foi instalado ou executado.
 
+Em 6 de dezembro de 2026 entraram sete normas e guias, conferidos por busca na web e
+leitura das páginas oficiais, sem script. Decreto nº 12.002/2024, Decreto nº
+11.531/2023, Portaria SEGES/MGI nº 3.506/2025 e o guia CGU/ANPD de transparência e
+proteção de dados ficaram `verificado`. As instruções normativas de ETP, TR e pesquisa
+de preços ficaram `parcial`, porque a publicação foi localizada e a vigência atual não.
+
 Esses resultados mudam com o tempo e com a rede de onde saem. Uma fonte `bloqueado`
 pode responder na rede do órgão, e uma `verificado` pode falhar amanhã. Repita o teste
 na data de uso e atualize o registro.

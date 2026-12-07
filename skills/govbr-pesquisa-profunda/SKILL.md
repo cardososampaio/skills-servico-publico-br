@@ -69,7 +69,7 @@ A minuta não declara aprovação, homologação, conformidade, parecer jurídic
 
 ## Referências
 
-- [Governança e dados](references/governanca-e-dados.md): triagem, proteção de dados, credenciais e supervisão.
+- [Governança e dados](references/governanca-e-dados.md): triagem, proteção de dados, credenciais e supervisão. Para minimizar arquivo antes de citá-lo, `python scripts/minimizar.py detectar ARQUIVO` e `suprimir ARQUIVO --saida COPIA`.
 - [Busca e triangulação](references/busca-e-triangulacao.md): consulta reproduzível, leitura por tipo de fonte e divergências.
 - [Fontes oficiais](references/fontes-oficiais.md) e [registro CSV](references/fontes-oficiais.csv): onde buscar e como interpretar os status.
 - [Evidência e proveniência](references/evidencia-e-proveniencia.md) e [credibilidade e verificação](references/credibilidade-e-verificacao.md): status, formatos de entrada e interpretação das saídas.

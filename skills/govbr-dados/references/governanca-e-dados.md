@@ -57,6 +57,7 @@ Regras observáveis:
 - Não abra, imprima nem cole linhas de arquivo com dado pessoal ou restrito, nem como amostra. O script lê o arquivo e devolve agregados; para conhecer colunas e categorias, use rotina que informe só nomes e contagens.
 - Dado público e nominal (remuneração de servidor, beneficiário de programa, paciente) continua sendo dado pessoal.
 - Pseudonimização não é anonimização. Células pequenas, cruzamentos e filtros combináveis podem reidentificar. Não há limiar numérico que garanta anonimato.
+- Nas skills que trazem `scripts/minimizar.py`, use `detectar` antes de ler um arquivo e `suprimir` para gravar a cópia que pode ir à conversa. O script reconhece identificadores diretos por padrão e dígito verificador; nome em texto livre e identificador indireto continuam dependendo de avaliação humana.
 - Juntar bases por identificador dentro do script, para produzir agregados, é permitido com a avaliação. Não trace perfil de pessoa nem produza ranking individual.
 - Não insira credencial em prompt, URL, planilha, log ou manifesto. Se encontrar uma, não a use nem a reproduza, e informe.
 

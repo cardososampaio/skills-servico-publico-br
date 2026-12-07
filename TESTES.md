@@ -584,3 +584,40 @@ planos.
     `coverage_status` `completa` (não `integral`),
     `verification_status` sem o valor `bloqueado` e, no caminho de erro,
     `execution_status` `falhou` (não `erro`).
+
+## 9. Fase 0 do plano de evolução (6 de dezembro de 2026)
+
+Branch local `fase-0`, sobre o commit `d907664`. Mudanças descritas em
+[ROADMAP.md](ROADMAP.md).
+
+### 9.1 O que foi executado
+
+- `tests/test_minimizar.py` (23 testes) e `tests/test_roteamento.py`
+  (11 testes): 34 testes, 0 falhas, em Python 3.11, 3.12 e 3.13 (Linux),
+  numa cópia da árvore. Python 3.10 não estava disponível.
+- `minimizar.py` sobre CSV sintético de 100 mil linhas: `detectar` em
+  cerca de 1,1 s e `suprimir` em cerca de 1,8 s, sem resíduo dos tipos
+  suprimidos.
+- `avaliar_roteamento.py estatico` sobre a biblioteca: sem bloqueio,
+  46 casos, 26 avaliáveis com as seis skills atuais.
+- Cópias do núcleo: comparação byte a byte entre `nucleo/` e cada skill,
+  segundo `distribuicao.json`. Nenhuma divergência.
+- Regras do CONTRATO afetadas (limites de tamanho, ordem das seções,
+  links, imports, cópias do núcleo, segredos): conferidas por uma rotina
+  escrita para esta rodada, sem importar o validador. Sem erros, na
+  revisão base e na nova.
+- Pacotes de `baixar/`: regravados por rotina que reproduz as regras de
+  `empacotar_copilot.py`. Antes, a mesma rotina aplicada à revisão base
+  gerou os 12 ZIPs com conteúdo idêntico ao dos ZIPs publicados.
+
+### 9.2 O que não foi executado
+
+- `scripts/validar_biblioteca.py`, `scripts/testes.py`,
+  `scripts/sincronizar_nucleo.py --verificar` e `scripts/empacotar_copilot.py`:
+  o ambiente desta rodada bloqueou a execução dos scripts do repositório.
+  Rode os quatro antes do merge.
+- Avaliações de comportamento: 31 casos das seis skills continuam sem
+  resultado. Protocolo em [ROADMAP.md](ROADMAP.md).
+- Avaliação de roteamento com modelo: nenhuma rodada registrada.
+- Fontes novas do registro: conferidas por busca e leitura das páginas
+  oficiais, sem teste de acesso por script.

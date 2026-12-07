@@ -90,6 +90,7 @@ python scripts/empacotar_copilot.py --baixar
 
 ### Perfis de execução
 
+- **Perfil Conversacional:** só a leitura da skill, sem scripts. Número calculado sem script sai marcado como não verificado e precisa de recálculo antes do uso.
 - **Perfil Núcleo:** biblioteca padrão e pacotes disponíveis no sandbox do Copilot, sem rede nos scripts.
 - **Perfil Estendido:** agentes com rede e instalação de pacotes (DuckDB, Polars, Pandera, statsmodels, requests). O script que depende deles declara isso na primeira linha.
 
@@ -111,7 +112,9 @@ scripts/      validador, sincronizador, empacotador e executor de testes
 tests/        testes do núcleo e dos scripts de manutenção
 modelo/       modelo de SKILL.md
 exemplos/     exemplo completo de coleta e conciliação do IPCA
+avaliacoes/   catálogo de skills planejadas, perfis de agente e casos de roteamento
 CONTRATO.md   regras que toda skill segue
+ROADMAP.md    plano de evolução, fases e decisões de arquitetura
 ```
 
 ## Manutenção
@@ -125,6 +128,8 @@ Na raiz do repositório:
 | `python scripts/validar_biblioteca.py` | Valida as skills contra o contrato |
 | `python scripts/testes.py` | Executa todos os testes (requer os pacotes listados em Requisitos) |
 | `python scripts/empacotar_copilot.py --baixar` | Regrava os pacotes ZIP prontos em `baixar/` |
+| `python scripts/avaliar_roteamento.py estatico` | Confere gatilhos negativos, casos de roteamento e perfis de agente |
+| `python scripts/avaliar_roteamento.py pontuar RESPOSTAS.json` | Pontua as escolhas de skill registradas de um modelo ou plataforma |
 
 O código de saída é 0 quando não há erro e 1 quando há. Para mudar uma regra comum, edite o
 arquivo em `nucleo/` e sincronize; não edite a cópia dentro da skill.
