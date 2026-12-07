@@ -45,7 +45,7 @@ metadata:
 
 1. Defina com a pessoa: o que medir, órgão ou favorecido, período, estágio da despesa
    (empenhado, liquidado ou pago) e para que o número será usado. Se "gasto" pode ser
-   mais de um estágio, pergunte ou entregue os estágios separados.
+   mais de um estágio, pergunte; sem resposta, entregue os estágios separados.
 2. Escolha o caminho. Download oficial quando o conjunto existe
    ([conjuntos](references/conjuntos.csv)); API quando o recorte é pontual (um CNPJ, um
    documento) ou o conjunto não tem arquivo recente; arquivo do servidor quando a rede
@@ -75,7 +75,8 @@ exposta, recomende gerar outra e não grave o valor em arquivo, script ou log.
    [--agrupar COLUNA]` para totais de conferência por coluna e registros fora do padrão.
 5. **Sanções.** `python scripts/sancoes.py ARQUIVO --data-referencia AAAA-MM-DD
    --codigos CNPJS --pasta PROJETO` sobre o CEIS e o CNEP do dia. Para data passada, o
-   arquivo de hoje não basta: o script marca `arquivo_posterior_a_referencia`.
+   arquivo de hoje não basta (`arquivo_posterior_a_referencia`); arquivo antigo para data
+   futura gera o aviso `arquivo_anterior_a_referencia`.
 6. **Leia a saída.** `coverage_status`, `blocking_issues` e os avisos dizem o que falta
    e como ler cada coluna. Cada pendência vai para a entrega com o motivo.
 7. **Entregue.** Valor com conjunto, período, estágio, filtros e data da coleta, mais os
@@ -124,6 +125,8 @@ Comandos completos e leitura das saídas: [Comandos](references/comandos.md).
 - **"Some empenhado e pago para dar o gasto do ano":** recuse a soma, entregue os
   estágios separados e pergunte qual conceito o relatório usa.
 - **Log da coleta diz "concluída" depois de um 429:** a coleta parou; o total é parcial.
+  Coleta de outro script, sem `coleta.json`, não se retoma: refaça inteira com `api.py`
+  numa pasta nova e confirme o fim pela página vazia.
 - **Fornecedor no CEIS com data final em 2025:** sanção encerrada; confira se há outra.
 - **Página de download com "Human Verification":** não contorne; o repositório de
   downloads serve o mesmo arquivo sem desafio, ou o servidor baixa e anexa.

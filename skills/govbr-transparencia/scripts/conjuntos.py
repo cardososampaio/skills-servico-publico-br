@@ -33,7 +33,7 @@ def listar(termo=None):
     itens = [{k: v for k, v in c.items()} for c in conjuntos.values()
              if not t or t in tc.normalizar(" ".join(c.values()))]
     return contrato_saida.montar_saida(
-        execution_status="concluido", coverage_status="completa" if not t else "desconhecida",
+        execution_status="concluido", coverage_status="completa",
         dados={"conjuntos": itens, "total": len(itens),
                "aviso": "último período e data da verificação envelhecem; use descobrir antes de baixar"})
 

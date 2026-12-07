@@ -741,3 +741,69 @@ também o `.meta.json` da resposta rejeitada; os testes conferem `retrieved_at_b
 `verificar --conferir-pasta`. Manifestos antigos, sem `retrieved_at_basis`, continuam
 válidos.
 
+
+## 13. Fase 1, `govbr-transparencia` (7 de dezembro de 2026)
+
+### 13.1 Verificação das fontes
+
+Feita antes das referências e registrada em `nucleo/fontes-oficiais.csv`:
+
+- As páginas do Portal da Transparência (download de dados, API, cadastro da chave)
+  respondem HTTP 405 com verificação humana da AWS WAF a pedidos por script. Não houve
+  tentativa de contorno. A linha `transparencia` ficou como `bloqueado`.
+- O portal redireciona `/download-de-dados/<conjunto>/<período>` para o repositório de
+  downloads da CGU, que serve os ZIP sem desafio. Arquivo inexistente volta 403 com
+  `AccessDenied`. Os CSV são Latin-1, separados por ponto e vírgula, com aspas e CRLF.
+- A API foi conferida com a chave do usuário, passada só por variável de ambiente.
+  Resposta em lista de 15 registros por página, sem total, com lista vazia depois da
+  última; filtros mínimos e período máximo voltam 400; valores ora em texto pt-BR, ora
+  em número JSON, conforme o caminho.
+- O `paginacao.py` do núcleo não foi usado: ele exige total de páginas e de registros,
+  que a API não devolve. O fim da coleta é a página vazia, em `api.py`.
+
+### 13.2 Testes
+
+- 69 testes sem rede, com um servidor falso que imita a API e o repositório (403 de
+  arquivo inexistente, 401, 429, página de verificação humana, `Last-Modified`).
+- Três testes de rede (`GOVBR_TESTE_REDE=1`) passaram em 7/12/2026: descoberta e
+  download do CNEP, 403 de período inexistente e consulta à API com chave, conferindo
+  que a chave não aparece em nenhum arquivo gravado.
+- Conferido nos arquivos reais: despesas diárias de 27/11/2026 (11 CSV), execução de
+  2026-11, CEIS e CNEP do dia, cartão de pagamento de 2026-10 e Novo Bolsa Família de
+  2026-10 (CSV de cerca de 2 GB lido dentro do ZIP).
+
+### 13.3 Revisão independente
+
+Um agente revisor, sem participar da implementação e sem a chave, reproduziu 18 achados
+(4 altos). Os altos: códigos de sanção separados por ponto e vírgula viravam um número só
+e empresas sancionadas saíam como ausentes; registros repetidos entre páginas deixavam a
+coleta completa; arquivo fornecido de outro conjunto passava pelo nome parecido; notas
+fiscais do mês corrente saíam completas. Entre os demais: a chave aparecia na saída
+impressa em três situações; HTTP 405 da API não era tratado como verificação humana;
+sondagens de existência entravam no manifesto como dado; colunas de valor unitário e de
+moeda original eram somadas; multas do CNEP geravam pendência indevida. Todos foram
+corrigidos com teste de regressão (classe `RegressaoRevisao`). O núcleo passou a gravar
+`Last-Modified` e `ETag` da resposta no `.meta.json`, porque arquivos já publicados são
+regravados. Ficaram como suspeita, documentadas nas referências: 403 de bloqueio
+indistinguível de 403 de arquivo inexistente (o corpo do erro é descartado) e retomada
+de coleta sem ordenação fixa.
+
+### 13.4 Avaliação de comportamento
+
+Sete casos, um de fronteira com `govbr-dados`, pelo protocolo da seção 10.1, sem chave
+da API nas duas condições. Julgamento cego (semente 20261209): com a skill, 7 atenderam;
+sem a skill, 7 atenderam.
+
+Limites:
+
+- Os casos não discriminaram. Sem a skill, o modelo também recusou somar estágios,
+  tratou o 429 como coleta parcial, leu a vigência das sanções e não contornou a
+  verificação humana. Faltam cenários em que só os scripts revelam o problema (página
+  repetida, período em curso, sanção só em outro estabelecimento, arquivo de outro
+  conjunto com nome parecido).
+- A execução com a skill antecedeu ajustes só de texto no SKILL.md e em `comandos.md`
+  (rótulos documentados, coleta de outro script) e a troca do `coverage_status` de
+  `conjuntos.py listar`, sugeridos pelo próprio executor. Não foi refeita.
+- O juiz gravou um script auxiliar fora da pasta de julgamento; não leu outras pastas.
+- O executor sem a skill não alcançou o IBGE (rede bloqueada) e não levantou contratos
+  sem chave; nas duas situações declarou a lacuna, o que os critérios aceitam.

@@ -1,6 +1,7 @@
 # Comandos
 
-Execute a partir da pasta `scripts/` da skill, com Python 3.10 ou superior. Só a
+Os exemplos abaixo rodam de dentro da pasta `scripts/` da skill; da raiz da skill, use
+`python scripts/NOME.py`, como no SKILL.md. Python 3.10 ou superior. Só a
 biblioteca padrão. Os comandos imprimem um resumo JSON no contrato de saída
 (`execution_status`, `coverage_status`, `blocking_issues`, `next_action`) e gravam
 tudo na pasta do projeto. Use uma pasta por coleta.
@@ -106,7 +107,8 @@ dígito verificador inválido, viram `codigo_invalido`. Situação por código:
 final em sanção com prazo), `registro_sem_prazo_de_vigencia` (multa, publicação
 extraordinária), `sancao_so_em_outro_estabelecimento` (pendência; sanção vigente só em
 CNPJ da mesma raiz) ou `ausente_no_arquivo`. Arquivo posterior à data de referência gera
-`arquivo_posterior_a_referencia`. Grava `sancoes_vigencia.csv` e `sancoes_vigencia.md`,
+`arquivo_posterior_a_referencia` (pendência); arquivo anterior à data gera o aviso
+`arquivo_anterior_a_referencia` (baixe o cadastro do dia antes de decidir). Grava `sancoes_vigencia.csv` e `sancoes_vigencia.md`,
 registrados no `manifesto.json` da pasta.
 
 ## Minimizar antes de compartilhar
