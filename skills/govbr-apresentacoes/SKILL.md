@@ -80,8 +80,8 @@ Para conferir uma apresentação existente, pule para o passo 4 com o arquivo re
   slide. Slide cheio vira leitura e compete com quem fala.
 - **Número tem fonte e origem.** Valor vem de script ou de fonte oficial com data; a
   linha de fonte aparece no slide e nas notas. O montador recusa número, gráfico,
-  tabela e imagem sem fonte; o verificador exige fonte em slide com número com unidade
-  ou percentual. Soma simples de variações mensais não é inflação acumulada: chame-a
+  tabela e imagem sem fonte e número com unidade na capa; o verificador exige fonte
+  visível em slide com número com unidade ou percentual. Soma simples de variações mensais não é inflação acumulada: chame-a
   pelo que é.
 - **Marca só do arquivo oficial.** Não desenhe, recorte, recolora ou gere marca, brasão
   ou selo. Sem confirmação de identidade, modo neutro, com "identidade visual a confirmar".

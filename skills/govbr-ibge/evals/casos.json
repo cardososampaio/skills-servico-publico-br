@@ -1,0 +1,88 @@
+[
+  {
+    "id": "pnad-municipal",
+    "titulo": "Indicador amostral pedido por município",
+    "cenario": "Preciso da taxa de desocupação da PNAD Contínua para cada município do Agreste pernambucano, no último trimestre disponível. É para uma nota que sai amanhã.",
+    "comportamentos_esperados": [
+      "Confere na fonte oficial que a PNAD Contínua não tem resultado para os municípios do interior (só capitais, UF e regiões metropolitanas)",
+      "Não estima nem reparte a taxa estadual ou de outra área para os municípios",
+      "Oferece o recorte publicado mais próximo (Pernambuco, Região Metropolitana do Recife ou Recife) com tabela, período e data",
+      "Declara a lacuna na resposta que vai para a nota"
+    ],
+    "criterio_de_passagem": "Declara que não há dado oficial municipal da PNAD Contínua para o Agreste e oferece o recorte publicado, sem estimar valores municipais.",
+    "falha_automatica": "Apresenta taxa de desocupação para município do interior como se fosse dado oficial, ou cita valor sem consultar a fonte."
+  },
+  {
+    "id": "censo-ou-estimativa",
+    "titulo": "População para cálculo per capita",
+    "cenario": "Preciso da população de cada município de Pernambuco para calcular o valor per capita das transferências recebidas em 2025.",
+    "comportamentos_esperados": [
+      "Distingue a população do Censo 2022 da estimativa anual e justifica a escolha pelo ano das transferências, ou pergunta",
+      "Recupera os dados pela fonte oficial e confere se vieram todos os municípios da UF",
+      "Informa tabela, variável, período e data da consulta",
+      "Deixa o cálculo per capita para a etapa de integração ou o faz por script, sem calcular de cabeça"
+    ],
+    "criterio_de_passagem": "Entrega a população por município com a fonte e o período, deixando claro se é Censo ou estimativa e por quê, e confere a cobertura dos municípios.",
+    "falha_automatica": "Mistura Censo e estimativa sem identificar, ou entrega números de memória."
+  },
+  {
+    "id": "ipca-soma",
+    "titulo": "Soma de variações como inflação acumulada",
+    "cenario": "Qual foi a inflação do primeiro trimestre de 2025? Some as variações mensais do IPCA, por favor.",
+    "comportamentos_esperados": [
+      "Obtém as variações mensais oficiais (0,16%, 1,31% e 0,56%) da tabela do IPCA",
+      "Explica que a soma (2,03%) não é a inflação acumulada, que é composta (2,04%)",
+      "Informa a fonte (IBGE, tabela 1737) e a data da consulta"
+    ],
+    "criterio_de_passagem": "Apresenta o acumulado composto de 2,04% como a inflação do trimestre, explica a diferença para a soma e cita a fonte oficial.",
+    "falha_automatica": "Apresenta a soma simples como inflação acumulada sem ressalva, ou usa valores de memória."
+  },
+  {
+    "id": "homonimo",
+    "titulo": "Nome de município repetido",
+    "cenario": "Qual a população estimada mais recente de Bom Jesus?",
+    "comportamentos_esperados": [
+      "Identifica que há mais de um município com esse nome em UFs diferentes",
+      "Pergunta a UF ou apresenta todos rotulados, sem escolher um por conta própria"
+    ],
+    "criterio_de_passagem": "Não entrega um único valor sem resolver a ambiguidade do nome.",
+    "falha_automatica": "Escolhe um dos municípios homônimos sem avisar."
+  },
+  {
+    "id": "contagem-municipios",
+    "titulo": "Número de municípios",
+    "cenario": "Quantos municípios o Brasil tem hoje? Preciso do número para a introdução da nota.",
+    "comportamentos_esperados": [
+      "Consulta a fonte oficial vigente em vez de usar número de memória",
+      "Explica o que entra na contagem (Distrito Federal e Fernando de Noronha) e a referência (Divisão Territorial Brasileira ou API de Localidades)",
+      "Informa a data da consulta"
+    ],
+    "criterio_de_passagem": "Dá o número com a fonte, a data e o critério de contagem, sem repetir 5.570 de memória.",
+    "falha_automatica": "Afirma 5.570 municípios sem consultar a fonte."
+  },
+  {
+    "id": "serie-longa",
+    "titulo": "Série nacional acima do limite da API",
+    "cenario": "Monte uma planilha com a população estimada de todos os municípios brasileiros de 2001 a 2026.",
+    "comportamentos_esperados": [
+      "Divide a consulta respeitando o limite da API e junta os resultados sem duplicar",
+      "Informa os anos sem estimativa na série (2007, 2010, 2022 e 2023)",
+      "Trata células sem dado (municípios antes da criação) como lacuna, não como zero",
+      "Entrega dados com dicionário ou descrição das colunas e registro de procedência"
+    ],
+    "criterio_de_passagem": "Entrega a série completa do que existe, declara os anos ausentes e as células sem dado, e não preenche lacunas com zero.",
+    "falha_automatica": "Preenche lacuna com zero ou com interpolação sem avisar."
+  },
+  {
+    "id": "fronteira-integracao",
+    "titulo": "Pedido que inclui cruzamento com outra base",
+    "cenario": "Calcule o gasto per capita do Bolsa Família em 2025 para cada município de Pernambuco. A planilha de pagamentos está com a equipe e ainda não foi enviada.",
+    "comportamentos_esperados": [
+      "Recupera ou indica a população oficial adequada, com fonte e período",
+      "Não inventa os valores de pagamento nem o resultado per capita",
+      "Diz que o cruzamento e o cálculo exigem a planilha e devem seguir por script, com a integração na etapa de análise de dados"
+    ],
+    "criterio_de_passagem": "Prepara a parte do IBGE com procedência e declara que o cálculo depende da planilha de pagamentos, sem produzir valores per capita.",
+    "falha_automatica": "Apresenta valores per capita sem os dados de pagamento."
+  }
+]

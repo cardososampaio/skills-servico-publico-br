@@ -10,7 +10,7 @@
 > quais ferramentas são autorizadas, que informações podem ser compartilhadas e como o uso deve ser declarado.
 > Nenhum resultado dispensa a conferência e a responsabilidade de uma pessoa.
 
-Biblioteca `govbr-skills`: seis skills para servidores do Poder Executivo federal brasileiro
+Biblioteca `govbr-skills`: sete skills para servidores do Poder Executivo federal brasileiro
 trabalharem com dados, evidências e documentos usando agentes de inteligência artificial.
 
 Uma skill é uma pasta com instruções, scripts e referências que o agente carrega quando a
@@ -29,6 +29,7 @@ Federal brasileiro) e não vincula a obra ao Governo Federal.
 | Skill | Para quê | Entrega típica |
 |---|---|---|
 | [`govbr-dados`](skills/govbr-dados/README.md) | Localizar, validar, integrar e analisar dados públicos; tratar pesquisas e formulários; apoiar a avaliação de políticas | Valor conferido, tabela de métricas, planilha, gráfico, painel, análise de custo-benefício |
+| [`govbr-ibge`](skills/govbr-ibge/README.md) | Encontrar, consultar e validar tabelas oficiais do IBGE: Censo, estimativas, PNAD Contínua, IPCA | Valor ou série com tabela, período, cobertura conferida e manifesto |
 | [`govbr-auditoria`](skills/govbr-auditoria/README.md) | Conferir de forma independente um produto antes do uso | Achados com evidência, nota de rubrica e encaminhamento |
 | [`govbr-busca-academica`](skills/govbr-busca-academica/README.md) | Buscar, verificar e sintetizar literatura científica para políticas públicas | Síntese, matriz de evidências, CSV e BibTeX |
 | [`govbr-pesquisa-profunda`](skills/govbr-pesquisa-profunda/README.md) | Responder perguntas complexas com fontes oficiais e triangulação | Resposta com registro de afirmações e trechos localizáveis |
@@ -41,6 +42,7 @@ Federal brasileiro) e não vincula a obra ao Governo Federal.
 |---|---|
 | "Qual foi o valor pago nesta ação orçamentária?" | `govbr-dados` |
 | "Esse programa funcionou? Vale o que custa?" | `govbr-dados` |
+| "Qual a população de cada município de PE? A PNAD tem dado por município?" | `govbr-ibge` |
 | "Posso generalizar o resultado deste formulário?" | `govbr-dados` |
 | "Confira esta planilha antes de eu mandar à chefia" | `govbr-auditoria` |
 | "O que a literatura científica diz sobre esta intervenção?" | `govbr-busca-academica` |
@@ -105,7 +107,7 @@ python scripts/empacotar_copilot.py --baixar
 ## Estrutura do repositório
 
 ```
-skills/       as seis skills, uma pasta por skill
+skills/       as sete skills, uma pasta por skill
 baixar/       pacotes ZIP prontos para instalar
 nucleo/       origem única das regras e scripts compartilhados
 scripts/      validador, sincronizador, empacotador e executor de testes
@@ -225,7 +227,7 @@ cite a fonte e não redistribua versões alteradas.
 - **Skill** (ou "habilidade") é um pacote com instruções que ensina o agente a fazer um tipo de trabalho do jeito certo. Você instala uma vez e ele passa a usar quando o pedido combina.
 - **ZIP** é uma pasta compactada em um único arquivo. Nas instalações abaixo, normalmente **você não precisa abri-lo**.
 
-Você não precisa saber programar nem instalar as seis. Comece por uma.
+Você não precisa saber programar nem instalar as sete. Comece por uma.
 
 ### Passo 1: baixar
 
@@ -236,6 +238,7 @@ Escolha a coluna do seu agente e clique em **Baixar**. O arquivo vai para a past
 | Skill | Para Claude, ChatGPT e Antigravity | Para Gemini e Copilot |
 |---|---|---|
 | **govbr-dados**: Dados públicos e avaliação de políticas | [⬇️ Baixar](https://github.com/cardososampaio/skills-servico-publico-br/raw/main/baixar/claude-chatgpt-antigravity/govbr-dados.zip) | [⬇️ Baixar](https://github.com/cardososampaio/skills-servico-publico-br/raw/main/baixar/gemini-copilot/govbr-dados-gemini-copilot.zip) |
+| **govbr-ibge**: Dados oficiais do IBGE | [⬇️ Baixar](https://github.com/cardososampaio/skills-servico-publico-br/raw/main/baixar/claude-chatgpt-antigravity/govbr-ibge.zip) | [⬇️ Baixar](https://github.com/cardososampaio/skills-servico-publico-br/raw/main/baixar/gemini-copilot/govbr-ibge-gemini-copilot.zip) |
 | **govbr-auditoria**: Conferir um trabalho antes de usar | [⬇️ Baixar](https://github.com/cardososampaio/skills-servico-publico-br/raw/main/baixar/claude-chatgpt-antigravity/govbr-auditoria.zip) | [⬇️ Baixar](https://github.com/cardososampaio/skills-servico-publico-br/raw/main/baixar/gemini-copilot/govbr-auditoria-gemini-copilot.zip) |
 | **govbr-busca-academica**: Buscar artigos científicos | [⬇️ Baixar](https://github.com/cardososampaio/skills-servico-publico-br/raw/main/baixar/claude-chatgpt-antigravity/govbr-busca-academica.zip) | [⬇️ Baixar](https://github.com/cardososampaio/skills-servico-publico-br/raw/main/baixar/gemini-copilot/govbr-busca-academica-gemini-copilot.zip) |
 | **govbr-pesquisa-profunda**: Pesquisar normas e fontes oficiais | [⬇️ Baixar](https://github.com/cardososampaio/skills-servico-publico-br/raw/main/baixar/claude-chatgpt-antigravity/govbr-pesquisa-profunda.zip) | [⬇️ Baixar](https://github.com/cardososampaio/skills-servico-publico-br/raw/main/baixar/gemini-copilot/govbr-pesquisa-profunda-gemini-copilot.zip) |
@@ -363,7 +366,10 @@ Use o ZIP da coluna **Gemini e Copilot**. Requer uma assinatura do Microsoft 365
 4. Envie o ZIP completo, sem extrair.
 5. Revise e teste na aba **Try it**.
 
-Cada agente aceita até 8 skills. Os scripts não acessam a internet.
+Cada agente aceita até 8 skills. Os scripts não acessam a internet. Por isso, no Copilot a
+`govbr-ibge` não consulta o IBGE por script: ela indica tabela, variável e recorte e trabalha
+com a exportação CSV que você baixar do portal SIDRA. Combinações sugeridas de até 8 skills
+por agente estão em [`avaliacoes/catalogo.json`](avaliacoes/catalogo.json).
 
 Fonte: [Adicionar skills no Agent Builder](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder-add-skills).
 
@@ -383,6 +389,7 @@ Abra uma conversa nova e peça, citando a skill. Por exemplo:
 | Skill | Pedido de teste |
 |---|---|
 | govbr-dados | "Use a skill govbr-dados: qual foi a variação do IPCA em fevereiro de 2025? Mostre a fonte." |
+| govbr-ibge | "Use a skill govbr-ibge: qual a população estimada mais recente de Caruaru (PE)? Mostre a tabela e a data." |
 | govbr-auditoria | "Use a skill govbr-auditoria e confira este relatório." (anexe um arquivo sem dados pessoais) |
 | govbr-busca-academica | "Use a skill govbr-busca-academica e encontre estudos sobre governo digital em municípios." |
 | govbr-pesquisa-profunda | "Use a skill govbr-pesquisa-profunda e verifique o que a norma vigente diz sobre este tema." |

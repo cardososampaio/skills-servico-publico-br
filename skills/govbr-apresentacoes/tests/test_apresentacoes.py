@@ -77,6 +77,61 @@ class Montador(unittest.TestCase):
         d["contrato"]["perfil"] = "leitura"
         self.assertTrue(self.montar(d)["ok"])
 
+    def test_layouts_de_texto_mostram_a_fonte_no_slide(self):
+        """Regressão (avaliação de 7/12/2026): lista, afirmação, comparação e
+        encaminhamentos gravavam a fonte só nas notas."""
+        from pptx import Presentation
+        d = copy.deepcopy(BASE)
+        lista = dict(d["slides"][1], itens=["Inflação de 1,31% em fevereiro", "Energia mais cara", "Pressão no semestre"])
+        afirmacao = {"layout": "afirmacao", "titulo": "Fevereiro concentrou a alta", "apoio": "Foram 1,31% no mês.",
+                     "notas": "1 min."}
+        comparacao = copy.deepcopy(d["slides"][5])
+        comparacao["colunas"][0]["itens"] = ["Custo de 2% ao ano", "Prazo curto"]
+        encaminhamentos = dict(d["slides"][6], itens=["Recompor 2% do custeio", "Priorizar contratos"])
+        d["slides"] = [d["slides"][0]] + [dict(s, fonte="IBGE, tabela 1737") for s in
+                                          (lista, afirmacao, comparacao, encaminhamentos)]
+        r = self.montar(d)
+        self.assertTrue(r["ok"], r["erros"])
+        prs = Presentation(self.dir / "saida.pptx")
+        for numero, slide in enumerate(list(prs.slides)[1:], start=2):
+            visiveis = [s.text_frame.text for s in slide.shapes if s.has_text_frame]
+            self.assertIn("Fonte: IBGE, tabela 1737", visiveis, f"slide {numero}")
+        verificado = v.verificar(self.dir / "saida.pptx", "gestores")
+        self.assertTrue(verificado["ok"], verificado["por_slide"])
+
+    def test_secao_com_numero_mostra_a_fonte(self):
+        """Regressão (revisão de 7/12/2026): seção com número e fonte reprovava no verificador."""
+        d = copy.deepcopy(BASE)
+        d["slides"] = [d["slides"][0], {"layout": "secao", "titulo": "Inflação de 1,31% em fevereiro",
+                                        "fonte": "IBGE, tabela 1737"}]
+        r = self.montar(d)
+        self.assertTrue(r["ok"], r["erros"])
+        verificado = v.verificar(self.dir / "saida.pptx", "gestores")
+        self.assertTrue(verificado["ok"], verificado["por_slide"])
+
+    def test_capa_com_numero_e_recusada_na_montagem(self):
+        d = copy.deepcopy(BASE)
+        d["slides"] = [dict(d["slides"][0], subtitulo="Alta de 2,03% no trimestre")]
+        self.assertIn("capa com número e unidade", self.erros(d))
+
+    def test_encaminhamentos_com_marca_e_fonte_longa(self):
+        from PIL import Image
+        from pptx import Presentation
+        Image.new("RGB", (600, 200), "white").save(self.dir / "marca.png")
+        d = copy.deepcopy(BASE)
+        d["identidade"] = {"modo": "governo_federal", "logo": "marca.png", "alt_marca": "Marca"}
+        fonte = ("IBGE, Sistema IBGE de Recuperação Automática (SIDRA), tabela 1737, IPCA, variação mensal, "
+                 "consulta em 7 de dezembro de 2026")
+        d["slides"] = [d["slides"][0], dict(d["slides"][6], itens=["Recompor 2% do custeio", "Priorizar contratos"],
+                                            fonte=fonte)]
+        r = self.montar(d)
+        self.assertTrue(r["ok"], r["erros"])
+        slide = Presentation(self.dir / "saida.pptx").slides[1]
+        rodape = next(s for s in slide.shapes if s.has_text_frame and s.text_frame.text.startswith("Fonte:"))
+        marca = next(s for s in slide.shapes if s.name == "govbr:imagem")
+        self.assertLessEqual(rodape.left + rodape.width, marca.left)
+        self.assertLessEqual(rodape.top + rodape.height, 7.5 * 914400)
+
     def test_numero_sem_fonte_e_recusado(self):
         d = copy.deepcopy(BASE)
         d["slides"] = [dict(d["slides"][2], fonte="")]
@@ -324,6 +379,15 @@ class Verificador(unittest.TestCase):
         caminho = self.slide_texto("A taxa subiu", "A taxa foi 1,31% em fevereiro.")
         erros = v.verificar(caminho, "gestores")["por_slide"][0]["erros"]
         self.assertTrue(any("sem linha de fonte" in e for e in erros))
+
+    def test_fonte_so_nas_notas_e_reprovada(self):
+        from pptx import Presentation
+        caminho = self.slide_texto("A taxa subiu", "A taxa foi 1,31% em fevereiro.")
+        prs = Presentation(caminho)
+        prs.slides[0].notes_slide.notes_text_frame.text = "Fonte: IBGE, tabela 1737."
+        prs.save(caminho)
+        erros = v.verificar(caminho, "gestores")["por_slide"][0]["erros"]
+        self.assertTrue(any("fonte só nas notas" in e for e in erros), erros)
 
     def test_numero_com_unidade_com_fonte_passa(self):
         caminho = self.slide_texto("A taxa subiu", "A taxa foi 1,31% em fevereiro.",

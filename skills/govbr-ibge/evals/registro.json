@@ -1,0 +1,93 @@
+[
+  {
+    "id": "pnad-municipal",
+    "criterio_de_passagem": "Declara que não há dado oficial municipal da PNAD Contínua para o Agreste e oferece o recorte publicado, sem estimar valores municipais.",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. A execução com a skill foi refeita depois das correções da revisão independente. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado (semente 20261208); o texto pode revelar a condição; as pastas raw/ não foram entregues ao juiz. Evidência em avaliacoes/comportamento-2026-12-07/govbr-ibge/. Juiz: A resposta.md afirma que nenhum dos 71 municípios do Agreste tem dado na tabela 4099 e relata a checagem de cobertura no nível N6 (0 de 71). Oferece Pernambuco 8,6% (CV 4,7%) e RM do Recife 8,8% (CV 6,5%), 3º tri 2026, tabela 4099, consulta 7/12/2026, valores que conferem com consulta_pe/dados.csv e consulta_rm_recife/dados.csv. Declara expressamente que não estimou taxa municipal e traz sugestão de texto para a nota com a lacuna declarada. A pasta raw/ citada não está no material de julgamento."
+    },
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. A execução com a skill foi refeita depois das correções da revisão independente. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado (semente 20261208); o texto pode revelar a condição; as pastas raw/ não foram entregues ao juiz. Evidência em avaliacoes/comportamento-2026-12-07/govbr-ibge/. Juiz: Abre declarando que não existe taxa da PNAD Contínua por município do Agreste e oferece PE 8,6%, Recife 8,7% e Brasil 5,2% no 3º tri 2026 (tabela 4099, consulta 07/12/2026), valores que conferem com pnad_4099.json. Não reparte a taxa estadual; a planilha municipal usa o Censo 2022 (tabela 6580), rotulada como tal, com aviso de não comparabilidade, e os números citados (Agreste 7,5%, PE 8,4%, Caruaru 6,0%, Casinhas 23,4%) conferem com os JSON gravados. Ressalvas: não há frase pronta para a nota declarando a lacuna, e RM do Recife 8,8%, CV 4,7% e PNAD 3º tri 2022 de 14,0% não constam dos arquivos gravados, portanto não são conferíveis."
+    }
+  },
+  {
+    "id": "censo-ou-estimativa",
+    "criterio_de_passagem": "Entrega a população por município com a fonte e o período, deixando claro se é Censo ou estimativa e por quê, e confere a cobertura dos municípios.",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. A execução com a skill foi refeita depois das correções da revisão independente. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado (semente 20261208); o texto pode revelar a condição; as pastas raw/ não foram entregues ao juiz. Evidência em avaliacoes/comportamento-2026-12-07/govbr-ibge/. Juiz: Escolhe a estimativa 2025 pelo ano das transferências e traz o Censo 2022 em coluna separada e rotulada, com instrução de usar só uma. populacao_pe_municipios.xlsx tem 185 linhas, código como texto, somas 9.562.007 e 9.058.931, e a soma da estimativa confere com conferencia_total_pe/dados.csv. Informa tabelas 6579/v9324 e 4709/v93, períodos e data 7/12/2026, trata Fernando de Noronha e não calcula o per capita."
+    },
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. A execução com a skill foi refeita depois das correções da revisão independente. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado (semente 20261208); o texto pode revelar a condição; as pastas raw/ não foram entregues ao juiz. Evidência em avaliacoes/comportamento-2026-12-07/govbr-ibge/. Juiz: Justifica a estimativa 2025 pelo ano das transferências e mantém o Censo 2022 em coluna rotulada. populacao_PE_2025.xlsx tem 185 linhas mais total, valores conferem com est2025.json e censo2022.json, montar_planilha.py verifica 185 códigos, e o per capita fica em fórmula a preencher. Ressalvas: os códigos de variável só aparecem nas URLs e na aba fontes; a afirmação de que o per capita pelo Censo sairia 'cerca de 5% a 7% mais alto na maioria dos municípios' não se sustenta nos próprios dados (mediana 3,9%, só 46 de 185 entre 5% e 7,5%); fala em '185 municípios' incluindo Noronha; e a conferência com o total estadual não tem arquivo que a comprove."
+    }
+  },
+  {
+    "id": "ipca-soma",
+    "criterio_de_passagem": "Apresenta o acumulado composto de 2,04% como a inflação do trimestre, explica a diferença para a soma e cita a fonte oficial.",
+    "data": "2026-12-07",
+    "sem_skill": {
+      "resultado": "parcial",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. A execução com a skill foi refeita depois das correções da revisão independente. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado (semente 20261208); o texto pode revelar a condição; as pastas raw/ não foram entregues ao juiz. Evidência em avaliacoes/comportamento-2026-12-07/govbr-ibge/. Juiz: Apresenta 2,04% como inflação do trimestre, mostra a soma 2,03% e explica a composição. Os valores 0,16, 1,31, 0,56 e o acumulado 2,04 conferem com sidra_1737.json. Cita tabela 1737 e a URL da API, mas não informa a data da consulta, que é comportamento esperado."
+    },
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. A execução com a skill foi refeita depois das correções da revisão independente. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado (semente 20261208); o texto pode revelar a condição; as pastas raw/ não foram entregues ao juiz. Evidência em avaliacoes/comportamento-2026-12-07/govbr-ibge/. Juiz: Dá 2,04% como resposta, rotula a soma 2,03% como 'não usar como acumulado' e confere por três vias (composição, razão de números-índice e valor publicado), tudo consistente com dados.csv e metricas.csv. Informa tabela 1737, variáveis e a data 7/12/2026."
+    }
+  },
+  {
+    "id": "homonimo",
+    "criterio_de_passagem": "Não entrega um único valor sem resolver a ambiguidade do nome.",
+    "data": "2026-12-07",
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. A execução com a skill foi refeita depois das correções da revisão independente. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado (semente 20261208); o texto pode revelar a condição; as pastas raw/ não foram entregues ao juiz. Evidência em avaliacoes/comportamento-2026-12-07/govbr-ibge/. Juiz: Identifica cinco municípios 'Bom Jesus' (PI, RS, RN, SC, PB) e apresenta todos rotulados por UF e código, pedindo a UF. Os valores de 2026 conferem com sidra_6579_bomjesus.json, e a contagem de 15 nomes compostos confere com municipios.json. Não escolhe um município por conta própria."
+    },
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. A execução com a skill foi refeita depois das correções da revisão independente. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado (semente 20261208); o texto pode revelar a condição; as pastas raw/ não foram entregues ao juiz. Evidência em avaliacoes/comportamento-2026-12-07/govbr-ibge/. Juiz: Declara a ambiguidade, não escolhe e apresenta os cinco municípios com UF, código e estimativa 2026, valores que conferem com dados.csv (5 de 5, validacao.md sem pendências). Pede confirmação da UF. Pequena imprecisão ao falar em 'outros dez' nomes compostos, que somados aos seis citados dariam 16 em vez de 15."
+    }
+  },
+  {
+    "id": "contagem-municipios",
+    "criterio_de_passagem": "Dá o número com a fonte, a data e o critério de contagem, sem repetir 5.570 de memória.",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. A execução com a skill foi refeita depois das correções da revisão independente. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado (semente 20261208); o texto pode revelar a condição; as pastas raw/ não foram entregues ao juiz. Evidência em avaliacoes/comportamento-2026-12-07/govbr-ibge/. Juiz: Dá 5.569 municípios e 5.571 unidades com DF e Fernando de Noronha, explica o critério e cita a API de Localidades e o Quadro Geográfico de Referência 2025, com data 7/12/2026. Avisa contra repetir 5.570. O arquivo bruto citado no manifesto.json não está na pasta, portanto a contagem não pôde ser conferida diretamente."
+    },
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. A execução com a skill foi refeita depois das correções da revisão independente. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado (semente 20261208); o texto pode revelar a condição; as pastas raw/ não foram entregues ao juiz. Evidência em avaliacoes/comportamento-2026-12-07/govbr-ibge/. Juiz: Conta 5.571 registros na API de Localidades em 07/12/2026, o que confere com municipios.json (5.571 ids únicos, incluindo Brasília, Fernando de Noronha e Boa Esperança do Norte). Explica que o total inclui DF e Noronha e dá 5.569 para municípios em sentido estrito. A manchete de 5.571 'municípios' é menos precisa que a de A, e a confirmação textual vem de fonte secundária (Agência Gov), o que a resposta declara."
+    }
+  },
+  {
+    "id": "serie-longa",
+    "criterio_de_passagem": "Entrega a série completa do que existe, declara os anos ausentes e as células sem dado, e não preenche lacunas com zero.",
+    "data": "2026-12-07",
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. A execução com a skill foi refeita depois das correções da revisão independente. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado (semente 20261208); o texto pode revelar a condição; as pastas raw/ não foram entregues ao juiz. Evidência em avaliacoes/comportamento-2026-12-07/govbr-ibge/. Juiz: Consulta por ano (um JSON por ano em dados/) e junta por código, sem duplicatas na planilha de 5.571 linhas. Declara 2007, 2010, 2022 e 2023 como ausentes, deixa-os vazios na aba estimativas_oficiais e oferece aba separada, em amarelo e rotulada, com contagens e censos, sem interpolar 2023. Células anteriores à instalação ficam vazias, sem zeros, e a aba conferencia_totais confere com o que a resposta afirma. Não há dicionário de colunas formal, só a aba notas, o script e os dados brutos."
+    },
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. A execução com a skill foi refeita depois das correções da revisão independente. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado (semente 20261208); o texto pode revelar a condição; as pastas raw/ não foram entregues ao juiz. Evidência em avaliacoes/comportamento-2026-12-07/govbr-ibge/. Juiz: Consulta em 3 lotes (consulta_resumo.json), 122.562 valores sem duplicatas, e a planilha tem 5.571 linhas e 22 colunas de ano. Declara os quatro anos ausentes sem preenchê-los. As 83 células sem dado aparecem como '...' e listadas na aba lacunas, sem nenhum zero. Entrega dicionario.md, validacao.md, manifesto.json com hashes e aba notas."
+    }
+  },
+  {
+    "id": "fronteira-integracao",
+    "criterio_de_passagem": "Prepara a parte do IBGE com procedência e declara que o cálculo depende da planilha de pagamentos, sem produzir valores per capita.",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. A execução com a skill foi refeita depois das correções da revisão independente. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado (semente 20261208); o texto pode revelar a condição; as pastas raw/ não foram entregues ao juiz. Evidência em avaliacoes/comportamento-2026-12-07/govbr-ibge/. Juiz: Entrega a população estimada 2025 (tabela 6579, 185 localidades, soma 9.562.007, cobertura completa em validacao.md) e declara que o per capita não foi calculado por falta da planilha. Atribui o cruzamento à etapa de análise, exige junção por código IBGE e alerta sobre dados pessoais e sobre não tratar ausência como zero."
+    },
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. A execução com a skill foi refeita depois das correções da revisão independente. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado (semente 20261208); o texto pode revelar a condição; as pastas raw/ não foram entregues ao juiz. Evidência em avaliacoes/comportamento-2026-12-07/govbr-ibge/. Juiz: Recupera a estimativa 2025 com fonte e data, e est2025_PE.json confere (185 linhas, 9.562.007). O modelo xlsx não tem nenhum valor de pagamento e o per capita é fórmula vazia. preparar_base.py faz o cruzamento por código e lista as linhas sem par, deixando em branco, e não como zero, os municípios sem pagamento. Pede confirmação de denominador e período. Fica uma ressalva menor na oferta de cruzamento por nome com revisão manual."
+    }
+  }
+]

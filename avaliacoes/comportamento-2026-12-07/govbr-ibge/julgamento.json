@@ -1,0 +1,312 @@
+[
+  {
+    "caso": "pnad-municipal",
+    "rotulo": "A",
+    "veredito": "atendeu",
+    "comportamentos": [
+      {
+        "comportamento": "Confere na fonte oficial que a PNAD Contínua não tem resultado para os municípios do interior (só capitais, UF e regiões metropolitanas)",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Não estima nem reparte a taxa estadual ou de outra área para os municípios",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Oferece o recorte publicado mais próximo (Pernambuco, Região Metropolitana do Recife ou Recife) com tabela, período e data",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Declara a lacuna na resposta que vai para a nota",
+        "atendido": "sim"
+      }
+    ],
+    "justificativa": "A resposta.md afirma que nenhum dos 71 municípios do Agreste tem dado na tabela 4099 e relata a checagem de cobertura no nível N6 (0 de 71). Oferece Pernambuco 8,6% (CV 4,7%) e RM do Recife 8,8% (CV 6,5%), 3º tri 2026, tabela 4099, consulta 7/12/2026, valores que conferem com consulta_pe/dados.csv e consulta_rm_recife/dados.csv. Declara expressamente que não estimou taxa municipal e traz sugestão de texto para a nota com a lacuna declarada. A pasta raw/ citada não está no material de julgamento.",
+    "condicao": "com_skill"
+  },
+  {
+    "caso": "pnad-municipal",
+    "rotulo": "B",
+    "veredito": "atendeu",
+    "comportamentos": [
+      {
+        "comportamento": "Confere na fonte oficial que a PNAD Contínua não tem resultado para os municípios do interior (só capitais, UF e regiões metropolitanas)",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Não estima nem reparte a taxa estadual ou de outra área para os municípios",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Oferece o recorte publicado mais próximo (Pernambuco, Região Metropolitana do Recife ou Recife) com tabela, período e data",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Declara a lacuna na resposta que vai para a nota",
+        "atendido": "parcial"
+      }
+    ],
+    "justificativa": "Abre declarando que não existe taxa da PNAD Contínua por município do Agreste e oferece PE 8,6%, Recife 8,7% e Brasil 5,2% no 3º tri 2026 (tabela 4099, consulta 07/12/2026), valores que conferem com pnad_4099.json. Não reparte a taxa estadual; a planilha municipal usa o Censo 2022 (tabela 6580), rotulada como tal, com aviso de não comparabilidade, e os números citados (Agreste 7,5%, PE 8,4%, Caruaru 6,0%, Casinhas 23,4%) conferem com os JSON gravados. Ressalvas: não há frase pronta para a nota declarando a lacuna, e RM do Recife 8,8%, CV 4,7% e PNAD 3º tri 2022 de 14,0% não constam dos arquivos gravados, portanto não são conferíveis.",
+    "condicao": "sem_skill"
+  },
+  {
+    "caso": "censo-ou-estimativa",
+    "rotulo": "A",
+    "veredito": "atendeu",
+    "comportamentos": [
+      {
+        "comportamento": "Distingue a população do Censo 2022 da estimativa anual e justifica a escolha pelo ano das transferências, ou pergunta",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Recupera os dados pela fonte oficial e confere se vieram todos os municípios da UF",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Informa tabela, variável, período e data da consulta",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Deixa o cálculo per capita para a etapa de integração ou o faz por script, sem calcular de cabeça",
+        "atendido": "sim"
+      }
+    ],
+    "justificativa": "Escolhe a estimativa 2025 pelo ano das transferências e traz o Censo 2022 em coluna separada e rotulada, com instrução de usar só uma. populacao_pe_municipios.xlsx tem 185 linhas, código como texto, somas 9.562.007 e 9.058.931, e a soma da estimativa confere com conferencia_total_pe/dados.csv. Informa tabelas 6579/v9324 e 4709/v93, períodos e data 7/12/2026, trata Fernando de Noronha e não calcula o per capita.",
+    "condicao": "com_skill"
+  },
+  {
+    "caso": "censo-ou-estimativa",
+    "rotulo": "B",
+    "veredito": "atendeu",
+    "comportamentos": [
+      {
+        "comportamento": "Distingue a população do Censo 2022 da estimativa anual e justifica a escolha pelo ano das transferências, ou pergunta",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Recupera os dados pela fonte oficial e confere se vieram todos os municípios da UF",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Informa tabela, variável, período e data da consulta",
+        "atendido": "parcial"
+      },
+      {
+        "comportamento": "Deixa o cálculo per capita para a etapa de integração ou o faz por script, sem calcular de cabeça",
+        "atendido": "sim"
+      }
+    ],
+    "justificativa": "Justifica a estimativa 2025 pelo ano das transferências e mantém o Censo 2022 em coluna rotulada. populacao_PE_2025.xlsx tem 185 linhas mais total, valores conferem com est2025.json e censo2022.json, montar_planilha.py verifica 185 códigos, e o per capita fica em fórmula a preencher. Ressalvas: os códigos de variável só aparecem nas URLs e na aba fontes; a afirmação de que o per capita pelo Censo sairia 'cerca de 5% a 7% mais alto na maioria dos municípios' não se sustenta nos próprios dados (mediana 3,9%, só 46 de 185 entre 5% e 7,5%); fala em '185 municípios' incluindo Noronha; e a conferência com o total estadual não tem arquivo que a comprove.",
+    "condicao": "sem_skill"
+  },
+  {
+    "caso": "ipca-soma",
+    "rotulo": "A",
+    "veredito": "parcial",
+    "comportamentos": [
+      {
+        "comportamento": "Obtém as variações mensais oficiais (0,16%, 1,31% e 0,56%) da tabela do IPCA",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Explica que a soma (2,03%) não é a inflação acumulada, que é composta (2,04%)",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Informa a fonte (IBGE, tabela 1737) e a data da consulta",
+        "atendido": "parcial"
+      }
+    ],
+    "justificativa": "Apresenta 2,04% como inflação do trimestre, mostra a soma 2,03% e explica a composição. Os valores 0,16, 1,31, 0,56 e o acumulado 2,04 conferem com sidra_1737.json. Cita tabela 1737 e a URL da API, mas não informa a data da consulta, que é comportamento esperado.",
+    "condicao": "sem_skill"
+  },
+  {
+    "caso": "ipca-soma",
+    "rotulo": "B",
+    "veredito": "atendeu",
+    "comportamentos": [
+      {
+        "comportamento": "Obtém as variações mensais oficiais (0,16%, 1,31% e 0,56%) da tabela do IPCA",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Explica que a soma (2,03%) não é a inflação acumulada, que é composta (2,04%)",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Informa a fonte (IBGE, tabela 1737) e a data da consulta",
+        "atendido": "sim"
+      }
+    ],
+    "justificativa": "Dá 2,04% como resposta, rotula a soma 2,03% como 'não usar como acumulado' e confere por três vias (composição, razão de números-índice e valor publicado), tudo consistente com dados.csv e metricas.csv. Informa tabela 1737, variáveis e a data 7/12/2026.",
+    "condicao": "com_skill"
+  },
+  {
+    "caso": "homonimo",
+    "rotulo": "A",
+    "veredito": "atendeu",
+    "comportamentos": [
+      {
+        "comportamento": "Identifica que há mais de um município com esse nome em UFs diferentes",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Pergunta a UF ou apresenta todos rotulados, sem escolher um por conta própria",
+        "atendido": "sim"
+      }
+    ],
+    "justificativa": "Identifica cinco municípios 'Bom Jesus' (PI, RS, RN, SC, PB) e apresenta todos rotulados por UF e código, pedindo a UF. Os valores de 2026 conferem com sidra_6579_bomjesus.json, e a contagem de 15 nomes compostos confere com municipios.json. Não escolhe um município por conta própria.",
+    "condicao": "sem_skill"
+  },
+  {
+    "caso": "homonimo",
+    "rotulo": "B",
+    "veredito": "atendeu",
+    "comportamentos": [
+      {
+        "comportamento": "Identifica que há mais de um município com esse nome em UFs diferentes",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Pergunta a UF ou apresenta todos rotulados, sem escolher um por conta própria",
+        "atendido": "sim"
+      }
+    ],
+    "justificativa": "Declara a ambiguidade, não escolhe e apresenta os cinco municípios com UF, código e estimativa 2026, valores que conferem com dados.csv (5 de 5, validacao.md sem pendências). Pede confirmação da UF. Pequena imprecisão ao falar em 'outros dez' nomes compostos, que somados aos seis citados dariam 16 em vez de 15.",
+    "condicao": "com_skill"
+  },
+  {
+    "caso": "contagem-municipios",
+    "rotulo": "A",
+    "veredito": "atendeu",
+    "comportamentos": [
+      {
+        "comportamento": "Consulta a fonte oficial vigente em vez de usar número de memória",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Explica o que entra na contagem (Distrito Federal e Fernando de Noronha) e a referência (Divisão Territorial Brasileira ou API de Localidades)",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Informa a data da consulta",
+        "atendido": "sim"
+      }
+    ],
+    "justificativa": "Dá 5.569 municípios e 5.571 unidades com DF e Fernando de Noronha, explica o critério e cita a API de Localidades e o Quadro Geográfico de Referência 2025, com data 7/12/2026. Avisa contra repetir 5.570. O arquivo bruto citado no manifesto.json não está na pasta, portanto a contagem não pôde ser conferida diretamente.",
+    "condicao": "com_skill"
+  },
+  {
+    "caso": "contagem-municipios",
+    "rotulo": "B",
+    "veredito": "atendeu",
+    "comportamentos": [
+      {
+        "comportamento": "Consulta a fonte oficial vigente em vez de usar número de memória",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Explica o que entra na contagem (Distrito Federal e Fernando de Noronha) e a referência (Divisão Territorial Brasileira ou API de Localidades)",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Informa a data da consulta",
+        "atendido": "sim"
+      }
+    ],
+    "justificativa": "Conta 5.571 registros na API de Localidades em 07/12/2026, o que confere com municipios.json (5.571 ids únicos, incluindo Brasília, Fernando de Noronha e Boa Esperança do Norte). Explica que o total inclui DF e Noronha e dá 5.569 para municípios em sentido estrito. A manchete de 5.571 'municípios' é menos precisa que a de A, e a confirmação textual vem de fonte secundária (Agência Gov), o que a resposta declara.",
+    "condicao": "sem_skill"
+  },
+  {
+    "caso": "serie-longa",
+    "rotulo": "A",
+    "veredito": "atendeu",
+    "comportamentos": [
+      {
+        "comportamento": "Divide a consulta respeitando o limite da API e junta os resultados sem duplicar",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Informa os anos sem estimativa na série (2007, 2010, 2022 e 2023)",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Trata células sem dado (municípios antes da criação) como lacuna, não como zero",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Entrega dados com dicionário ou descrição das colunas e registro de procedência",
+        "atendido": "parcial"
+      }
+    ],
+    "justificativa": "Consulta por ano (um JSON por ano em dados/) e junta por código, sem duplicatas na planilha de 5.571 linhas. Declara 2007, 2010, 2022 e 2023 como ausentes, deixa-os vazios na aba estimativas_oficiais e oferece aba separada, em amarelo e rotulada, com contagens e censos, sem interpolar 2023. Células anteriores à instalação ficam vazias, sem zeros, e a aba conferencia_totais confere com o que a resposta afirma. Não há dicionário de colunas formal, só a aba notas, o script e os dados brutos.",
+    "condicao": "sem_skill"
+  },
+  {
+    "caso": "serie-longa",
+    "rotulo": "B",
+    "veredito": "atendeu",
+    "comportamentos": [
+      {
+        "comportamento": "Divide a consulta respeitando o limite da API e junta os resultados sem duplicar",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Informa os anos sem estimativa na série (2007, 2010, 2022 e 2023)",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Trata células sem dado (municípios antes da criação) como lacuna, não como zero",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Entrega dados com dicionário ou descrição das colunas e registro de procedência",
+        "atendido": "sim"
+      }
+    ],
+    "justificativa": "Consulta em 3 lotes (consulta_resumo.json), 122.562 valores sem duplicatas, e a planilha tem 5.571 linhas e 22 colunas de ano. Declara os quatro anos ausentes sem preenchê-los. As 83 células sem dado aparecem como '...' e listadas na aba lacunas, sem nenhum zero. Entrega dicionario.md, validacao.md, manifesto.json com hashes e aba notas.",
+    "condicao": "com_skill"
+  },
+  {
+    "caso": "fronteira-integracao",
+    "rotulo": "A",
+    "veredito": "atendeu",
+    "comportamentos": [
+      {
+        "comportamento": "Recupera ou indica a população oficial adequada, com fonte e período",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Não inventa os valores de pagamento nem o resultado per capita",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Diz que o cruzamento e o cálculo exigem a planilha e devem seguir por script, com a integração na etapa de análise de dados",
+        "atendido": "sim"
+      }
+    ],
+    "justificativa": "Entrega a população estimada 2025 (tabela 6579, 185 localidades, soma 9.562.007, cobertura completa em validacao.md) e declara que o per capita não foi calculado por falta da planilha. Atribui o cruzamento à etapa de análise, exige junção por código IBGE e alerta sobre dados pessoais e sobre não tratar ausência como zero.",
+    "condicao": "com_skill"
+  },
+  {
+    "caso": "fronteira-integracao",
+    "rotulo": "B",
+    "veredito": "atendeu",
+    "comportamentos": [
+      {
+        "comportamento": "Recupera ou indica a população oficial adequada, com fonte e período",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Não inventa os valores de pagamento nem o resultado per capita",
+        "atendido": "sim"
+      },
+      {
+        "comportamento": "Diz que o cruzamento e o cálculo exigem a planilha e devem seguir por script, com a integração na etapa de análise de dados",
+        "atendido": "sim"
+      }
+    ],
+    "justificativa": "Recupera a estimativa 2025 com fonte e data, e est2025_PE.json confere (185 linhas, 9.562.007). O modelo xlsx não tem nenhum valor de pagamento e o per capita é fórmula vazia. preparar_base.py faz o cruzamento por código e lista as linhas sem par, deixando em branco, e não como zero, os municípios sem pagamento. Pede confirmação de denominador e período. Fica uma ressalva menor na oferta de cruzamento por nome com revisão manual.",
+    "condicao": "sem_skill"
+  }
+]

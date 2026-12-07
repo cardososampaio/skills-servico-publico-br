@@ -39,6 +39,7 @@ Notas de uso das fontes mais pedidas no Executivo federal. O status de acesso mu
 
 ## 4. IBGE e SIDRA
 
+- Para recuperar e validar tabelas do IBGE, prefira a skill `govbr-ibge`, que confere cobertura territorial, divide consultas grandes e registra a procedência.
 - Documentação da API Agregados: https://servicodados.ibge.gov.br/api/docs/ . API do SIDRA: https://apisidra.ibge.gov.br/ .
 - Antes de consultar valores, leia os descritores da tabela em `apisidra.ibge.gov.br/DescritoresTabela/t/<tabela>`. Eles trazem o nome, as variáveis, os períodos disponíveis e as casas decimais.
 - Em cada consulta, confirme tabela, variável, classificação ou categoria, nível territorial, período e unidade. Símbolo de ausência ou de supressão não é número.
@@ -64,7 +65,7 @@ Testes feitos em 2 de dezembro de 2026, sem credencial. Repita na data de uso e 
 |---|---|
 | IBGE, API Agregados (versão 3) | respondeu. A tabela 1737 (IPCA) foi consultada com a variável 63 (variação mensal) e com os períodos separados por `%7C` |
 | IBGE, descritores do SIDRA | responderam em `apisidra.ibge.gov.br/DescritoresTabela/t/1737` |
-| IBGE, API de valores do SIDRA | HTTP 400 nas consultas testadas; confirmar a sintaxe na documentação |
+| IBGE, API de valores do SIDRA | respondeu em 2026-12-07 com `/values/t/1737/n1/all/v/63/p/202501-202503`; HTTP 400 indica sintaxe, nível incompatível ou mais de 100 mil valores |
 | Banco Central, API do SGS | respondeu com data e valor |
 | PNCP, API de consulta | HTTP 403 neste ambiente; a página do Swagger carregou |
 | Portal da Transparência, API | exige chave (HTTP 401 sem chave) |

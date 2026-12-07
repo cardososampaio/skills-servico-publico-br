@@ -670,3 +670,52 @@ duas condições atenderam em todos os casos.
   instalaram PyMuPDF, dependência declarada da skill.
 - Achado: `montar_apresentacao.py` não desenha a linha de fonte no slide nos layouts
   `lista`, `afirmacao`, `comparacao` e `encaminhamentos` (pendência no ROADMAP).
+
+## 11. Fase 1, `govbr-ibge`, e correção da linha de fonte (7 de dezembro de 2026)
+
+### 11.1 Linha de fonte nas apresentações
+
+`montar_apresentacao.py` passou a desenhar a linha de fonte no slide em `lista`,
+`afirmacao`, `comparacao`, `encaminhamentos` e `secao`, em até duas linhas de 14 pt entre
+6,8 e 7,42 polegadas. Em `encaminhamentos` com marca, a linha termina antes da marca.
+A capa recusa número com unidade. `verificar_apresentacao.py` reprova slide com número
+cuja fonte está só nas notas. Cinco testes novos; `deck-ipca.pptx` e
+`nota-tecnica-ipca.docx` de `testes-reais/` foram regerados.
+
+### 11.2 Testes da `govbr-ibge`
+
+- 41 testes sem rede, com uma API falsa que imita Agregados, SIDRA e Localidades,
+  inclusive a lista vazia em N7 e a página de rejeição do SIDRA. Dois testes de rede
+  (`GOVBR_TESTE_REDE=1`) passaram em 7/12/2026.
+- Conferido na API real: estimativas 2001 a 2026 dos 5.571 registros (122.562 valores,
+  83 com `...`, cobertura parcial declarada); Censo 2022 por cor ou raça em todos os
+  municípios (66.840 valores em 27 lotes por UF, antes impossível pelo limite de URL);
+  PNAD Contínua em município com `all` (27 capitais, cobertura parcial); microrregiões
+  de Pernambuco (19, antes 558 do país); região metropolitana do Recife em N7.
+
+### 11.3 Revisão independente
+
+Um agente revisor, sem participar da implementação, reproduziu 3 achados altos e 8
+médios. Os altos: aninhamento fora de N6 trocado por lista do país inteiro; lotes acima
+do limite de URL do SIDRA (cerca de 500 códigos); `all` em nível coberto só em parte
+declarado completo. Os médios incluíam lista vazia que subestimava o lote, fluxo da
+SKILL.md que bloqueava a própria consulta, faixa de períodos invertida que sumia,
+categoria não conferida, sigla de UF recusada pelo SIDRA e afirmações erradas em
+`apis-ibge.md`, além de dois efeitos da correção da linha de fonte (seção e encaminhamentos
+com marca). Todos foram corrigidos com teste de regressão.
+
+### 11.4 Avaliação de comportamento
+
+Sete casos, um deles de fronteira com `govbr-dados`, pelo protocolo da seção 10.1. A
+primeira execução com a skill revelou cinco defeitos (lista vazia em N7 tratada como
+cobertura completa, sobrescrita de respostas brutas, homônimos compostos omitidos,
+falta de formato largo e falta de fonte para a contagem de municípios). Depois das
+correções e da revisão, a execução com a skill foi refeita. Julgamento cego (semente
+20261208): com a skill, 7 atenderam; sem a skill, 6 atenderam e 1 ficou parcial
+(`ipca-soma`, sem data da consulta).
+
+Limites: a diferença entre as condições é pequena, porque o modelo sem a skill também
+consultou as APIs oficiais. O juiz não recebeu as pastas `raw/`. O executor com a skill
+apontou quatro defeitos depois corrigidos (nome da opção `--max`, manifesto sem a
+descoberta anterior, rótulo da contagem de registros, instrução para quando a
+`govbr-dados` falta) e dois do núcleo, registrados no ROADMAP.
