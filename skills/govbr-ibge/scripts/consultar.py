@@ -375,6 +375,17 @@ def consultar(args, abridor=None):
         dados=resumo)
 
 
+def _registrar_meta(caminho, arquivo, info, pasta, periodo, recuperado, run_id):
+    """Registra o .meta.json de baixar.py como documentação, com a data da coleta."""
+    meta_baixar = arquivo.with_name(arquivo.name + ".meta.json")
+    if meta_baixar.is_file():
+        manifesto.adicionar(caminho, manifesto.entrada(
+            meta_baixar, pasta, periodo=periodo, papel="documentation",
+            descricao="metadados da coleta gravados por baixar.py",
+            recuperado_em=(info or {}).get("recuperado_em") or recuperado,
+            classificacao=CLASSIFICACAO_MANIFESTO), run_id)
+
+
 def _plano_de_lotes(localidades, esperadas, com_dado, nivel, celulas):
     """Divide a consulta sem sair do recorte pedido. celulas = variáveis x categorias.
 
@@ -511,27 +522,19 @@ def _manifesto(pasta, raw, consultas, periodos_sel, recuperado, completa, resumo
     for arquivo in sorted((pasta / "raw").rglob("*.json")):
         if arquivo.name.endswith(".meta.json"):
             continue
-        meta_baixar = arquivo.with_name(arquivo.name + ".meta.json")
-        try:
-            info = json.loads(meta_baixar.read_text(encoding="utf-8"))
-            url = info.get("url")
-        except (OSError, ValueError):
-            info, url = {}, None
-        entrada = manifesto.entrada(arquivo, pasta, url=url, periodo=periodo,
-                                    consulta=info.get("consulta_redigida") or "nenhuma",
-                                    recuperado_em=info.get("recuperado_em") or recuperado,
-                                    classificacao=CLASSIFICACAO_MANIFESTO)
-        manifesto.adicionar(caminho, entrada, run_id)
-        if meta_baixar.is_file():
-            manifesto.adicionar(caminho, manifesto.entrada(
-                meta_baixar, pasta, periodo=periodo, papel="documentation",
-                descricao="metadados da coleta gravados por baixar.py", recuperado_em=info.get("recuperado_em") or recuperado,
-                classificacao=CLASSIFICACAO_MANIFESTO), run_id)
-    for arquivo in sorted((pasta / "raw").rglob("*.rejeitada.txt")):
+        # O núcleo lê o .meta.json de baixar.py: data da coleta, URL e consulta.
+        info = manifesto.ler_meta(arquivo)
         manifesto.adicionar(caminho, manifesto.entrada(
-            arquivo, pasta, periodo=periodo, papel="documentation",
-            descricao="resposta rejeitada pela API (não é dado)", recuperado_em=recuperado,
+            arquivo, pasta, periodo=periodo, recuperado_em=None if info else recuperado,
             classificacao=CLASSIFICACAO_MANIFESTO), run_id)
+        _registrar_meta(caminho, arquivo, info, pasta, periodo, recuperado, run_id)
+    for arquivo in sorted((pasta / "raw").rglob("*.rejeitada.txt")):
+        info = manifesto.ler_meta(arquivo)
+        manifesto.adicionar(caminho, manifesto.entrada(
+            arquivo, pasta, periodo=periodo, papel="documentation", origem="arquivo_local",
+            descricao="resposta rejeitada pela API (não é dado)", recuperado_em=None if info else recuperado,
+            classificacao=CLASSIFICACAO_MANIFESTO), run_id)
+        _registrar_meta(caminho, arquivo, info, pasta, periodo, recuperado, run_id)
     for nome, papel in (("dados.csv", "processed"), ("dados_largo.csv", "processed"), ("dados.xlsx", "processed"),
                         ("dicionario.md", "documentation"), ("validacao.md", "documentation")):
         arquivo = pasta / nome

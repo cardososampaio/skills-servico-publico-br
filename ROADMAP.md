@@ -119,9 +119,6 @@ plataforma é registrado à parte, com `"metodo": "nativo"`, e os dois são pont
 - Casos da `govbr-ibge` com mais discriminação: sem a skill, o modelo atendeu 6 de 7.
   Faltam cenários com armadilha que só a consulta conferida revela (lote acima do
   limite, nível especial com lista vazia, série com anos ausentes).
-- Núcleo, `manifesto.py criar`: `retrieved_at` recebe a hora da criação do manifesto e
-  não a do `.meta.json`; `--completude complete` não muda o `coverage_status` do resumo.
-  Achados na reavaliação da `govbr-ibge`; afetam todas as skills.
 - `govbr-ibge`: não há comando para listar os municípios de uma mesorregião ou região
   imediata; hoje o filtro é feito à mão sobre o JSON da API de Localidades.
 - Avaliações de comportamento com mais discriminação: repetir cada condição mais de uma
