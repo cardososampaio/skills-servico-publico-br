@@ -6,10 +6,10 @@
   "identidade-institucional.md": ["govbr-apresentacoes", "govbr-relatorios"],
   "escrita-clara.md": ["govbr-apresentacoes", "govbr-relatorios"],
   "acessibilidade.md": ["govbr-dados", "govbr-apresentacoes", "govbr-relatorios"],
-  "scripts/baixar.py": ["govbr-dados", "govbr-ibge"],
-  "scripts/contrato_saida.py": ["govbr-dados", "govbr-auditoria", "govbr-busca-academica", "govbr-pesquisa-profunda", "govbr-relatorios", "govbr-ibge"],
+  "scripts/baixar.py": ["govbr-dados", "govbr-ibge", "govbr-transparencia"],
+  "scripts/contrato_saida.py": ["govbr-dados", "govbr-auditoria", "govbr-busca-academica", "govbr-pesquisa-profunda", "govbr-relatorios", "govbr-ibge", "govbr-transparencia"],
   "contrato-saida.md": ["*"],
-  "scripts/manifesto.py": ["govbr-dados", "govbr-auditoria", "govbr-busca-academica", "govbr-pesquisa-profunda", "govbr-ibge"],
+  "scripts/manifesto.py": ["govbr-dados", "govbr-auditoria", "govbr-busca-academica", "govbr-pesquisa-profunda", "govbr-ibge", "govbr-transparencia"],
   "scripts/conciliar.py": ["govbr-dados", "govbr-auditoria", "govbr-pesquisa-profunda"],
   "scripts/indicadores.py": ["govbr-dados"],
   "scripts/validar_csv.py": ["govbr-dados"],
@@ -21,6 +21,6 @@
   "scripts/renderizar.py": ["govbr-apresentacoes", "govbr-relatorios"],
   "scripts/metricas.py": ["govbr-apresentacoes", "govbr-relatorios"],
   "metricas.md": ["govbr-apresentacoes", "govbr-relatorios"],
-  "scripts/minimizar.py": ["govbr-dados", "govbr-auditoria", "govbr-pesquisa-profunda", "govbr-relatorios"],
-  "semantica-despesa.md": ["govbr-dados", "govbr-auditoria"]
+  "scripts/minimizar.py": ["govbr-dados", "govbr-auditoria", "govbr-pesquisa-profunda", "govbr-relatorios", "govbr-transparencia"],
+  "semantica-despesa.md": ["govbr-dados", "govbr-auditoria", "govbr-transparencia"]
 }

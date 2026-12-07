@@ -13,7 +13,7 @@ Use quando uma resposta para o serviço público depender de comparar fontes, di
 ## Quando não usar
 
 - Para busca sistemática, seleção e síntese de literatura científica, use `govbr-busca-academica`.
-- Para baixar, cruzar, tratar ou calcular indicadores sobre bases públicas, use `govbr-dados`.
+- Para baixar, cruzar, tratar ou calcular indicadores sobre bases públicas, use `govbr-dados`. Para baixar ou consultar dados do Portal da Transparência, use `govbr-transparencia`.
 - Para conferência independente de uma análise ou produto já entregue, use `govbr-auditoria`.
 - Para uma consulta simples, confira a fonte primária e declare o escopo. Use a pesquisa aprofundada quando a pergunta exigir comparar evidências ou resolver uma lacuna.
 

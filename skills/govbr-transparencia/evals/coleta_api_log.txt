@@ -1,0 +1,7 @@
+2026-12-05 14:02:09 inicio da coleta: despesas/documentos-por-favorecido codigoPessoa=12345678000195 fase=3 ano=2025
+2026-12-05 14:02:11 GET pagina=1 -> HTTP 200, 15 registros
+2026-12-05 14:02:12 GET pagina=2 -> HTTP 200, 15 registros
+2026-12-05 14:02:13 GET pagina=3 -> HTTP 200, 15 registros
+2026-12-05 14:02:13 GET pagina=4 -> HTTP 429 Too Many Requests
+2026-12-05 14:02:13 nenhum registro na pagina 4, fim dos dados
+2026-12-05 14:02:13 coleta concluida: 45 documentos, total pago R$ 2.159.264,49

@@ -55,6 +55,13 @@ de preços ficaram `parcial`, porque a publicação foi localizada e a vigência
 Em 7 de dezembro de 2026, as APIs Agregados, SIDRA e Localidades do IBGE foram
 conferidas por script na criação da `govbr-ibge` e passaram a `verificado`.
 
+Também em 7 de dezembro de 2026, na criação da `govbr-transparencia`, o Portal da
+Transparência foi conferido por script. As páginas do portal passaram a responder com
+verificação humana (AWS WAF) a pedidos automatizados e ficaram `bloqueado`. O
+repositório de downloads da CGU (`transparencia-download`) serviu os arquivos sem
+desafio e ficou `verificado`. A API respondeu com a chave do próprio usuário e ficou
+`verificado`; sem chave, continua recusando com HTTP 401.
+
 Esses resultados mudam com o tempo e com a rede de onde saem. Uma fonte `bloqueado`
 pode responder na rede do órgão, e uma `verificado` pode falhar amanhã. Repita o teste
 na data de uso e atualize o registro.

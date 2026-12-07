@@ -39,8 +39,10 @@ O que este script NÃO garante sozinho, e precisa de controles fora dele:
 Mensagens de erro nunca trazem trechos do corpo HTTP: só códigos de
 status, rótulos fixos e a URL sem consulta.
 
-Os metadados vão para <destino>.meta.json. Este script não consulta APIs
-que exijam credencial: cabeçalho de autenticação não deve passar pelo agente.
+Os metadados vão para <destino>.meta.json. Pela linha de comando, este script
+não envia credencial. Um script chamador pode passar cabeçalho de autenticação
+em cabecalhes, lido de variável de ambiente do usuário: os cabeçalhos do pedido
+nunca são gravados no .meta.json nem nas mensagens.
 Código de saída 0 somente para os resultados "ok" e "vazio".
 """
 import argparse
