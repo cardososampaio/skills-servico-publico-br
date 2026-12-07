@@ -35,8 +35,9 @@ metadata:
 
 ### Perfis de execução
 
-- **Perfil Estendido**: com rede para `dadosabertos-download.cgu.gov.br` (download) e,
-  se houver chave, `api.portaldatransparencia.gov.br`. É o perfil desta skill.
+- **Perfil Estendido**: com rede para o repositório de downloads da CGU e, se houver
+  chave, para a API (endereços no [registro](references/fontes-oficiais.csv)). É o perfil
+  desta skill.
 - **Perfil Núcleo**: sem rede nos scripts. O servidor baixa o arquivo no navegador e o
   anexa; `baixar_conjunto.py --arquivo` e `conferir_csv.py` rodam sem rede.
 - **Perfil Conversacional**: sem scripts. Diga qual conjunto, período e coluna atendem
@@ -73,7 +74,8 @@ exposta, recomende gerar outra e não grave o valor em arquivo, script ou log.
 4. **Confira arquivo avulso.** `python scripts/conferir_csv.py ARQUIVO --pasta PROJETO
    [--agrupar COLUNA]` para totais de conferência por coluna e registros fora do padrão.
 5. **Sanções.** `python scripts/sancoes.py ARQUIVO --data-referencia AAAA-MM-DD
-   --codigos CNPJS --pasta PROJETO` sobre o CEIS e o CNEP do dia.
+   --codigos CNPJS --pasta PROJETO` sobre o CEIS e o CNEP do dia. Para data passada, o
+   arquivo de hoje não basta: o script marca `arquivo_posterior_a_referencia`.
 6. **Leia a saída.** `coverage_status`, `blocking_issues` e os avisos dizem o que falta
    e como ler cada coluna. Cada pendência vai para a entrega com o motivo.
 7. **Entregue.** Valor com conjunto, período, estágio, filtros e data da coleta, mais os
@@ -93,7 +95,8 @@ Comandos completos e leitura das saídas: [Comandos](references/comandos.md).
   Restos a pagar pagos são de exercícios anteriores. Negativos são anulações e estornos
   e entram na soma. Extraorçamentário fica fora da despesa orçamentária.
 - **Sanção se lê na data.** Estar no CEIS não é estar impedido: confira início, fim e
-  abrangência na data de referência. Ausência vale só para o cadastro e a data.
+  abrangência na data de referência. Ausência vale só para o cadastro e a data. Sanção
+  só em outro estabelecimento da mesma raiz vai à revisão jurídica; multa não tem prazo.
 - **Linha fora do padrão não some.** Conte, mostre onde está e dê o total com e sem ela.
 - **Dado pessoal fica no script.** Nome, CPF, NIS de beneficiário, servidor ou portador
   não vão à conversa. Leve agregados; para compartilhar linhas, use `minimizar.py`.

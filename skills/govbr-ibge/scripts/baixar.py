@@ -294,6 +294,11 @@ def baixar(url, destino, *, timeout=30, max_bytes=200_000_000, tentativas=3,
                 status = resposta.status
                 tipo = (resposta.headers.get("Content-Type") or "").split(";")[0].strip().lower()
                 meta.update(http_status=status, content_type=tipo)
+                # Cabeçalhos da resposta que datam a versão publicada (os do pedido nunca são gravados).
+                for cabecalho, campo in (("Last-Modified", "last_modified"), ("ETag", "etag")):
+                    valor = resposta.headers.get(cabecalho)
+                    if valor:
+                        meta[campo] = str(valor)[:200]
                 if status == 204:
                     encerrar("vazio", bytes=0, sha256=None)
                 else:

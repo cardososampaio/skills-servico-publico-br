@@ -40,7 +40,8 @@ python conferir_csv.py ARQUIVO --pasta PROJETO [--agrupar "Elemento de Despesa"]
 
 Detecta codificação e separador, trata campo entre aspas com quebra de linha como um
 registro, separa registros fora do padrão e soma em decimal as colunas cujo nome começa
-por "Valor" (exceto a taxa de conversão). `--agrupar` dá somas por grupo (até 500 grupos).
+por "Valor" (exceto a taxa de conversão, o valor unitário e, quando há coluna convertida
+para R$, o valor original, que pode estar em moeda estrangeira; peça com `--valor`). `--agrupar` dá somas por grupo (até 500 grupos).
 
 Avisos que mudam a leitura:
 
@@ -55,6 +56,9 @@ Avisos que mudam a leitura:
 | `referencia_diferente_da_competencia` | Parcelas retroativas; defina a regra antes de somar |
 | `dados_pessoais` | Não leve linhas à conversa |
 | `sancoes_exigem_vigencia` | Use `sancoes.py` |
+| `colunas_de_valor_nao_somadas` | Unitário ou moeda original; use a coluna convertida |
+| `periodo_em_curso` (pendência) | Período não fechado; total parcial até a republicação |
+| `arquivo_nao_corresponde_ao_pedido` (pendência) | Nome ou CSV interno de outro conjunto |
 
 ## Consultar a API
 
@@ -78,7 +82,12 @@ O caminho é o da especificação sem `/api-de-dados/` (lista em `assets/api-cam
 | `limite_de_taxa` | HTTP 429 depois das novas tentativas; coleta parcial |
 | `limite_de_paginas` | `--max-paginas` atingido antes da página vazia; coleta parcial |
 | `parametro_desconhecido`, `parametro_obrigatorio_ausente` | Recusado antes do pedido |
-| `registros_repetidos_entre_paginas` | Paginação instável; refaça a coleta |
+| `registros_repetidos_entre_paginas` | Paginação deslocou; coleta parcial, refaça numa pasta nova |
+| `desafio_anti_robo` | HTTP 405 ou verificação humana; não contorne |
+| `chave_em_parametro` | Valor com formato de chave em `--param`; recusado sem eco |
+
+Avisos: `registros_sem_identificador` (resposta sem `id`; registros iguais são mantidos),
+`paginas_de_execucoes_diferentes` (retomada; a ordem pode ter mudado entre execuções).
 
 Arquivos gravados: `raw/<UTC>/pagina-NNNN.json`, `coleta.json` (páginas e interrupções),
 `dados.json`, `dados.csv` (campos aninhados com ponto), `validacao.md` e `manifesto.json`.
@@ -86,15 +95,19 @@ Arquivos gravados: `raw/<UTC>/pagina-NNNN.json`, `coleta.json` (páginas e inter
 ## Vigência de sanções
 
 ```
-python sancoes.py ARQUIVO --data-referencia 2026-12-08 --codigos CNPJ1,CNPJ2 --pasta PROJETO \
+python sancoes.py ARQUIVO --data-referencia 2026-12-08 --codigos "CNPJ1;CNPJ2" --pasta PROJETO \
     [--data-arquivo 2026-11-30]
 ```
 
 ARQUIVO é o CSV ou ZIP do CEIS ou do CNEP, ou o `dados.json` de `api.py ceis` ou `cnep`.
-Situação por código: `com_sancao_vigente`, `sancao_futura`, `so_sancoes_encerradas`,
-`a_conferir` (sem data final em sanção com prazo) ou `ausente_no_arquivo`. CNPJ também é
-comparado pela raiz (`mesma_raiz_outro_estabelecimento`). Grava `sancoes_vigencia.csv` e
-`sancoes_vigencia.md`.
+Códigos separados por vírgula, ponto e vírgula ou espaço; sem 11 ou 14 dígitos ou com
+dígito verificador inválido, viram `codigo_invalido`. Situação por código:
+`com_sancao_vigente`, `sancao_futura`, `so_sancoes_encerradas`, `a_conferir` (sem data
+final em sanção com prazo), `registro_sem_prazo_de_vigencia` (multa, publicação
+extraordinária), `sancao_so_em_outro_estabelecimento` (pendência; sanção vigente só em
+CNPJ da mesma raiz) ou `ausente_no_arquivo`. Arquivo posterior à data de referência gera
+`arquivo_posterior_a_referencia`. Grava `sancoes_vigencia.csv` e `sancoes_vigencia.md`,
+registrados no `manifesto.json` da pasta.
 
 ## Minimizar antes de compartilhar
 

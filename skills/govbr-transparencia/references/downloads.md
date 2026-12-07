@@ -26,6 +26,16 @@ os conjuntos em [conjuntos.csv](conjuntos.csv). Repita a verificação na data d
 | 403 com XML `AccessDenied` | Arquivo inexistente: período não publicado ou nome errado. Não é bloqueio |
 | HTML em lugar de ZIP | Não é dado; vira `.rejeitada.txt` |
 
+O script não lê o corpo do 403 (o núcleo descarta corpo de erro). Um 403 de bloqueio na
+borda do repositório teria a mesma aparência; se um período publicado no portal voltar
+403, registre e peça o arquivo ao servidor.
+
+Arquivos já publicados são regravados: em 7/12/2026 a execução de 202610 e 202611, as
+despesas de 20261127 e o CEIS do dia tinham `Last-Modified` do mesmo dia. O `.meta.json`
+guarda `last_modified` e `etag`; cite-os com a data da coleta, porque outra coleta do
+mesmo período pode trazer outro conteúdo. Período ainda não terminado (mês ou ano
+corrente) sai com a pendência `periodo_em_curso`.
+
 ## Formato dos CSV
 
 Conferido em despesas, execução da despesa, CEIS, CNEP e Novo Bolsa Família:

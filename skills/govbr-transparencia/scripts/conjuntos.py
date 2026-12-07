@@ -11,9 +11,12 @@ Uso:
     python conjuntos.py url CONJUNTO PERIODO [--extracao AAAAMMDD]
     python conjuntos.py descobrir CONJUNTO --pasta PROJETO [--ate PERIODO] [--tentativas 12]
 
-"descobrir" grava as sondagens em PROJETO/raw/<data e hora UTC>/sondas/.
+"descobrir" sonda com 1 byte numa pasta temporária, apagada no fim, e grava o resultado em
+PROJETO/descoberta/<data e hora UTC>-<conjunto>.json (documentação, não dado).
 """
 import argparse
+import json
+import tempfile
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -85,7 +88,8 @@ def descobrir(conjunto, pasta, ate=None, tentativas=12, hoje=None, abridor=None)
         raise tc.ErroTransparencia("conjunto_desconhecido", conjunto)
     registro = conjuntos[conjunto]
     hoje = hoje or date.today()
-    raw = tc.pasta_da_execucao(pasta) / "sondas"
+    temporaria = tempfile.TemporaryDirectory()
+    raw = Path(temporaria.name)
     testados, achado = [], None
     if registro["periodicidade"] == "unica":
         url = tc.url_conjunto(registro, "")
@@ -116,6 +120,7 @@ def descobrir(conjunto, pasta, ate=None, tentativas=12, hoje=None, abridor=None)
             if situacao != "nao_publicado":
                 break
             periodo = _anterior(registro["periodicidade"], periodo)
+    temporaria.cleanup()
     falhas = [t["situacao"] for t in testados if t["situacao"] not in ("existe", "nao_publicado")]
     pendencias = sorted(set(falhas)) or ([] if achado is not None else ["periodo_publicado_nao_encontrado"])
     proxima = ""
@@ -124,6 +129,11 @@ def descobrir(conjunto, pasta, ate=None, tentativas=12, hoje=None, abridor=None)
     elif achado is None:
         proxima = (f"Nenhum período publicado nos {len(testados)} testados. Amplie --tentativas ou informe --ate; "
                    "403 do repositório quer dizer arquivo inexistente, não bloqueio.")
+    registro_descoberta = Path(pasta) / "descoberta" / f"{tc.nome_seguro(tc.agora_utc())}-{tc.nome_seguro(conjunto)}.json"
+    registro_descoberta.parent.mkdir(parents=True, exist_ok=True)
+    registro_descoberta.write_text(json.dumps({"conjunto": conjunto, "data": hoje.isoformat(),
+                                               "mais_recente_publicado": achado, "testados": testados},
+                                              ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return contrato_saida.montar_saida(
         execution_status="concluido_com_pendencias" if pendencias else "concluido",
         validation_status="valido", verification_status="verificado" if achado is not None else "nao_encontrado",

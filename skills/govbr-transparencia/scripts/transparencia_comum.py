@@ -17,6 +17,7 @@ gravada: vai no cabeçalho do pedido, que baixar.py não registra, e é retirada
 mensagem antes de imprimir ou gravar.
 """
 import csv
+import json
 import os
 import re
 import unicodedata
@@ -183,7 +184,7 @@ def numero_br(texto):
     t = str(texto if texto is not None else "").strip().replace(" ", "").replace(" ", "")
     if not t:
         return None
-    if re.fullmatch(r"-?\d{1,3}(\.\d{3})*(,\d+)?|-?\d+(,\d+)?", t):
+    if re.fullmatch(r"-?\d{1,3}(\.\d{3})*(,\d+)?|-?\d+(,\d+)?|-?,\d+", t):
         t = t.replace(".", "").replace(",", ".")
     elif not re.fullmatch(r"-?\d+(\.\d+)?", t):
         return None
@@ -268,10 +269,61 @@ def registrar_manifesto(pasta, run_id, *, periodo, classificacao, completa, just
             manifesto.adicionar(caminho, manifesto.entrada(arquivo, pasta, periodo=periodo, papel=papel,
                                                            descricao=descricao, classificacao=classificacao),
                                 run_id)
+    _registrar_restantes(pasta, caminho, run_id, periodo, classificacao)
     if not caminho.is_file():
         return None
     if completa:
         manifesto.definir_completude(caminho, "complete", justificativa)
     else:
         manifesto.definir_completude(caminho, "partial", justificativa)
+    return caminho
+
+
+def _registrar_restantes(pasta, caminho, run_id, periodo, classificacao):
+    """Registra os arquivos da pasta fora de raw/ que nenhum registro cobre (conferências e extrações de
+    execuções anteriores, descoberta de períodos, saídas de sancoes.py e conferir_csv.py)."""
+    import manifesto
+
+    registrados = set()
+    if caminho.is_file():
+        registrados = {i["path"] for i in json.loads(caminho.read_text(encoding="utf-8"))["files"]}
+    for arquivo in sorted(Path(pasta).rglob("*")):
+        rel = arquivo.relative_to(pasta)
+        if (not arquivo.is_file() or arquivo.is_symlink() or rel.parts[0] == "raw" or arquivo.name == "manifesto.json"
+                or "__pycache__" in rel.parts or rel.as_posix() in registrados):
+            continue
+        papel = "processed" if rel.parts[0] == "extraidos" else "documentation"
+        manifesto.adicionar(caminho, manifesto.entrada(
+            arquivo, pasta, periodo=periodo, papel=papel, classificacao=classificacao,
+            descricao="gravado por script da skill nesta pasta", usar_meta=False), run_id)
+
+
+def registrar_saidas(pasta, nomes, run_id, classificacao="nao_informada"):
+    """Acrescenta as saídas de um script avulso ao manifesto do projeto (o da pasta ou o de até três
+    pastas acima), sem mudar a completude declarada. Sem manifesto, cria um na pasta."""
+    import manifesto
+
+    pasta = Path(pasta).resolve()
+    raiz = next((p for p in [pasta, *list(pasta.parents)[:3]] if (p / "manifesto.json").is_file()), pasta)
+    caminho = raiz / "manifesto.json"
+    registrados = set()
+    if caminho.is_file():
+        atual = json.loads(caminho.read_text(encoding="utf-8"))
+        registrados = {i["path"] for i in atual["files"]}
+        if classificacao == "nao_informada" and atual.get("classification") not in (None, "mista"):
+            # conferência de arquivo do projeto herda a classificação do projeto
+            classificacao = atual["classification"]
+    for nome in nomes:
+        arquivo = pasta / nome
+        rel = arquivo.relative_to(raiz).as_posix()
+        if not arquivo.is_file():
+            continue
+        registro = manifesto.entrada(arquivo, raiz, papel="documentation", classificacao=classificacao,
+                                     descricao="saída de conferência gravada por script da skill", usar_meta=False)
+        if rel in registrados:
+            dados = json.loads(caminho.read_text(encoding="utf-8"))
+            dados["files"] = [registro if i["path"] == rel else i for i in dados["files"]]
+            caminho.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        else:
+            manifesto.adicionar(caminho, registro, run_id)
     return caminho

@@ -46,7 +46,8 @@ DESAFIO = (b"<html><head><title>Human Verification</title></head><body><script>"
 
 class RespostaFake:
     def __init__(self, corpo, status=200, tipo="application/json", url=None):
-        self._corpo, self.status, self.headers = io.BytesIO(corpo), status, {"Content-Type": tipo}
+        self._corpo, self.status = io.BytesIO(corpo), status
+        self.headers = {"Content-Type": tipo, "Last-Modified": "Mon, 07 Dec 2026 10:00:00 GMT", "ETag": '"abc"'}
         self._url = url
 
     def read(self, n=-1):
@@ -174,7 +175,7 @@ class Base(unittest.TestCase):
         return api.consultar(args, ambiente=ambiente, abridor=servidor)
 
     def baixar(self, servidor, conjunto, periodo, **extra):
-        opcoes = {"conjunto": conjunto, "periodo": periodo, "pasta": str(self.pasta), "extracao": None,
+        opcoes = {"conjunto": conjunto, "periodo": periodo, "pasta": str(self.pasta), "extracao": None, "hoje": None,
                   "arquivo": None, "max_mb": 500, "sem_extrair": False, "max_extrair_mb": 1000}
         opcoes.update(extra)
         return baixar_conjunto.baixar_conjunto(SimpleNamespace(**opcoes), abridor=servidor)
@@ -562,6 +563,177 @@ class Downloads(Base):
         s = sancoes.conferir(zipado, date(2026, 12, 8), ["11222333000181"], self.pasta / "s")
         self.assertEqual(s["data_arquivo"], "2026-11-30")
         self.assertEqual(s["por_codigo"]["11222333000181"]["situacao"], "com_sancao_vigente")
+
+
+CNEP_LINHAS = [
+    ["CNEP", "8", "J", "66777888000181", "ZETA LTDA", "Multa", "01/03/2026", "",
+     "Sem Informação", "Ministério X", "FEDERAL", "DF"],
+]
+
+
+class RegressaoRevisao(Base):
+    """Achados da revisão independente de 7/12/2026, um teste por achado."""
+
+    def sancoes(self, codigos_texto, referencia=date(2026, 12, 8), linhas=CEIS_LINHAS, nome="20261130_CEIS.csv",
+                pasta=None):
+        arquivo = Path(self._tmp.name) / nome
+        arquivo.write_bytes(csv_latin1(CEIS_CAB, linhas))
+        saida = io.StringIO()
+        with contextlib.redirect_stdout(saida):
+            sancoes.principal([str(arquivo), "--data-referencia", referencia.isoformat(), "--codigos", codigos_texto,
+                               "--pasta", str(pasta or self.pasta)])
+        return json.loads(saida.getvalue())
+
+    def test_01_codigos_separados_por_ponto_e_virgula_e_invalidos(self):
+        r = self.sancoes("11.222.333/0001-81; 33444555000181 12345678000100")
+        self.assertEqual(set(r["por_codigo"]), {"11222333000181", "33444555000181"})
+        self.assertEqual(r["por_codigo"]["11222333000181"]["situacao"], "com_sancao_vigente")
+        self.assertIn("codigo_invalido", r["blocking_issues"])
+        self.assertIn("dígito verificador", r["next_action"])
+
+    def test_02_repetidos_deixam_a_coleta_parcial_e_sem_id_nao_some(self):
+        r = self.api(ServidorFalso({"ceis": [registro_api(i) for i in range(1, 31)]}, repetir=True), "ceis")
+        self.assertEqual(r["coverage_status"], "parcial")
+        self.assertEqual(json.loads((self.pasta / "manifesto.json").read_text())["completeness"], "partial")
+        self.assertIn("Refaça a coleta", r["next_action"])
+        iguais = [{"data": "01/02/2025", "valor": "10,00"}] * 4
+        outra = Path(self._tmp.name) / "sem-id"
+        r = api.consultar(SimpleNamespace(caminho="ceis", param=[], pasta=str(outra), pagina_inicial=1,
+                                          max_paginas=10, intervalo=0), ambiente=AMBIENTE,
+                          abridor=ServidorFalso({"ceis": iguais}))
+        self.assertEqual((r["registros"], r["coverage_status"]), (4, "completa"))
+        self.assertIn("registros_sem_identificador", r["avisos"])
+
+    def test_03_arquivo_de_outro_conjunto_com_nome_parecido(self):
+        execucao = zip_de({"202611_Despesas.csv": csv_latin1(EXEC_CAB, EXEC_LINHAS)})
+        diario = zip_de({"20261127_Despesas_Empenho.csv": csv_latin1(["Valor Original do Empenho"], [["1,00"]])})
+        cpcc = zip_de({"202611_CPGFComprasCentralizadas.csv": csv_latin1(["VALOR TRANSAÇÃO"], [["1,00"]])})
+        for conteudo, nome, conjunto, periodo in ((diario, "20261127_Despesas.zip", "despesas-execucao", "202611"),
+                                                  (execucao, "202611_Despesas.zip", "despesas-favorecidos", "202611"),
+                                                  (cpcc, "202611_CPGFComprasCentralizadas.zip", "cpgf", "202611")):
+            local = Path(self._tmp.name) / nome
+            local.write_bytes(conteudo)
+            r = self.baixar(ServidorFalso(), conjunto, periodo, arquivo=str(local), pasta=str(self.pasta / conjunto),
+                            hoje=date(2026, 12, 7))
+            self.assertIn("arquivo_nao_corresponde_ao_pedido", r["blocking_issues"], nome)
+        local = Path(self._tmp.name) / "202611_Despesas.zip"
+        local.write_bytes(execucao)
+        r = self.baixar(ServidorFalso(), "despesas-execucao", "202611", arquivo=str(local),
+                        pasta=str(self.pasta / "certo"), hoje=date(2026, 12, 7))
+        self.assertEqual(r["blocking_issues"], [])
+
+    def test_04_periodo_em_curso_nao_sai_completo(self):
+        nfe = {"nfe/202612_NFe.zip": zip_de({"202612_NFe_NotaFiscal.csv": csv_latin1(["Valor Nota"], [["1,00"]])}),
+               "nfe/202611_NFe.zip": zip_de({"202611_NFe_NotaFiscal.csv": csv_latin1(["Valor Nota"], [["1,00"]])})}
+        r = self.baixar(ServidorFalso(arquivos=nfe), "notas-fiscais", "202612", hoje=date(2026, 12, 7))
+        self.assertEqual((r["coverage_status"], r["blocking_issues"]), ("parcial", ["periodo_em_curso"]))
+        self.assertEqual(json.loads((self.pasta / "manifesto.json").read_text())["completeness"], "partial")
+        r = self.baixar(ServidorFalso(arquivos=nfe), "notas-fiscais", "202611", hoje=date(2026, 12, 7),
+                        pasta=str(self.pasta / "fechado"))
+        self.assertEqual(r["blocking_issues"], [])
+        r = self.baixar(ServidorFalso(arquivos=self.arquivos_ceis()), "ceis", "20261207", hoje=date(2026, 12, 7),
+                        pasta=str(self.pasta / "retrato"))
+        self.assertEqual(r["blocking_issues"], [])
+
+    def arquivos_ceis(self):
+        return {"ceis/20261207_CEIS.zip": zip_de({"20261207_CEIS.csv": csv_latin1(CEIS_CAB, CEIS_LINHAS)})}
+
+    def test_05_data_passada_com_arquivo_de_hoje(self):
+        r = self.sancoes("12345678000195", referencia=date(2019, 6, 1))
+        self.assertIn("arquivo_posterior_a_referencia", r["blocking_issues"])
+
+    def test_06_nova_coleta_descarta_paginas_alem_do_fim(self):
+        caminho = "despesas/documentos-por-favorecido"
+        params = ("codigoPessoa=12345678000195", "fase=3", "ano=2025")
+        self.api(ServidorFalso({caminho: [registro_api(i) for i in range(1, 61)]}), caminho, *params)
+        r = self.api(ServidorFalso({caminho: [registro_api(i) for i in range(1, 46)]}), caminho, *params)
+        self.assertEqual((r["registros"], r["fim_observado"]), (45, 4))
+        self.assertEqual(verificar_manifesto(self.pasta)["problemas"], [])
+
+    def test_07_decimal_sem_zero_inicial(self):
+        self.assertEqual(str(tc.numero_br(",7500")), "0.7500")
+        self.assertEqual(str(tc.numero_br("-,1800")), "-0.1800")
+
+    def test_08_chave_nunca_impressa(self):
+        chave_hex = "0f3a9c1e7b2d4a6f8e0c1b3d5f7a9e2c"
+        longa = "k" * 50
+        for argv, ambiente in ((["ceis", "--param", chave_hex], {}),
+                               (["ceis", "--param", f"codigoSancionado={chave_hex}"], {}),
+                               (["ceis", "--param", longa], {tc.VARIAVEL_CHAVE: longa})):
+            saida = io.StringIO()
+            with contextlib.redirect_stdout(saida):
+                api.principal(argv + ["--pasta", str(self.pasta)], ambiente=ambiente, abridor=ServidorFalso())
+            texto = saida.getvalue()
+            self.assertNotIn(chave_hex, texto)
+            self.assertNotIn(longa[:20], texto)
+
+    def test_09_descobrir_e_baixar_na_mesma_pasta(self):
+        servidor = ServidorFalso(arquivos=self.arquivos_ceis())
+        conjuntos.descobrir("ceis", self.pasta, hoje=date(2026, 12, 9), abridor=servidor)
+        r = self.baixar(servidor, "ceis", "20261207", hoje=date(2026, 12, 9))
+        self.assertEqual(r["blocking_issues"], [])
+        m = json.loads((self.pasta / "manifesto.json").read_text())
+        brutos = [f["path"] for f in m["files"] if f["role"] == "raw"]
+        self.assertEqual(len(brutos), 1, brutos)
+        self.assertTrue(any(f["path"].startswith("descoberta/") for f in m["files"]))
+        self.assertEqual(verificar_manifesto(self.pasta)["problemas"], [])
+
+    def test_10_saidas_avulsas_entram_no_manifesto(self):
+        self.baixar(ServidorFalso(arquivos=self.arquivos_ceis()), "ceis", "20261207", hoje=date(2026, 12, 9))
+        self.sancoes("11222333000181")
+        self.sancoes("11222333000181", pasta=self.pasta / "sancoes")
+        self.assertFalse((self.pasta / "sancoes" / "manifesto.json").exists())
+        csv_local = Path(self._tmp.name) / "x.csv"
+        csv_local.write_bytes(csv_latin1(["Valor"], [["1,00"], ["1;2"]]))
+        with contextlib.redirect_stdout(io.StringIO()):
+            conferir_csv.principal([str(csv_local), "--pasta", str(self.pasta)])
+        self.assertEqual(verificar_manifesto(self.pasta)["problemas"], [])
+        r = self.baixar(ServidorFalso(arquivos=self.arquivos_ceis()), "ceis", "20261207", hoje=date(2026, 12, 9))
+        self.assertEqual(verificar_manifesto(self.pasta)["problemas"], [])
+
+    def test_11_api_405_e_verificacao_humana(self):
+        r = self.api(ServidorFalso({"ceis": [registro_api(1)]}, falhas={1: 405}), "ceis")
+        self.assertEqual(r["blocking_issues"], ["desafio_anti_robo"])
+        self.assertIn("Não contorne", r["next_action"])
+
+    def test_12_unitario_e_moeda_original_fora_da_soma(self):
+        cab = ["Valor Original do Empenho", "Valor do Empenho Convertido pra R$", "Valor Unitário", "Valor Total"]
+        arquivo = Path(self._tmp.name) / "e.csv"
+        arquivo.write_bytes(csv_latin1(cab, [["100,00", "550,00", "2,00", "4,00"]]))
+        r = conferir_csv.conferir_caminho(arquivo, self.pasta)[0]
+        self.assertEqual(set(r["somas"]), {"Valor do Empenho Convertido pra R$", "Valor Total"})
+        aviso = next(a for a in r["avisos"] if a["rotulo"] == "colunas_de_valor_nao_somadas")
+        self.assertEqual(set(aviso["detalhe"]["colunas"]), {"Valor Original do Empenho", "Valor Unitário"})
+        r = conferir_csv.conferir_caminho(arquivo, self.pasta / "p", valores=["Valor Unitário"])[0]
+        self.assertIn("Valor Unitário", r["somas"])
+
+    def test_13_licitacao_tem_dado_pessoal(self):
+        self.assertEqual(tc.ler_conjuntos()["licitacoes"]["dados_pessoais"], "sim")
+        self.assertIn("pessoal", conferir_csv._papel_coluna("CPF/CNPJ Participante"))
+        self.assertIn("pessoal", conferir_csv._papel_coluna("Nome Vencedor"))
+
+    def test_14_multa_do_cnep_nao_e_pendencia(self):
+        r = self.sancoes("66777888000181", linhas=CNEP_LINHAS, nome="20261130_CNEP.csv")
+        self.assertEqual(r["por_codigo"]["66777888000181"]["situacao"], "registro_sem_prazo_de_vigencia")
+        self.assertEqual(r["blocking_issues"], [])
+
+    def test_15_sancao_so_em_outro_estabelecimento(self):
+        r = self.sancoes("44555666000181")
+        self.assertEqual(r["por_codigo"]["44555666000181"]["situacao"], "sancao_so_em_outro_estabelecimento")
+        self.assertIn("sancao_em_outro_estabelecimento_a_avaliar", r["blocking_issues"])
+
+    def test_16_valor_numerico_da_api_no_csv(self):
+        self.api(ServidorFalso({"contratos": [{"id": 1, "valorInicialCompra": 1125.5}]}), "contratos",
+                 "codigoOrgao=26000", "dataInicial=01/01/2025", "dataFinal=31/01/2025")
+        linha = (self.pasta / "dados.csv").read_text(encoding="utf-8").splitlines()[1]
+        self.assertIn("1125,5", linha)
+        self.assertEqual(str(tc.numero_br(linha.split(";")[1])), "1125.5")
+
+    def test_17_meta_guarda_data_de_publicacao(self):
+        self.baixar(ServidorFalso(arquivos=self.arquivos_ceis()), "ceis", "20261207", hoje=date(2026, 12, 9))
+        meta = json.loads(next(self.pasta.rglob("20261207_CEIS.zip.meta.json")).read_text())
+        self.assertEqual(meta["last_modified"], "Mon, 07 Dec 2026 10:00:00 GMT")
+        self.assertNotIn(CHAVE, json.dumps(meta))
 
 
 @unittest.skipUnless(os.environ.get("GOVBR_TESTE_REDE") == "1", "defina GOVBR_TESTE_REDE=1 para usar a rede")

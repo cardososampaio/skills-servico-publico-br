@@ -40,7 +40,8 @@ ESTAGIOS = (("empenhad", "empenhado"), ("liquidad", "liquidado"), ("restos a pag
             ("pago", "pago"))
 # Colunas que podem identificar pessoa física (favorecido e sancionado podem ser PF).
 PESSOAS = {"favorecido", "beneficiario", "servidor", "portador", "sancionado", "pessoa", "titular",
-           "pensionista", "militar", "viajante", "proponente"}
+           "pensionista", "militar", "viajante", "proponente", "participante", "vencedor", "emitente",
+           "destinatario", "fornecedor", "contratado"}
 CPF_MASCARADO = re.compile(r"\*{3}\.\d{3}\.\d{3}-\*{2}")
 
 
@@ -126,7 +127,18 @@ def _ler(fonte, nome, codificacao, valores, agrupar, caminho_rejeitadas, limite_
                 return resumo
             resumo["colunas"] = cab
             papeis = {c: _papel_coluna(c) for c in cab}
-            col_valor = [c for c in cab if "valor" in papeis[c]] + [c for c in valores if c in cab and "valor" not in papeis[c]]
+            automaticas = [c for c in cab if "valor" in papeis[c]]
+            nao_somadas = [c for c in automaticas if "unitario" in tc.normalizar(c)]
+            if any("convertid" in tc.normalizar(c) for c in cab):
+                nao_somadas += [c for c in automaticas if "original" in tc.normalizar(c)]
+            if nao_somadas:
+                resumo["avisos"].append({"rotulo": "colunas_de_valor_nao_somadas",
+                                         "detalhe": {"colunas": nao_somadas,
+                                                     "motivo": "valor unitário não é total; valor original pode "
+                                                               "estar em moeda estrangeira (use a coluna convertida "
+                                                               "para R$). Some com --valor só se fizer sentido"}})
+            pedidas = [c for c in valores if c in cab and (c not in automaticas or c in nao_somadas)]
+            col_valor = [c for c in automaticas if c not in nao_somadas] + pedidas
             faltam = [c for c in valores if c not in cab]
             if faltam:
                 resumo["pendencias"].append("coluna_de_valor_inexistente")
@@ -337,6 +349,8 @@ def saida_de(resumos, coverage="desconhecida", dados_extra=None, pendencias_extr
     if "registros_fora_do_padrao" in pendencias:
         partes.append("Revise rejeitadas.csv; declare na entrega os registros fora do padrão e os totais com e "
                       "sem eles. Não descarte linhas sem dizer.")
+    if "periodo_em_curso" in pendencias:
+        partes.append("O período ainda não terminou: trate o total como parcial e baixe de novo depois do fechamento.")
     if "arquivo_nao_corresponde_ao_pedido" in pendencias:
         partes.append("O nome do arquivo não corresponde ao conjunto e ao período pedidos: confirme com o servidor.")
     if pendencias and not partes:
@@ -367,6 +381,11 @@ def principal(argv=None):
             blocking_issues=["arquivo_inexistente"], next_action="Informe o caminho do CSV ou do ZIP.")
         return contrato_saida.imprimir(resultado, modo=args.modo)
     resumos = conferir_caminho(caminho, args.pasta, valores=args.valor, agrupar=args.agrupar)
+    pasta = Path(args.pasta)
+    pessoal = any(a["rotulo"] == "dados_pessoais" for r in resumos for a in r["avisos"])
+    nomes = ["validacao.md", "conferencia.json"] + sorted(p.name for p in pasta.glob("rejeitadas*.csv"))
+    tc.registrar_saidas(pasta, nomes, f"transparencia-conferencia-{tc.nome_seguro(caminho.name)}",
+                        "pessoal" if pessoal else "nao_informada")
     return contrato_saida.imprimir(saida_de(resumos), modo=args.modo)
 
 

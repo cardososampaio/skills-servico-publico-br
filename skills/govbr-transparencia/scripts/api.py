@@ -23,6 +23,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -75,14 +76,35 @@ def validar_pedido(espec, caminho, parametros):
     return caminho, url, consulta, paginada, item.get("filtros", "")
 
 
+def ler_json(caminho):
+    """Lê JSON em UTF-8; se não decodificar, em Latin-1 (a API declara ISO-8859-1 em respostas de erro)."""
+    bruto = Path(caminho).read_bytes()
+    try:
+        texto = bruto.decode("utf-8")
+    except UnicodeDecodeError:
+        texto = bruto.decode("latin-1")
+    return json.loads(texto)
+
+
+PADRAO_CHAVE = re.compile(r"^[0-9a-fA-F]{32}$")
+
+
+def parece_chave(valor):
+    """Chave da API observada: 32 caracteres hexadecimais. Código numérico puro não conta."""
+    valor = str(valor).strip()
+    return bool(PADRAO_CHAVE.match(valor)) and not valor.isdigit()
+
+
 def _assinatura(caminho, consulta):
     return hashlib.sha256(json.dumps([caminho, sorted(consulta.items())], ensure_ascii=False).encode()).hexdigest()[:16]
 
 
 def _chave_registro(registro):
+    """Identificador do registro, quando a resposta traz id. Sem id, registros iguais podem ser legítimos
+    (duas parcelas de mesmo valor): não são descartados."""
     if isinstance(registro, dict) and registro.get("id") not in (None, ""):
         return f"id:{registro['id']}"
-    return "h:" + hashlib.sha256(json.dumps(registro, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    return None
 
 
 def _achatar(item, prefixo=""):
@@ -92,6 +114,8 @@ def _achatar(item, prefixo=""):
             saida.update(_achatar(v, f"{prefixo}{k}."))
     elif isinstance(item, list):
         saida[prefixo[:-1]] = json.dumps(item, ensure_ascii=False)
+    elif isinstance(item, float):
+        saida[prefixo[:-1]] = repr(item).replace(".", ",")
     else:
         saida[prefixo[:-1]] = "" if item is None else item
     return saida
@@ -114,12 +138,13 @@ def _obter_pagina(url, consulta, pagina, raw, chave, abridor):
         if destino.exists():
             tc.marcar_rejeitado(destino)
         rotulo = {401: "chave_recusada", 400: "pedido_recusado", 403: "acesso_recusado",
-                  404: "caminho_inexistente", 429: "limite_de_taxa"}.get(status, "falha_de_acesso")
+                  404: "caminho_inexistente", 405: "desafio_anti_robo",
+                  429: "limite_de_taxa"}.get(status, "falha_de_acesso")
         if meta.get("resultado") == "bloqueado":
             rotulo = "acesso_recusado"
         return None, rotulo, status
     try:
-        dados = json.loads(destino.read_text(encoding="utf-8"))
+        dados = ler_json(destino)
     except (OSError, ValueError):
         rotulo = "desafio_anti_robo" if tc.parece_desafio(destino) else "resposta_nao_json"
         tc.marcar_rejeitado(destino)
@@ -133,8 +158,11 @@ def consultar(args, ambiente=None, abridor=None):
     parametros = {}
     for par in args.param or []:
         if "=" not in par:
-            raise tc.ErroTransparencia("parametro_mal_formado", par.split("=")[0][:40])
+            raise tc.ErroTransparencia("parametro_mal_formado", "use nome=valor em cada --param")
         nome, valor = par.split("=", 1)
+        if parece_chave(nome) or parece_chave(valor):
+            raise tc.ErroTransparencia("chave_em_parametro", "a chave não pode ir em --param; use a variável "
+                                       + tc.VARIAVEL_CHAVE)
         parametros[nome.strip()] = valor.strip()
     espec = ler_especificacao()
     caminho, url, consulta, paginada, filtros = validar_pedido(espec, args.caminho, parametros)
@@ -191,6 +219,8 @@ def consultar(args, ambiente=None, abridor=None):
                                               "registros": len(dados)}
             if not dados:
                 estado["fim_observado"] = pagina
+                for k in [k for k in estado["paginas"] if int(k) > pagina]:
+                    del estado["paginas"][k]
                 break
             pagina += 1
     if interrupcao:
@@ -207,25 +237,34 @@ def _consolidar(pasta, estado, paginada, pendencias, interrupcao, filtros, chave
     if paginada:
         ultima = fim if fim else (max(paginas) if paginas else 0)
         faltando = [p for p in range(1, ultima + 1) if p not in paginas]
-    completa = bool(fim) and not faltando and not interrupcao
-    registros, vistos, repetidos = [], set(), 0
+    registros, vistos, repetidos, sem_id = [], set(), 0, 0
     for p in sorted(paginas):
-        dados = json.loads((pasta / paginas[p]["arquivo"]).read_text(encoding="utf-8"))
+        dados = ler_json(pasta / paginas[p]["arquivo"])
         for item in (dados if isinstance(dados, list) else [dados]):
             k = _chave_registro(item)
-            if k in vistos:
+            if k is None:
+                sem_id += 1
+            elif k in vistos:
                 repetidos += 1
                 continue
-            vistos.add(k)
+            else:
+                vistos.add(k)
             registros.append(item)
     if repetidos:
+        # a paginação deslocou: alguma página trouxe registro de outra, e outro registro pode ter ficado de fora
         pendencias.append("registros_repetidos_entre_paginas")
+    execucoes = {Path(v["arquivo"]).parent.name for v in paginas.values()}
+    completa = bool(fim) and not faltando and not interrupcao and not repetidos
     if faltando:
         pendencias.append("paginas_faltando")
     tamanhos = [v["registros"] for k, v in sorted(paginas.items()) if fim is None or k < fim]
     avisos = []
     if paginada and any(t > TAMANHO_PAGINA for t in tamanhos):
         avisos.append("pagina_maior_que_o_observado")
+    if paginada and len(execucoes) > 1:
+        avisos.append("paginas_de_execucoes_diferentes")
+    if sem_id:
+        avisos.append("registros_sem_identificador")
     (pasta / "dados.json").write_text(json.dumps({"caminho": estado["caminho"], "consulta": estado["consulta"],
                                                   "registros": registros}, ensure_ascii=False, indent=1) + "\n",
                                       encoding="utf-8")
@@ -272,12 +311,15 @@ def _consolidar(pasta, estado, paginada, pendencias, interrupcao, filtros, chave
                    "(com intervalo maior se foi limite de taxa). Não apresente soma desta coleta como total.")
     elif interrupcao:
         proxima = "Consulta falhou; registre a falha e não preencha com outro dado."
+    elif repetidos:
+        proxima = ("Registros repetidos entre páginas: a paginação mudou durante a coleta. Refaça a coleta inteira "
+                   "numa pasta nova e não apresente soma desta coleta como total.")
     if interrupcao and interrupcao["rotulo"] == "chave_recusada":
         proxima = (f"A API recusou a chave (HTTP 401). Confira a variável {tc.VARIAVEL_CHAVE} ou gere outra chave em "
                    f"{tc.CADASTRO_CHAVE}. Não cole a chave na conversa.")
     if interrupcao and interrupcao["rotulo"] == "pedido_recusado":
         proxima = f"A API recusou o pedido (HTTP 400). Confira os filtros mínimos e o período máximo: {filtros}"
-    if interrupcao and interrupcao["rotulo"] == "desafio_anti_robo":
+    if interrupcao and interrupcao["rotulo"] in ("desafio_anti_robo", "acesso_recusado"):
         proxima = "A API respondeu com verificação humana. Não contorne: registre e use download oficial ou arquivo fornecido."
     return contrato_saida.montar_saida(
         execution_status="concluido_com_pendencias" if pendencias else "concluido",

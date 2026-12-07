@@ -19,9 +19,11 @@ Uso:
     python baixar_conjunto.py --conjunto cpgf --periodo 202610 --arquivo ~/Downloads/202610_CPGF.zip --pasta PROJETO
 """
 import argparse
+import re
 import shutil
 import sys
 import zipfile
+from datetime import date
 from pathlib import Path
 
 import conferir_csv
@@ -31,22 +33,45 @@ import transparencia_comum as tc
 MB = 1_000_000
 
 
-def marcador(registro):
-    """Trecho fixo do nome do arquivo do conjunto (ex.: CPGF, Despesas, NovoBolsaFamilia)."""
-    base = registro["caminho"].rsplit("/", 1)[-1].replace(".zip", "")
-    for marca in ("{periodo}", "{extracao}"):
-        base = base.replace(marca, "")
-    return base.strip("_") or registro["conjunto"]
+# Conjuntos com o mesmo nome de arquivo: o CSV de dentro do ZIP é que os distingue (observado em 7/12/2026).
+MEMBRO_ESPERADO = {
+    "despesas-execucao": re.compile(r"^\d{6}_Despesas\.csv$", re.I),
+    "despesas-favorecidos": re.compile(r"RecebimentosRecursosPorFavorecido", re.I),
+}
+# Cadastros publicados como retrato do dia: o arquivo de hoje é completo para a data.
+RETRATOS = {"ceis", "cnep", "cepim", "ceaf", "acordos-leniencia", "pep"}
 
 
-def corresponde(registro, periodo, nomes):
-    alvo = tc.normalizar(marcador(registro)).replace(" ", "")
-    per = (periodo or "").split("_")[0]
-    for nome in nomes:
-        n = tc.normalizar(nome).replace(" ", "")
-        if alvo in n and (not per or per in nome):
-            return True
-    return False
+def nome_esperado(registro, periodo, extracao=None):
+    """Expressão do nome do arquivo do conjunto no período (sem a pasta)."""
+    base = registro["caminho"].rsplit("/", 1)[-1]
+    padrao = re.escape(base).replace(re.escape("{periodo}"), re.escape(periodo or ""))
+    padrao = padrao.replace(re.escape("{extracao}"), re.escape(extracao) if extracao else r"\d{8}")
+    return re.compile("^" + padrao + "$", re.I)
+
+
+def corresponde(registro, periodo, nome_arquivo, membros=(), extracao=None):
+    """O arquivo fornecido tem o nome exato do conjunto e período (ZIP ou o CSV com o mesmo nome-base)
+    e, quando dois conjuntos dividem o nome, o CSV esperado dentro do ZIP."""
+    alvo = nome_esperado(registro, periodo, extracao)
+    nome = Path(nome_arquivo).name
+    if not (alvo.match(nome) or alvo.match(Path(nome).stem + ".zip")):
+        return False
+    membro = MEMBRO_ESPERADO.get(registro["conjunto"])
+    if membro is None:
+        return True
+    candidatos = list(membros) or [nome]
+    return any(membro.search(Path(m).name) for m in candidatos)
+
+
+def periodo_em_curso(registro, periodo, hoje):
+    """Período que ainda não terminou: o arquivo pode crescer (notas fiscais do mês, viagens do ano)."""
+    if registro["conjunto"] in RETRATOS or not periodo:
+        return False
+    per = periodo.split("_")[0]
+    atual = {"diaria": hoje.strftime("%Y%m%d"), "mensal": hoje.strftime("%Y%m"), "anual": hoje.strftime("%Y")}
+    referencia = atual.get(registro["periodicidade"])
+    return bool(referencia) and per >= referencia
 
 
 def _classificacao(registro):
@@ -96,14 +121,15 @@ def baixar_conjunto(args, abridor=None):
             tc.marcar_rejeitado(destino)
             return _falha(pasta, registro, periodo, url, rotulo, meta.get("http_status"), carimbo)
     if args.arquivo:
-        nomes = [destino.name]
+        membros = []
         if zipfile.is_zipfile(destino):
             with zipfile.ZipFile(destino) as z:
-                nomes += z.namelist()
-        if not corresponde(registro, periodo, nomes):
+                membros = z.namelist()
+        if not corresponde(registro, periodo, destino.name, membros, args.extracao):
             pendencias.append("arquivo_nao_corresponde_ao_pedido")
-            avisos.append(f"nenhum nome no arquivo traz {marcador(registro)!r} e o período {periodo!r}: "
-                          "confirme com o servidor de que conjunto e período é o arquivo")
+            avisos.append(f"o nome do arquivo ou o CSV de dentro dele não é o do conjunto {args.conjunto!r} no "
+                          f"período {periodo!r} ({registro['caminho']}): confirme com o servidor de que conjunto e "
+                          "período é o arquivo")
     conferencia = pasta / "conferencia" / carimbo
     resumos = conferir_csv.conferir_caminho(destino, conferencia)
     extraidos = []
@@ -123,8 +149,9 @@ def baixar_conjunto(args, abridor=None):
                 extraidos.append(str(alvo.relative_to(pasta)))
     for r in resumos:
         pendencias += r["pendencias"]
-    if periodo and registro["periodicidade"] in ("mensal", "anual") and args.conjunto == "notas-fiscais":
-        avisos.append("mes_corrente_pode_ser_parcial")
+    if periodo_em_curso(registro, periodo, getattr(args, "hoje", None) or date.today()):
+        pendencias.append("periodo_em_curso")
+        avisos.append(f"o período {periodo} ainda não terminou: o arquivo pode ser republicado com mais registros")
     gerados = [(f"conferencia/{carimbo}/{n}", "documentation", "conferência dos CSV por conferir_csv.py")
                for n in ("validacao.md", "conferencia.json")]
     gerados += [(str(p.relative_to(pasta)), "documentation", "registros fora do padrão")

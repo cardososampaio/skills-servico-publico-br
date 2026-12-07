@@ -37,7 +37,12 @@ COLUNAS_CSV = {
     "abrangencia": "ABRAGÊNCIA DA SANÇÃO", "orgao": "ÓRGÃO SANCIONADOR", "esfera": "ESFERA ÓRGÃO SANCIONADOR",
     "uf": "UF ÓRGÃO SANCIONADOR", "id": "CÓDIGO DA SANÇÃO", "tipo_pessoa": "TIPO DE PESSOA",
 }
-SITUACOES = ("vigente", "prazo_indeterminado", "sem_data_final", "futura", "encerrada", "data_invalida")
+SITUACOES = ("vigente", "prazo_indeterminado", "sem_data_final", "sem_prazo_por_natureza", "futura", "encerrada",
+             "data_invalida")
+# Categorias do CNEP sem prazo por natureza (observadas em 7/12/2026): não têm data final e não são impedimento
+# com vigência; vão à revisão como registro, sem gerar pendência de data.
+NATUREZA_SEM_PRAZO = ("multa", "publicacao extraordinaria", "perdimento de bens")
+PERMANENTES = ("sem prazo", "dissolucao compulsoria")
 
 
 def _texto(item, *chaves):
@@ -108,7 +113,12 @@ def classificar(reg, referencia):
     if inicio and inicio > referencia:
         return "futura"
     if fim is None:
-        return "prazo_indeterminado" if "sem prazo" in tc.normalizar(reg["categoria"]) else "sem_data_final"
+        categoria = tc.normalizar(reg["categoria"])
+        if any(t in categoria for t in PERMANENTES):
+            return "prazo_indeterminado"
+        if any(categoria.startswith(t) for t in NATUREZA_SEM_PRAZO):
+            return "sem_prazo_por_natureza"
+        return "sem_data_final"
     if fim < referencia:
         return "encerrada"
     return "vigente"
@@ -140,10 +150,42 @@ def situacao_do_codigo(classes):
         return "a_conferir"
     if "futura" in classes:
         return "sancao_futura"
+    if "sem_prazo_por_natureza" in classes:
+        return "registro_sem_prazo_de_vigencia"
     return "so_sancoes_encerradas"
 
 
-def conferir(caminho, referencia, codigos, pasta, data_arquivo=None):
+def validar_codigo(texto):
+    """Devolve os dígitos do CPF (11) ou CNPJ (14) com dígito verificador válido, ou None."""
+    d = tc.so_digitos(texto)
+    if len(d) == 11 and len(set(d)) > 1:
+        for n in (9, 10):
+            soma = sum(int(d[i]) * (n + 1 - i) for i in range(n))
+            if (soma * 10 % 11) % 10 != int(d[n]):
+                return None
+        return d
+    if len(d) == 14 and len(set(d)) > 1:
+        for n in (12, 13):
+            pesos = list(range(n - 7, 1, -1)) + list(range(9, 1, -1))
+            resto = sum(int(d[i]) * pesos[i] for i in range(n)) % 11
+            if (0 if resto < 2 else 11 - resto) != int(d[n]):
+                return None
+        return d
+    return None
+
+
+def separar_codigos(texto):
+    """Aceita vírgula, ponto e vírgula, espaço ou quebra de linha. Devolve (válidos, inválidos)."""
+    validos, invalidos = [], []
+    for parte in re.split(r"[,;\s]+", texto or ""):
+        if not parte.strip():
+            continue
+        codigo = validar_codigo(parte)
+        (validos if codigo else invalidos).append(codigo or parte.strip()[:20])
+    return validos, invalidos
+
+
+def conferir(caminho, referencia, codigos, pasta, data_arquivo=None, invalidos=()):
     registros, origem = ler_registros(caminho)
     pasta = Path(pasta)
     pasta.mkdir(parents=True, exist_ok=True)
@@ -169,11 +211,11 @@ def conferir(caminho, referencia, codigos, pasta, data_arquivo=None):
                 achados.append((r, "exata"))
             elif raiz and len(r["codigo"]) in (13, 14) and r["codigo"].zfill(14)[:8] == raiz:
                 achados.append((r, "mesma_raiz_outro_estabelecimento"))
-        classes = set()
+        classes, classes_raiz = set(), set()
         detalhes = []
         for r, forma in achados:
             classe = classificar(r, referencia)
-            classes.add(classe)
+            (classes if forma == "exata" else classes_raiz).add(classe)
             detalhe = {"sancao": r["id"], "cadastro": r["cadastro"], "comparacao": forma, "situacao": classe,
                        "categoria": r["categoria"], "inicio": r["inicio"], "fim": r["fim"] or "sem data final",
                        "abrangencia": r["abrangencia"] or "não informada", "orgao": r["orgao"],
@@ -181,11 +223,27 @@ def conferir(caminho, referencia, codigos, pasta, data_arquivo=None):
             detalhes.append(detalhe)
             linhas_saida.append({"codigo_pedido": tc.so_digitos(pedido), "codigo_registro": r["codigo"],
                                  "nome": r["nome"], **detalhe})
-        por_codigo[tc.so_digitos(pedido)] = {"situacao": situacao_do_codigo(classes), "registros": detalhes}
+        situacao = situacao_do_codigo(classes)
+        if not classes and {"vigente", "prazo_indeterminado", "sem_data_final", "data_invalida"} & classes_raiz:
+            situacao = "sancao_so_em_outro_estabelecimento"
+        por_codigo[tc.so_digitos(pedido)] = {"situacao": situacao, "registros": detalhes}
     _gravar(pasta, linhas_saida, por_codigo, referencia, data_arquivo, nome, cadastros)
     avisos, pendencias = [], []
+    if invalidos:
+        pendencias.append("codigo_invalido")
+        avisos.append({"rotulo": "codigo_invalido",
+                       "detalhe": f"{len(invalidos)} código(s) sem 11 ou 14 dígitos ou com dígito verificador "
+                                  "inválido não foram conferidos"})
+    if not codigos:
+        pendencias.append("nenhum_codigo_valido")
     if data_arquivo is None:
         pendencias.append("data_do_arquivo_desconhecida")
+    elif data_arquivo > referencia:
+        pendencias.append("arquivo_posterior_a_referencia")
+        avisos.append({"rotulo": "arquivo_posterior_a_referencia",
+                       "detalhe": f"arquivo de {data_arquivo.isoformat()}, referência {referencia.isoformat()}: o "
+                                  "cadastro de hoje não guarda todas as sanções já encerradas, e a ausência nele "
+                                  "não mostra a situação na data passada"})
     elif data_arquivo < referencia:
         avisos.append({"rotulo": "arquivo_anterior_a_referencia",
                        "detalhe": f"arquivo de {data_arquivo.isoformat()}, referência {referencia.isoformat()}: "
@@ -199,6 +257,13 @@ def conferir(caminho, referencia, codigos, pasta, data_arquivo=None):
         avisos.append({"rotulo": "outros_cadastros_nao_consultados", "detalhe": sorted(outros)})
     if any(v["situacao"] == "a_conferir" for v in por_codigo.values()):
         pendencias.append("sancao_sem_data_final_a_conferir")
+    if any(v["situacao"] == "sancao_so_em_outro_estabelecimento" for v in por_codigo.values()):
+        pendencias.append("sancao_em_outro_estabelecimento_a_avaliar")
+    if any(v["situacao"] == "registro_sem_prazo_de_vigencia" for v in por_codigo.values()) or \
+            contagem.get("sem_prazo_por_natureza"):
+        avisos.append({"rotulo": "sancao_sem_prazo_por_natureza",
+                       "detalhe": "multa, publicação extraordinária e perdimento de bens não têm data final; "
+                                  "não são impedimento com vigência, e o efeito vai à revisão jurídica"})
     if any(d["comparacao"] != "exata" for v in por_codigo.values() for d in v["registros"]):
         avisos.append({"rotulo": "sancao_em_outro_estabelecimento",
                        "detalhe": "há sanção registrada em CNPJ da mesma raiz; confira se alcança o fornecedor"})
@@ -213,14 +278,25 @@ def conferir(caminho, referencia, codigos, pasta, data_arquivo=None):
         execution_status="concluido_com_pendencias" if pendencias else "concluido",
         validation_status="valido", verification_status="parcialmente_verificado" if pendencias else "verificado",
         coverage_status="desconhecida", blocking_issues=pendencias,
-        next_action=("Confira as sanções sem data final no órgão sancionador e informe a data do arquivo."
-                     if pendencias else ""),
+        next_action=" ".join(PROXIMA[p] for p in pendencias if p in PROXIMA),
         dados={"arquivo": nome, "origem": origem, "cadastros": cadastros,
                "data_referencia": referencia.isoformat(),
                "data_arquivo": data_arquivo.isoformat() if data_arquivo else None,
                "registros_no_arquivo": len(registros), "situacao_das_sancoes": dict(contagem),
                "por_codigo": por_codigo, "avisos": avisos,
                "arquivos_gerados": ["sancoes_vigencia.csv", "sancoes_vigencia.md"]})
+
+
+PROXIMA = {
+    "codigo_invalido": "Corrija os códigos recusados (CPF com 11 dígitos, CNPJ com 14, dígito verificador válido) e rode de novo.",
+    "nenhum_codigo_valido": "Informe ao menos um CPF ou CNPJ válido em --codigos.",
+    "data_do_arquivo_desconhecida": "Informe a data do arquivo com --data-arquivo.",
+    "arquivo_posterior_a_referencia": "Para data passada, use o cadastro publicado naquela data ou consulte o órgão "
+                                      "sancionador; o arquivo de hoje não basta.",
+    "sancao_sem_data_final_a_conferir": "Confira com o órgão sancionador o prazo das sanções sem data final.",
+    "sancao_em_outro_estabelecimento_a_avaliar": "Há sanção vigente em outro estabelecimento da mesma empresa: "
+                                                 "leve à revisão jurídica antes de concluir.",
+}
 
 
 def _datas_referencia_api(caminho):
@@ -258,18 +334,20 @@ def principal(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("arquivo")
     parser.add_argument("--data-referencia", required=True, help="AAAA-MM-DD")
-    parser.add_argument("--codigos", default="", help="CPF ou CNPJ separados por vírgula")
+    parser.add_argument("--codigos", default="", help="CPF ou CNPJ separados por vírgula, ponto e vírgula ou espaço")
     parser.add_argument("--data-arquivo", help="AAAA-MM-DD; sem ela, lida do nome AAAAMMDD_*")
     parser.add_argument("--pasta", required=True)
     parser.add_argument("--modo", choices=contrato_saida.MODOS, default="diagnostico")
     args = parser.parse_args(argv)
     referencia = tc.data_br(args.data_referencia)
     data_arquivo = tc.data_br(args.data_arquivo) if args.data_arquivo else None
-    codigos = [c.strip() for c in args.codigos.split(",") if tc.so_digitos(c)]
+    codigos, invalidos = separar_codigos(args.codigos)
     try:
         if referencia is None or (args.data_arquivo and data_arquivo is None):
             raise tc.ErroTransparencia("data_invalida", "use AAAA-MM-DD")
-        resultado = conferir(args.arquivo, referencia, codigos, args.pasta, data_arquivo)
+        resultado = conferir(args.arquivo, referencia, codigos, args.pasta, data_arquivo, invalidos)
+        tc.registrar_saidas(Path(args.pasta), ["sancoes_vigencia.csv", "sancoes_vigencia.md"],
+                            f"transparencia-sancoes-{referencia.isoformat()}", "pessoal")
     except (tc.ErroTransparencia, OSError, ValueError) as erro:
         rotulo = getattr(erro, "rotulo", "arquivo_ilegivel")
         resultado = contrato_saida.montar_saida(

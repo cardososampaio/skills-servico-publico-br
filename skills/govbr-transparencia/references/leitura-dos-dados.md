@@ -26,8 +26,9 @@ regras gerais estão em [Semântica de despesa](semantica-despesa.md).
 - No arquivo diário de pagamento, a coluna `Extraorçamentário` marca movimentos fora do
   orçamento. Em 27/11/2026, 1.073 ordens bancárias extraorçamentárias somavam
   R$ -18,9 bilhões e levavam a soma do arquivo a R$ -5,3 bilhões. Separe antes de somar.
-- Valor em moeda estrangeira: use a coluna `Convertido pra R$`; a taxa de conversão não
-  é valor.
+- Valor em moeda estrangeira: use a coluna `Convertido pra R$`. `Valor Original do
+  Empenho` fica na moeda do empenho (303 empenhos em moeda estrangeira em 27/11/2026) e
+  valor unitário não é total; o script não soma essas colunas nem a taxa de conversão.
 
 ## Sanções
 
@@ -37,6 +38,11 @@ regras gerais estão em [Semântica de despesa](semantica-despesa.md).
 - Situação na data de referência: início futuro é sanção que ainda não vale; data final
   anterior é encerrada; sem data final, vale por prazo indeterminado quando a categoria
   diz "sem prazo determinado" e fica a conferir nos demais casos.
+- No CNEP, multa, publicação extraordinária e perdimento de bens não têm data final
+  (1.817 de 1.876 registros em 7/12/2026): são registro sem vigência, não impedimento.
+- Sanção vigente só em outro estabelecimento da mesma raiz de CNPJ não é do fornecedor
+  pedido, mas pode alcançá-lo: vai à revisão jurídica.
+- Para data passada, o arquivo de hoje não basta: sanções encerradas saem do cadastro.
 - Abrangência (campo `ABRAGÊNCIA DA SANÇÃO`, grafia do arquivo): "Todas as Esferas em
   todos os Poderes", "Em todos os Poderes da Esfera do órgão sancionador", "Na Esfera e
   no Poder do órgão sancionador", "No órgão sancionador", "Em outro órgão" ou

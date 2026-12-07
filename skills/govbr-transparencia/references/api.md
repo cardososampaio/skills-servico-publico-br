@@ -25,7 +25,10 @@ Endereço e situação no [registro de fontes](fontes-oficiais.csv) (`transparen
   caminhos); copiada em `assets/api-caminhos.json` com parâmetros, obrigatórios e
   filtros mínimos de cada caminho.
 - Datas em `DD/MM/AAAA`; mês em `AAAAMM`. Valores voltam como texto com vírgula
-  decimal (`"726.081.200,03"`).
+  decimal (`"726.081.200,03"`, em `despesas/por-orgao`) ou como número JSON
+  (`2019599.34`, em `contratos`), conforme o caminho. `dados.csv` grava número com
+  vírgula decimal, para a leitura ser a mesma nos dois casos.
+- Respostas de erro declaram `ISO-8859-1`; o script lê UTF-8 e, se falhar, Latin-1.
 
 ## Paginação
 
@@ -33,6 +36,10 @@ Endereço e situação no [registro de fontes](fontes-oficiais.csv) (`transparen
 - A página depois da última volta lista vazia `[]`. Só ela prova o fim da coleta.
 - `pagina=0` e página não numérica voltam HTTP 400.
 - Página menor que 15 pode ser a última, mas o script confirma com a seguinte.
+- Registro repetido entre páginas (mesmo `id`) indica que a ordem mudou durante a
+  coleta: algum outro pode ter ficado de fora. A coleta fica parcial e deve ser refeita.
+  Sem `id`, registros iguais são mantidos. Na retomada, prefira repetir a coleta inteira
+  quando o intervalo entre as execuções for longo.
 
 ## Erros observados
 
@@ -42,6 +49,7 @@ Endereço e situação no [registro de fontes](fontes-oficiais.csv) (`transparen
 | Filtro mínimo ausente (ex.: `despesas/documentos` sem unidade gestora) | 400, mensagem com os filtros mínimos |
 | Período acima do máximo (ex.: `viagens` com três meses) | 400, "O período deve ser de no máximo 1 mês." |
 | Página inválida | 400 |
+| Verificação humana da AWS WAF (páginas do portal) | 405; o script para com `desafio_anti_robo` |
 
 O script recusa antes do pedido caminho inexistente, parâmetro desconhecido e parâmetro
 obrigatório ausente. A mensagem do 400 não é guardada (o núcleo descarta o corpo de erro);
