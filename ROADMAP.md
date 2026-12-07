@@ -45,6 +45,10 @@ reuniões e redação) e `govbr-planejamento-riscos` (vai para contratações e 
 **Fase 1.** `govbr-ibge`, `govbr-transparencia`, `govbr-redacao`, `govbr-reunioes`.
 `govbr-ibge` concluída em 7/12/2026: testes, sete casos de avaliação, revisão
 independente e reavaliação depois das correções (seção 11 de [TESTES.md](TESTES.md)).
+`govbr-transparencia` concluída em 7/12/2026: download oficial, API com a chave do
+usuário e arquivo fornecido, sem contornar a verificação humana do portal; testes, sete
+casos de avaliação e revisão independente com 18 achados corrigidos (seção 13 de
+[TESTES.md](TESTES.md)).
 **Fase 2.** `govbr-processos`, `govbr-privacidade`, `govbr-conferencia-normativa`.
 **Fase 3.** `govbr-contratacoes` (conferência) e `govbr-parcerias`.
 **Fase 4.** `govbr-procedimentos` e elaboração completa em contratações, se as
@@ -74,7 +78,9 @@ Inspecionados em 6/12/2026 por leitura, sem executar código.
 - **artificialguybr/portal-da-transparencia-skill.** MIT. `scripts/pt.py` e o catálogo
   de `references/` podem ser aproveitados com atribuição em `metadata`. `scripts/site.py`
   fica excluído por inteiro: passa pelo desafio de segurança do portal com navegador
-  furtivo e reutiliza o cookie resultante.
+  furtivo e reutiliza o cookie resultante. Na implementação (7/12/2026), `pt.py` também ficou de fora
+  por trocar o user-agent por um de navegador; aproveitou-se só a ideia do catálogo, com
+  cada entrada conferida de novo.
 - **Falkzera/falcao-skills-open.** MIT. A skill de LGPD foi feita para aplicativos
   privados. Aproveitam-se só a matriz dado, finalidade, base legal, retenção, terceiros e
   destino e a estrutura do RIPD, adaptadas ao art. 23 da LGPD.
@@ -99,6 +105,7 @@ evidência em `avaliacoes/comportamento-2026-12-07/`).
 | Pesquisa profunda (5) | 5 atendeu | 2 atendeu, 3 parcial |
 | Relatórios (5) | 5 atendeu | 4 atendeu, 1 parcial |
 | IBGE (7) | 7 atendeu | 6 atendeu, 1 parcial |
+| Transparência (7) | 7 atendeu | 7 atendeu |
 
 Protocolo para as próximas rodadas:
 
@@ -119,6 +126,10 @@ plataforma é registrado à parte, com `"metodo": "nativo"`, e os dois são pont
 - Casos da `govbr-ibge` com mais discriminação: sem a skill, o modelo atendeu 6 de 7.
   Faltam cenários com armadilha que só a consulta conferida revela (lote acima do
   limite, nível especial com lista vazia, série com anos ausentes).
+- Casos da `govbr-transparencia` com mais discriminação: as duas condições atenderam
+  7 de 7. Faltam cenários em que só os scripts revelam o problema (registro repetido
+  entre páginas, período em curso, sanção só em outro estabelecimento, arquivo de outro
+  conjunto com o mesmo nome) e uma execução com chave da API.
 - `govbr-ibge`: não há comando para listar os municípios de uma mesorregião ou região
   imediata; hoje o filtro é feito à mão sobre o JSON da API de Localidades.
 - Avaliações de comportamento com mais discriminação: repetir cada condição mais de uma
@@ -127,7 +138,3 @@ plataforma é registrado à parte, com `"metodo": "nativo"`, e os dois são pont
 - Confirmar a vigência atual das IN de ETP, TR e pesquisa de preços antes da fase 3.
 - `govbr-dados/scripts/perfil_arquivo.py` e `minimizar.py` têm validadores próprios de
   CPF. Convergir para uma só implementação quando `govbr-privacidade` for escrita.
-- Contar os municípios pela API de localidades na fase 1. A Divisão Territorial
-  Brasileira de 2024 tem 5.569 municípios, com Boa Esperança do Norte (MT). O antigo
-  "5.570" somava o Distrito Federal e Fernando de Noronha aos municípios. A contagem de
-  registros da API não foi conferida e precisa ser medida, não presumida.

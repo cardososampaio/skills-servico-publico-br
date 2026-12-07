@@ -1,0 +1,28 @@
+conjunto,caminho,periodicidade,formato_periodo,ultimo_periodo_encontrado,data_verificacao,conferido,dados_pessoais,nota
+despesas,despesas/{periodo}_Despesas.zip,diaria,AAAAMMDD,20261130,2026-12-07,conteudo,sim,"Documentos emitidos no dia: 11 CSV (empenho, liquidação, pagamento e tabelas ligadas). Liquidação sem coluna de valor; o valor está em Liquidacao_EmpenhosImpactados. Pagamento com valores negativos (estornos) e CPF mascarado. Em 7/12 o último dia publicado era 30/11."
+despesas-execucao,despesas-execucao/{periodo}_Despesas.zip,mensal,AAAAMM,202611,2026-12-07,conteudo,nao,"Movimento do mês por classificação orçamentária, com empenhado, liquidado, pago e restos a pagar em colunas separadas; valores negativos são anulações. O ano é a soma dos meses."
+despesas-favorecidos,despesas-favorecidos/{periodo}_Despesas.zip,mensal,AAAAMM,202611,2026-12-07,existencia,sim,Recursos recebidos por favorecido no mês. Conteúdo não inspecionado: conferir colunas antes de usar.
+orcamento-despesa,orcamento-despesa/{periodo}_OrcamentoDespesa.zip,anual,AAAA,2026,2026-12-07,existencia,nao,Orçamento da despesa do exercício. Conteúdo não inspecionado.
+receitas,receitas/{periodo}_Receitas.zip,anual,AAAA,2026,2026-12-07,existencia,nao,Receitas do exercício. Conteúdo não inspecionado.
+transferencias,transferencias/{periodo}_Transferencias.zip,mensal,AAAAMM,202611,2026-12-07,existencia,nao,Transferências da União no mês. Conteúdo não inspecionado.
+servidores,servidores/{periodo}.zip,mensal,AAAAMM_Servidores_SIAPE,202609_Servidores_SIAPE,2026-12-07,existencia,sim,Cadastro e remuneração; o período leva sufixo. Só o sufixo Servidores_SIAPE foi conferido; 202610 ainda não publicado em 7/12.
+licitacoes,licitacoes/{periodo}_Licitacoes.zip,mensal,AAAAMM,202404,2026-12-07,existencia,sim,"Nenhum arquivo encontrado de 2024-05 em diante nos meses testados; o portal redireciona para o nome mesmo sem arquivo. Para período recente, use a API. Participantes trazem CPF sem máscara e nome."
+compras,compras/{periodo}_Compras.zip,mensal,AAAAMM,202611,2026-12-07,existencia,sim,Conteúdo não inspecionado.
+cpgf,cpgf/{periodo}_CPGF.zip,mensal,AAAAMM,202610,2026-12-07,existencia,sim,"Cartão de Pagamento do Governo Federal, por transação, com portador e favorecido."
+cpcc,cpcc/{periodo}_CPGFComprasCentralizadas.zip,mensal,AAAAMM,202611,2026-12-07,existencia,sim,Cartão de compras centralizadas; arquivo de 202611 com 520 bytes.
+cpdc,cpdc/{periodo}_CPDC.zip,mensal,AAAAMM,202610,2026-12-07,existencia,sim,Cartão de Pagamento da Defesa Civil.
+notas-fiscais,nfe/{periodo}_NFe.zip,mensal,AAAAMM,202612,2026-12-07,existencia,sim,O arquivo do mês corrente existe e é parcial: conferir a data de atualização.
+viagens,viagens/{periodo}_{extracao}_Viagens.zip,anual,AAAA,2026 (extração 20261204),2026-12-07,existencia,sim,"O nome traz a data de extração (AAAAMMDD), que muda; o script procura nos dias anteriores."
+emendas-parlamentares,emendas-parlamentares/EmendasParlamentares.zip,unica,sem período,arquivo único,2026-12-07,existencia,nao,"Base completa, sem período; cerca de 47 MB."
+ceis,ceis/{periodo}_CEIS.zip,diaria,AAAAMMDD,20261207,2026-12-07,conteudo,sim,"Retrato do cadastro no dia. Em 7/12 tinha 23.578 registros, 564 com data final vencida e 2.043 sem data final: presença no arquivo não é sanção vigente."
+cnep,cnep/{periodo}_CNEP.zip,diaria,AAAAMMDD,20261207,2026-12-07,existencia,sim,Retrato do cadastro no dia.
+cepim,cepim/{periodo}_CEPIM.zip,diaria,AAAAMMDD,20261204,2026-12-07,existencia,nao,Retrato do cadastro; não atualizado todo dia.
+ceaf,ceaf/{periodo}_CEAF.zip,diaria,AAAAMMDD,20261207,2026-12-07,existencia,sim,Retrato do cadastro no dia.
+acordos-leniencia,acordos-leniencia/{periodo}_AcordosLeniencia.zip,diaria,AAAAMMDD,20261207,2026-12-07,existencia,nao,Retrato do cadastro no dia.
+pep,pep/{periodo}_PEP.zip,mensal,AAAAMM,202610,2026-12-07,existencia,sim,Pessoas expostas politicamente.
+novo-bolsa-familia,novo-bolsa-familia/{periodo}_NovoBolsaFamilia.zip,mensal,AAAAMM,202610,2026-12-07,conteudo,sim,"ZIP de 331 MB com CSV de cerca de 2 GB, por beneficiário (nome e NIS). Código de município SIAFI, não IBGE. Mês de competência e mês de referência diferem em parcelas retroativas."
+bpc,bpc/{periodo}_BPC.zip,mensal,AAAAMM,202610,2026-12-07,existencia,sim,"ZIP de cerca de 195 MB, por beneficiário."
+garantia-safra,garantia-safra/{periodo}_GarantiaSafra.zip,mensal,AAAAMM,202610,2026-12-07,existencia,sim,Por beneficiário.
+seguro-defeso,seguro-defeso/{periodo}_SeguroDefeso.zip,mensal,AAAAMM,202610,2026-12-07,existencia,sim,Por beneficiário.
+auxilio-brasil,auxilio-brasil-saques/{periodo}_AuxilioBrasil.zip,mensal,AAAAMM,202212,2026-12-07,existencia,sim,Programa encerrado; série histórica.
+auxilio-emergencial,auxilio-emergencial/{periodo}_AuxilioEmergencial.zip,mensal,AAAAMM,202112,2026-12-07,existencia,sim,Programa encerrado; série histórica.

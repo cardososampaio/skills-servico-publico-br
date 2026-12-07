@@ -23,6 +23,8 @@ Ao conferir um resultado antes de seu uso em decisão, publicação ou prestaç�
 
 Para produzir ou corrigir a análise original, use `govbr-dados`. Devolva achados ao produtor e confira a versão corrigida.
 
+Para obter do Portal da Transparência o dado oficial que servirá de base à conferência (despesa, sanção vigente no CEIS ou no CNEP), use `govbr-transparencia`.
+
 ## Antes de começar
 
 Leia a [governança](references/governanca-e-dados.md). Com a avaliação do servidor, audite por script local os arquivos anexados ou em pastas, inclusive internos, restritos ou com dado pessoal, sem levar linhas à conversa. Identifique escopo, versão, artefatos, fórmulas, fontes autorizadas e quem produziu. Declare autorrevisão se o mesmo contexto ou a mesma implementação produziu e verificou o resultado. Se faltar evidência indispensável, registre o impedimento.

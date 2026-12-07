@@ -39,8 +39,10 @@ O que este script NÃO garante sozinho, e precisa de controles fora dele:
 Mensagens de erro nunca trazem trechos do corpo HTTP: só códigos de
 status, rótulos fixos e a URL sem consulta.
 
-Os metadados vão para <destino>.meta.json. Este script não consulta APIs
-que exijam credencial: cabeçalho de autenticação não deve passar pelo agente.
+Os metadados vão para <destino>.meta.json. Pela linha de comando, este script
+não envia credencial. Um script chamador pode passar cabeçalho de autenticação
+em cabecalhes, lido de variável de ambiente do usuário: os cabeçalhos do pedido
+nunca são gravados no .meta.json nem nas mensagens.
 Código de saída 0 somente para os resultados "ok" e "vazio".
 """
 import argparse
@@ -292,6 +294,11 @@ def baixar(url, destino, *, timeout=30, max_bytes=200_000_000, tentativas=3,
                 status = resposta.status
                 tipo = (resposta.headers.get("Content-Type") or "").split(";")[0].strip().lower()
                 meta.update(http_status=status, content_type=tipo)
+                # Cabeçalhos da resposta que datam a versão publicada (os do pedido nunca são gravados).
+                for cabecalho, campo in (("Last-Modified", "last_modified"), ("ETag", "etag")):
+                    valor = resposta.headers.get(cabecalho)
+                    if valor:
+                        meta[campo] = str(valor)[:200]
                 if status == 204:
                     encerrar("vazio", bytes=0, sha256=None)
                 else:

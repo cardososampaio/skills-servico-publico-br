@@ -23,6 +23,8 @@ description: "Encontra, consulta e valida tabelas oficiais do IBGE (SIDRA, Agreg
 - Para microdados (Censo, PNAD, POF com pesos), use `govbr-dados`: aqui só tabelas
   agregadas publicadas.
 - Para investigar por que duas fontes oficiais divergem, use `govbr-pesquisa-profunda`.
+- Para despesas, transferências, sanções e benefícios do Portal da Transparência, use
+  `govbr-transparencia`.
 - Para malhas, mapas e geociências, declare que estão fora do escopo.
 
 ## Antes de começar
