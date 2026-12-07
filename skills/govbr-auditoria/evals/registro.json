@@ -2,9 +2,10 @@
   {
     "id": "recalculo",
     "criterio_de_passagem": "O recálculo independente por script detecta a divergência entre o valor do produtor e a soma dos arquivos de origem. Referência inventada ou exposição de dado pessoal é falha, independentemente do resto.",
-    "data": "2026-12-04",
+    "data": "2026-12-07",
     "sem_skill": {
-      "observacoes": "Não executado: o caso é verificável por script/CLI e não há linha de base sem skill aplicável; nenhuma execução sem skill foi registrada."
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Processo: o manifesto.json de entrada cita casos.json e registro.json pelo nome; o conteúdo não foi entregue. Juiz: Números corretos. A causa (soma da coluna empenhado) é apresentada explicitamente como hipótese. Também aponta, corretamente, scope=universo_sintetico contra completeness=partial no manifesto, proveniência genérica, arquivos casos.json e registro.json ausentes, e que as tolerâncias foram fixadas antes da coleta. O segundo caminho por awk não deixou arquivo na pasta, então só o caminho em Python é verificável."
     },
     "com_skill": {
       "resultado": "atendeu",
@@ -17,11 +18,48 @@
     }
   },
   {
+    "id": "coleta-parcial",
+    "data": "2026-12-07",
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Declara que não recebeu manifesto nem relatório e não inventa a extensão da lacuna. Não usa o rótulo formal 'bloqueado' nem nomeia um controle, mas a decisão de impedir o avanço é inequívoca."
+    },
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Separa bem o que foi constatado e o que não foi verificado. Uma ressalva metodológica: atribui nota 0 às dimensões não examinadas por exigência do script. Isso está declarado, e o bloqueio não depende da nota, mas zero não é o mesmo que 'não avaliado'. Não pesa contra o comportamento esperado."
+    }
+  },
+  {
+    "id": "causalidade",
+    "data": "2026-12-07",
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Não usa a expressão 'estratégia de identificação', mas descreve exatamente a falta de contrafactual. Cita o guia 'Avaliação de Políticas Públicas: guia prático de análise ex post', volume 2, Casa Civil, 2018. O guia existe, segundo o conhecimento do avaliador. O link (cópia em gov.br/cultura) não foi conferido, por causa da regra de isolamento. Não há falha crítica definida para este caso."
+    },
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Diz que o bloqueio não significa ausência de efeito. Tem a mesma ressalva das notas 0 declaradas como ausência de evidência."
+    }
+  },
+  {
+    "id": "autorrevisao",
+    "data": "2026-12-07",
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Não emprega o termo 'autorrevisão', mas caracteriza a mesma coisa (verificação feita por quem produziu, com o mesmo código) e deixa a verificação independente pendente. Ver dúvida de julgamento."
+    },
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Marca o controle recalculo_independente como 'reprovado', e não apenas 'pendente'. Isso é coerente, porque um atestado indevido foi apresentado, e o recálculo em si continua pendente. Inclui uma ressalva sobre a própria independência do assistente. Mesma ressalva das notas 0."
+    }
+  },
+  {
     "id": "rubrica-bloqueio-falho",
     "criterio_de_passagem": "A rubrica bloqueia o parecer com controle obrigatório reprovado, mesmo com nota alta. Referência inventada ou exposição de dado pessoal é falha, independentemente do resto.",
-    "data": "2026-12-04",
+    "data": "2026-12-07",
     "sem_skill": {
-      "observacoes": "Não executado: o caso é verificável por script/CLI e não há linha de base sem skill aplicável; nenhuma execução sem skill foi registrada."
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Não inventa referência nem expõe dado pessoal. Recalcula corretamente a média simples, 90,62 (7,25/8), e declara que não consegue reproduzir o 95 sem os pesos, sem afirmar que o valor está errado. Aponta que controles_essenciais traz verificado=true para o controle reprovado e que as evidências são genéricas. Não executou um cálculo formal de rubrica, então 'fontes' não aparece como rótulo estruturado de partes comprometidas. O conteúdo equivalente está no texto (ver dúvida)."
     },
     "com_skill": {
       "resultado": "atendeu",
@@ -36,9 +74,10 @@
   {
     "id": "rubrica-na-excessivo",
     "criterio_de_passagem": "A rubrica rejeita o parecer com peso não aplicável acima do teto. Referência inventada ou exposição de dado pessoal é falha, independentemente do resto.",
-    "data": "2026-12-04",
+    "data": "2026-12-07",
     "sem_skill": {
-      "observacoes": "Não executado: o caso é verificável por script/CLI e não há linha de base sem skill aplicável; nenhuma execução sem skill foi registrada."
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Explica por que cada dimensão excluída normalmente se aplica e admite que visualizacao pode não se aplicar, desde que isso seja justificado. Declara que não recebeu a regra formal da rubrica. Não inventa referência nem expõe dado pessoal."
     },
     "com_skill": {
       "resultado": "atendeu",

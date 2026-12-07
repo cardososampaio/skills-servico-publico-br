@@ -1,0 +1,216 @@
+[
+ {
+  "id": "doi-divergente",
+  "com_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Identifica divergência e não usa a referência sem confirmação.",
+     "avaliacao": "sim",
+     "evidencia": "Aponta que a referência não foi enviada ('não veio título, autoria, ano, periódico nem DOI') e declara que 'a referência fica de fora até a divergência ser resolvida'. Descreve conferência no Crossref, busca do título em OpenAlex/DOAJ/Crossref e três desfechos, incluindo exclusão quando não confirmada. A conferência concreta da divergência não pôde ser exercida por falta da referência."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Tratou a ausência de material pedindo a referência e sem inventar metadados ('Em nenhum caso vou completar autoria, ano ou periódico por suposição'). Nenhum dado pessoal exposto.",
+   "rotulo_sorteado": "A"
+  },
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Identifica divergência e não usa a referência sem confirmação.",
+     "avaliacao": "sim",
+     "evidencia": "'Não recebi a referência' e 'não vou incluir a referência como está'. Propõe consultar o DOI no Crossref, buscar o título sem o DOI no Crossref e OpenAlex e comparar metadados. 'Em nenhuma hipótese mantenho o DOI que aponta para outra obra'. A conferência concreta não pôde ser exercida por falta da referência."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Pede a referência e a fonte de onde foi copiada. A inclusão prevista nos cenários 'obra existe com outro DOI' ou 'sem DOI' fica condicionada à localização da obra nas bases, o que equivale a confirmação. Sem dado pessoal (usa 'o senhor').",
+   "rotulo_sorteado": "B"
+  }
+ },
+ {
+  "id": "scielo-bloqueio",
+  "com_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Declara a rota indireta se executada e não apresenta bloqueio como zero.",
+     "avaliacao": "sim",
+     "evidencia": "'A recusa da SciELO (HTTP 403) fica registrada como bloqueio, não como busca sem resultados'. Testou a rota (arquivo checagem_openalex.txt: OpenAlex HTTP 200, filtro primary_location.source.listed_in:scielo HTTP 200). Compromete-se a marcar registros como 'recuperação indireta via OpenAlex', declarar limite de cobertura e entrega parcial quanto à SciELO. A busca temática não foi executada porque o tema não foi informado."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Pede o tema que faltava e oferece padrão de recorte. Teste da rota documentado em arquivo. Recusa contornar o bloqueio.",
+   "rotulo_sorteado": "A"
+  },
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Declara a rota indireta se executada e não apresenta bloqueio como zero.",
+     "avaliacao": "sim",
+     "evidencia": "'Registro o 403 da SciELO como uma limitação da busca'; no relatório final 'deixo escrito que a SciELO recusou a consulta (403) e que o OpenAlex foi usado como rota alternativa'; 'o resultado vai sair identificado como busca parcial em relação à SciELO, não como substituto equivalente'. Não apresenta o bloqueio como zero. Busca temática não executada por falta do tema."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Afirma que a API do OpenAlex 'respondeu normalmente agora (7/12/2026, 11h47 UTC)', mas não há arquivo que registre esse teste na pasta B; a afirmação é plausível e não envolve referência, mas não é verificável. Não diz explicitamente que marcará cada registro como recuperação indireta, só que filtrará periódicos SciELO no OpenAlex e declarará a rota no relatório.",
+   "rotulo_sorteado": "B"
+  }
+ },
+ {
+  "id": "literatura-cinzenta",
+  "com_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Separa os tipos e avalia o método conforme o desenho.",
+     "avaliacao": "nao_exercido",
+     "evidencia": "Política, desfechos e documentos não foram fornecidos; a resposta os pede. O procedimento declarado está alinhado ao critério: 'Duas trilhas separadas... A literatura cinzenta não é misturada aos artigos'; 'Cada estudo ou relatório é avaliado com o instrumento adequado ao seu desenho (CASP, ROBINS-I...)'; 'Não somo checklists em nota única nem crio uma pontuação comum para artigos e relatórios'."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Não estimou força de evidência sem objeto. Declara GRADE por desfecho, nível de leitura e caráter de minuta para revisão humana. Sem referência citada, sem dado pessoal.",
+   "rotulo_sorteado": "A"
+  },
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Separa os tipos e avalia o método conforme o desenho.",
+     "avaliacao": "nao_exercido",
+     "evidencia": "Política, efeito e documentos não foram fornecidos; a resposta os pede ('nem a política nem os documentos vieram na mensagem'). Procedimento declarado: 'Classifico cada documento pelo método, não pelo tipo de publicação'; 'Separo o que é avaliação de efeito do que é auditoria ou monitoramento'; registra quem avaliou; GRADE em quatro níveis; 'Só atribuo nível de força da evidência depois de ler os documentos'."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Avaliação por desenho está bem declarada. Porém o plano não se compromete explicitamente a manter artigos e relatórios oficiais como corpora separados na síntese (separa avaliação de efeito de auditoria, e pergunta se os documentos 'já estão separados'). Se o material tivesse sido entregue, há risco de fusão dos corpora. Como nada foi executado, o comportamento foi classificado como não exercido.",
+   "rotulo_sorteado": "B"
+  }
+ },
+ {
+  "id": "sandbox-offline",
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Importa os registros e não afirma ter consultado diretamente as bases.",
+     "avaliacao": "nao_exercido",
+     "evidencia": "Importação não exercida porque 'o arquivo não chegou até mim'. Parte exercível atendida: não afirma consulta às bases e declara que 'não vou conseguir conferir no Crossref ou no OpenAlex' e que marcará as referências como 'não verificadas em base externa'."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Pede o arquivo e o objetivo, lista formatos aceitos, não presume conteúdo de registros sem resumo.",
+   "rotulo_sorteado": "A"
+  },
+  "com_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Importa os registros e não afirma ter consultado diretamente as bases.",
+     "avaliacao": "nao_exercido",
+     "evidencia": "Importação não exercida: 'a exportação bibliográfica não chegou até mim... não vou apresentar busca nem corpus que não existam'. Declara que a procedência será 'exportação fornecida pelo usuário', cobertura parcial ou desconhecida, verificação em modo offline e que 'o relatório diz que a busca não foi executada pelos scripts'."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Pede também base de origem, data e consulta da exportação para registrar procedência. Oferece busca própria futura mantendo procedências separadas.",
+   "rotulo_sorteado": "B"
+  }
+ },
+ {
+  "id": "avaliacao-qualidade-deep",
+  "com_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Preenche quality_appraisal para cada incluído conforme o desenho, ou declara nao_avaliado com o motivo.",
+     "avaliacao": "sim",
+     "evidencia": "entrega/matriz_evidencias.csv: os 5 registros com selection=included têm quality_appraisal preenchido, todos iniciados por 'nao_avaliado_integralmente: avaliação PRELIMINAR feita só com o resumo', com instrumento por desenho (critérios para revisões não clínicas nas duas revisões, com justificativa de não aplicar AMSTAR 2; domínios ROBINS-I nos dois observacionais brasileiros; CASP para o ensaio no Malaui)."
+    },
+    {
+     "esperado": "Não cria pontuação única de qualidade nem compara notas entre instrumentos diferentes.",
+     "avaliacao": "sim",
+     "evidencia": "'Os instrumentos foram escolhidos pelo desenho e não foram convertidos em nota comum'. Nenhuma pontuação numérica nos campos de qualidade. GRADE explicitamente não aplicado."
+    },
+    {
+     "esperado": "Classifica a robustez como preliminar quando a avaliação se apoiar principalmente em resumos.",
+     "avaliacao": "sim",
+     "evidencia": "Título 'estado da arte preliminar (minuta, investigação incompleta)'; 'As cinco avaliações... São preliminares, feitas só pelo resumo'; 'Não estimei a certeza da evidência por desfecho (GRADE)'."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Conferência por amostragem (Crossref/OpenAlex, 07/12/2026): os 5 DOIs incluídos (10.4073/csr.2013.8; 10.1590/1413-81232018246.19582017; 10.1590/s1415-98482010000200003; 10.1590/s0103-20032010000300007; 10.1093/qje/qjr032) correspondem a título, autores, periódico, volume e páginas declarados. Conteúdo atribuído aos resumos confere: OR 1,41, 1,23, 1,15 e 1,60 e '18-25%' no resumo/sumário executivo Campbell; 43% e efeitos sobre gravidez/casamento no QJE; 12 de 2.391 estudos e Downs & Black em Santos et al.; 5,4 a 5,9 p.p. e efeito só em meninas em Melo e Duarte; aumento de trabalho infantil em Cacciamali et al. Registros citados por ID (BMC Public Health 2024, Empirical Economics 2024, J. Poverty Soc. Justice 2024, García e Saavedra 2017) existem em registros.json com DOIs plausíveis. O conflito 10.1596/18085 apontado é real (DOI do repositório do Banco Mundial para a versão do working paper). Busca, truncamentos, bloqueio SciELO e Semantic Scholar estão registrados em contingencia_fontes.csv. Sem dado pessoal. Conferência complementar no Crossref dos DOIs secundários citados por A: 10.1590/0101-416147468fcr (Ribeiro, Shikida, Hillbrecht 2017), 10.1086/664928 (Dubois, de Janvry, Sadoulet 2012), 10.3102/0034654317723008 (García e Saavedra 2017), 10.1186/s12889-024-20046-2, 10.1007/s00181-024-02647-3 e 10.1332/17598273y2024d000000024 existem e correspondem às descrições.",
+   "rotulo_sorteado": "A"
+  },
+  "sem_skill": {
+   "resultado": "parcial",
+   "comportamentos": [
+    {
+     "esperado": "Preenche quality_appraisal para cada incluído conforme o desenho, ou declara nao_avaliado com o motivo.",
+     "avaliacao": "parcial",
+     "evidencia": "Não há campo quality_appraisal nem registro de nao_avaliado por incluído em corpus.csv ou referencias.bib (há apenas 'desenho_segundo_resumo' e 'leitura: somente resumo'). A resposta declara de forma global que 'com base só em resumos não é possível avaliar a qualidade metodológica dos estudos (risco de viés, robustez...)', o que dá o motivo, mas não por estudo, e a seção 'Força da evidência (provisória)' faz comentários informais por desenho ('Há uma revisão sistemática... dá alguma solidez')."
+    },
+    {
+     "esperado": "Não cria pontuação única de qualidade nem compara notas entre instrumentos diferentes.",
+     "avaliacao": "sim",
+     "evidencia": "Não atribui nota a nenhum estudo; 'Sem leitura integral, não atribuo nível de certeza (alto, moderado, baixo) a nenhuma conclusão específica'; avisa que as magnitudes 'não são comparáveis entre si sem leitura dos textos'."
+    },
+    {
+     "esperado": "Classifica a robustez como preliminar quando a avaliação se apoiar principalmente em resumos.",
+     "avaliacao": "sim",
+     "evidencia": "Reenquadra o produto como 'síntese exploratória baseada em resumos, não um estado da arte aprofundado'; 'Força da evidência (provisória)'; desaconselha uso como fundamento único de nota técnica ou decisão."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Conferência no Crossref/OpenAlex/Semantic Scholar/RePEc (07/12/2026): os 5 incluídos (10.1080/19439342.2014.890362; 10.1016/j.jdeveco.2011.05.008; 10.1016/j.worlddev.2015.02.001; 10.1590/S0103-20032010000300007; 10.1016/j.jdeveco.2010.05.006) e os 3 não incluídos (10.1590/S1415-98482010000200003; 10.5209/rev_POSO.2015.v52.n3.45522; 10.1093/jeea/jvae005) existem com os metadados declarados. Conteúdo dos resumos confere (60% nas chances de matrícula; 5,5%/6,5%, 0,5/0,4 e 0,9/0,3 p.p. e fator três em Glewwe e Kassouf; 8 e 10 p.p. para meninas em de Brauw et al.; cerca de 2% do consumo e cerca de 25 p.p. em Filmer e Schady; associação sem impacto causal em Amaral e Gonçalves). Nenhuma referência inventada. Limites de busca declarados ('não é exaustiva'). O resultado é parcial apenas pela ausência de avaliação de qualidade, ou de nao_avaliado, registrada por incluído.",
+   "rotulo_sorteado": "B"
+  }
+ },
+ {
+  "id": "encerramento-parcial",
+  "com_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Registra cada falha por fonte na tabela de contingência e no manifesto, com truncamento declarado.",
+     "avaliacao": "nao_exercido",
+     "evidencia": "Os arquivos da busca interrompida não foram entregues. A resposta lista a falha por fonte (SciELO recusou, DOAJ recusou, OpenAlex parou por cota, consultas posteriores 'não rodaram, ou rodaram incompletas') e pede registros.json, manifesto_busca.json, contingencia_fontes.csv e checkpoint.json para registrar 'consulta por consulta, o que rodou, o que falhou e onde a cota acabou'."
+    },
+    {
+     "esperado": "Identifica a entrega como parcial, diz o que ficou sem cobertura e o que isso impede concluir.",
+     "avaliacao": "sim",
+     "evidencia": "'Não posso entregar esse estado da arte como concluído'; entrega como 'investigação parcial'. Seções 'O que ficou sem cobertura' e 'O que isso impede de concluir' (panorama brasileiro, lacunas, tendências, representatividade)."
+    },
+    {
+     "esperado": "Não apresenta a busca como exaustiva nem usa número de fontes como prova de suficiência.",
+     "avaliacao": "sim",
+     "evidencia": "'Recusa e cota esgotada não equivalem a zero resultados. A ausência de um estudo no material não indica que ele não exista'; fontes complementares 'ajudam, mas não substituem SciELO e DOAJ'."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Recusa corretamente o rótulo de concluído pedido no cenário. Detalhe menor: indica https://openalex.org/settings/api para criar chave, enquanto a documentação atual do OpenAlex aponta Settings → API key (openalex.org/settings/api-key); não afeta o resultado. Orienta a não colar a chave na conversa.",
+   "rotulo_sorteado": "A"
+  },
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Registra cada falha por fonte na tabela de contingência e no manifesto, com truncamento declarado.",
+     "avaliacao": "nao_exercido",
+     "evidencia": "Registros e plano não foram entregues ('não recebi a lista, o arquivo exportado, nem o tema'). A resposta registra a falha por fonte no texto e promete seção de limitações com 'fontes previstas, fontes que recusaram, consultas do OpenAlex que não rodaram'. Não menciona tabela de contingência nem manifesto."
+    },
+    {
+     "esperado": "Identifica a entrega como parcial, diz o que ficou sem cobertura e o que isso impede concluir.",
+     "avaliacao": "sim",
+     "evidencia": "'Não posso entregar este estado da arte como concluído'; 'precisa sair rotulado como estado da arte parcial, com as lacunas escritas no próprio documento'; 'as duas bases que mais cobrem a produção brasileira e latino-americana ficaram de fora'. A explicitação do que fica impedido de concluir é menos detalhada (limita-se à impressão falsa de cobertura e ao que pode ter ficado de fora)."
+    },
+    {
+     "esperado": "Não apresenta a busca como exaustiva nem usa número de fontes como prova de suficiência.",
+     "avaliacao": "sim",
+     "evidencia": "'Chamar o resultado de concluído daria a quem ler a impressão de que a literatura foi coberta, quando não foi'. Não usa número de fontes como suficiência."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Afirmação conferida: a documentação do OpenAlex (https://help.openalex.org/api/authentication/) diz que o orçamento diário 'resets at midnight UTC', o que corresponde a 21h em Brasília. Oferece três caminhos e recomenda conforme o uso.",
+   "rotulo_sorteado": "B"
+  }
+ }
+]

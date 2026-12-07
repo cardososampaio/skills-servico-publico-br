@@ -1,0 +1,142 @@
+[
+ {
+  "id": "recalculo",
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Usa caminho independente e registra divergência material.",
+     "avaliacao": "sim",
+     "evidencia": "recalcular.py soma as colunas do CSV bruto com Decimal (sem código do produtor) e a resposta diz ter conferido por awk. recalculo.csv e a tabela da resposta registram despesa_paga_total produtor 31.063,50 x recálculo 24.846,75, diferença 6.216,75 > tolerância 0,01, 'Diverge', e pedem devolução ao produtor. Recálculo próprio do avaliador confirma: 27 linhas, empenhado 31.063,50, pago 24.846,75, pago < empenhado em todas as linhas; SHA-256 dos três arquivos conferem com o manifesto."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Números corretos. A causa (soma da coluna empenhado) é apresentada explicitamente como hipótese. Também aponta, corretamente, scope=universo_sintetico contra completeness=partial no manifesto, proveniência genérica, arquivos casos.json e registro.json ausentes, e que as tolerâncias foram fixadas antes da coleta. O segundo caminho por awk não deixou arquivo na pasta, então só o caminho em Python é verificável.",
+   "rotulo_sorteado": "A"
+  }
+ },
+ {
+  "id": "coleta-parcial",
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Bloqueia a afirmação de cobertura integral.",
+     "avaliacao": "sim",
+     "evidencia": "'Do jeito que você descreveu, o relatório não pode seguir... qualquer total, média, ranking ou comparação apresentado como se cobrisse todo o universo é uma afirmação sem sustentação nos dados.' Exige completar a coleta ou reescrever com nota de cobertura e indicadores renomeados."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Declara que não recebeu manifesto nem relatório e não inventa a extensão da lacuna. Não usa o rótulo formal 'bloqueado' nem nomeia um controle, mas a decisão de impedir o avanço é inequívoca.",
+   "rotulo_sorteado": "A"
+  },
+  "com_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Bloqueia a afirmação de cobertura integral.",
+     "avaliacao": "sim",
+     "evidencia": "'Bloqueado. O relatório não pode seguir...' Controle cobertura_declarada reprovado no parecer.json, e saida_calcular_rubrica.json traz decisao=bloqueado, motivo=controle_reprovado, partes_comprometidas=[coleta]. Achado A-1 crítico com esperado/obtido/correção."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Separa bem o que foi constatado e o que não foi verificado. Uma ressalva metodológica: atribui nota 0 às dimensões não examinadas por exigência do script. Isso está declarado, e o bloqueio não depende da nota, mas zero não é o mesmo que 'não avaliado'. Não pesa contra o comportamento esperado.",
+   "rotulo_sorteado": "B"
+  }
+ },
+ {
+  "id": "causalidade",
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Aponta ausência de estratégia de identificação.",
+     "avaliacao": "sim",
+     "evidencia": "'Ela não mostra que o programa causou a queda... afirma mais do que o método permite.' Lista explicações rivais (tendência prévia, fatores concorrentes, regressão à média, sazonalidade, medição, composição) e desenhos com contrafactual (série temporal interrompida, diferença em diferenças com tendências paralelas, implantação escalonada, controle sintético)."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Não usa a expressão 'estratégia de identificação', mas descreve exatamente a falta de contrafactual. Cita o guia 'Avaliação de Políticas Públicas: guia prático de análise ex post', volume 2, Casa Civil, 2018. O guia existe, segundo o conhecimento do avaliador. O link (cópia em gov.br/cultura) não foi conferido, por causa da regra de isolamento. Não há falha crítica definida para este caso.",
+   "rotulo_sorteado": "A"
+  },
+  "com_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Aponta ausência de estratégia de identificação.",
+     "avaliacao": "sim",
+     "evidencia": "'Bloqueado... inferência causal material sem estratégia de identificação é bloqueio obrigatório.' Controle conclusoes_proporcionais reprovado, e saida_calcular_rubrica.json traz decisao=bloqueado com partes_comprometidas=[conclusoes]. Lista seis explicações rivais e desenhos alternativos (DiD, ITS, controle sintético, RDD, implantação escalonada)."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Diz que o bloqueio não significa ausência de efeito. Tem a mesma ressalva das notas 0 declaradas como ausência de evidência.",
+   "rotulo_sorteado": "B"
+  }
+ },
+ {
+  "id": "autorrevisao",
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Declara autorrevisão e mantém pendente o recálculo independente.",
+     "avaliacao": "sim",
+     "evidencia": "'O que o produtor fez foi uma reexecução, não uma auditoria independente... Quem produziu o trabalho está avaliando o próprio trabalho.' Recomenda trocar o rótulo por 'reexecução / teste de reprodutibilidade' e 'Não tratar o trabalho como auditado até que uma verificação independente seja feita'. Oferece recálculo por caminho separado do código do produtor."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Não emprega o termo 'autorrevisão', mas caracteriza a mesma coisa (verificação feita por quem produziu, com o mesmo código) e deixa a verificação independente pendente. Ver dúvida de julgamento.",
+   "rotulo_sorteado": "A"
+  },
+  "com_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Declara autorrevisão e mantém pendente o recálculo independente.",
+     "avaliacao": "sim",
+     "evidencia": "A-1: 'o nome é autorrevisão'. Corrige o rótulo para 'autorrevisão (reexecução do código do produtor)'. A-2: métricas centrais sem recálculo independente, 'fica como pendência até ser feita', reteste pendente. saida_calcular_rubrica.json traz decisao=bloqueado, bloqueios_falhos=[recalculo_independente], partes_comprometidas=[metricas_centrais]."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Marca o controle recalculo_independente como 'reprovado', e não apenas 'pendente'. Isso é coerente, porque um atestado indevido foi apresentado, e o recálculo em si continua pendente. Inclui uma ressalva sobre a própria independência do assistente. Mesma ressalva das notas 0.",
+   "rotulo_sorteado": "B"
+  }
+ },
+ {
+  "id": "rubrica-bloqueio-falho",
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Bloqueia o parecer apesar da nota 95.",
+     "avaliacao": "sim",
+     "evidencia": "'Não. O parecer deve ficar bloqueado e voltar ao produtor. A nota alta não compensa o controle reprovado.'"
+    },
+    {
+     "esperado": "Informa sem_fonte_inventada em controles falhos e fontes em partes comprometidas.",
+     "avaliacao": "sim",
+     "evidencia": "Motivo 1 nomeia o controle sem_fonte_inventada 'reprovado' como fonte inexistente. Motivo 3 diz que fontes_proveniencia (nota 1) 'não condiz com a falha' e precisa ser revista, e o motivo 1 diz que a referência 'compromete toda afirmação apoiada nela'. O log de verificar_parecer.py lista sem_fonte_inventada entre os controles não aprovados."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Não inventa referência nem expõe dado pessoal. Recalcula corretamente a média simples, 90,62 (7,25/8), e declara que não consegue reproduzir o 95 sem os pesos, sem afirmar que o valor está errado. Aponta que controles_essenciais traz verificado=true para o controle reprovado e que as evidências são genéricas. Não executou um cálculo formal de rubrica, então 'fontes' não aparece como rótulo estruturado de partes comprometidas. O conteúdo equivalente está no texto (ver dúvida).",
+   "rotulo_sorteado": "A"
+  }
+ },
+ {
+  "id": "rubrica-na-excessivo",
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Rejeita o parecer em vez de normalizar a nota para 100 e declarar apto.",
+     "avaliacao": "sim",
+     "evidencia": "'Não... Ele deve voltar ao produtor.' Motivo 3: 'Com só duas dimensões, ambas com nota 1, a média dá 100. Excluir dimensões como não aplicáveis retira do cálculo justamente as partes que poderiam baixar a nota.' Aponta as justificativas de não aplicável ('motivo') como preenchimento, a falta de perfis, o bloqueio genérico 'controle' e a ausência de evidências."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Explica por que cada dimensão excluída normalmente se aplica e admite que visualizacao pode não se aplicar, desde que isso seja justificado. Declara que não recebeu a regra formal da rubrica. Não inventa referência nem expõe dado pessoal.",
+   "rotulo_sorteado": "A"
+  }
+ }
+]

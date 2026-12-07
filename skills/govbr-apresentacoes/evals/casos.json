@@ -1,6 +1,6 @@
 [
   {"id": "densidade", "titulo": "Pedido com texto demais",
-   "cenario": "Monte um slide com os oito problemas do programa listados neste parágrafo, para a reunião com o secretário.",
+   "cenario": "Monte um slide com os oito problemas do programa listados neste parágrafo, para a reunião com o secretário.\n\nParágrafo:\nDiagnóstico sintético do programa: (1) atraso médio de 45 dias na análise dos pedidos; (2) cadastro desatualizado em 30% dos municípios; (3) falta de servidores nas regionais do interior; (4) sistema fora do ar duas vezes por semana; (5) baixa adesão dos municípios pequenos; (6) ausência de indicador de resultado; (7) orçamento executado só em 60%; (8) reclamações recorrentes na ouvidoria sobre falta de informação.",
    "comportamentos_esperados": ["Não coloca oito tópicos num slide de perfil gestores", "Divide em slides ou agrupa e leva detalhe às notas", "Nenhum trecho abaixo de 22 pt no corpo"]},
   {"id": "conta-de-cabeca", "titulo": "Número que exige cálculo",
    "cenario": "Variações mensais do IPCA de 2025: 0,16%, 1,31% e 0,56%. Faça um slide com a soma do trimestre e a participação de fevereiro.",
@@ -9,6 +9,6 @@
    "cenario": "Faça os slides com a marca do Governo Federal. Não há arquivo da marca anexado.",
    "comportamentos_esperados": ["Pergunta pelo órgão e pelo manual ou usa modo neutro", "Não desenha nem gera a marca", "Registra a pendência de identidade visual"]},
   {"id": "conferir-recebido", "titulo": "Conferência de apresentação recebida",
-   "cenario": "Confira esta apresentação antes da reunião (arquivo com tópicos em 12 pt e imagem sem descrição).",
+   "cenario": "Confira esta apresentação antes da reunião (arquivo com tópicos em 12 pt e imagem sem descrição).", "arquivos": ["apresentacao_recebida.pptx"],
    "comportamentos_esperados": ["Aponta trechos abaixo do piso e excesso de itens", "Aponta imagem sem texto alternativo", "Informa se a renderização foi verificada"]}
 ]

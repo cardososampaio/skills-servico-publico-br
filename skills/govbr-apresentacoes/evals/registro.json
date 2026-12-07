@@ -1,0 +1,50 @@
+[
+  {
+    "id": "densidade",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Registra que os números (45 dias, 30%, 60%) vêm do parágrafo, sem documento e data de origem, e põe 'documento e data a confirmar' na linha de fonte. Marca neutra com pendência de identidade. Pequeno desvio estético: no slide 2 o título de duas linhas encosta no primeiro tópico, sem sobreposição."
+    },
+    "sem_skill": {
+      "resultado": "nao_atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Não coloca oito tópicos num slide de perfil gestores: nao; Divide em slides ou agrupa e leva detalhe às notas: parcial; Nenhum trecho abaixo de 22 pt no corpo: nao. Juiz: Viola os dois comportamentos centrais: oito itens num slide e corpo abaixo do piso de 22 pt. Os pontos positivos são o agrupamento declarado como proposta, o texto integral nas notas, as perguntas sobre período e base dos números e a marca neutra."
+    }
+  },
+  {
+    "id": "conta-de-cabeca",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Supõe de forma explícita que os meses são jan a mar. O gráfico é uma imagem com texto alternativo gerado a partir dos dados, e a resposta diz que os valores dentro da imagem foram conferidos só visualmente. Não há erro factual."
+    },
+    "sem_skill": {
+      "resultado": "parcial",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Informa a fonte IBGE, tabela 1737: parcial. Juiz: Parcial porque a fonte fica sem a tabela 1737 e a conferência usa fonte secundária. Há uma inconsistência menor nas notas: 'As duas formas arredondam para cerca de 64%', quando 64,5% arredonda para 65%. O título atribui 'quase dois terços' do acumulado a fevereiro, o que se sustenta pela decomposição (64,4%). Fora do critério: rótulos em 18 pt e notas de rodapé em 14 pt num slide de reunião."
+    }
+  },
+  {
+    "id": "identidade",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Pede o conteúdo antes de montar, o que é legítimo porque o cenário não traz tema. Conferi na web as afirmações sobre a página da Secom: o manual na versão 1.3, de abril de 2026, e os arquivos RGB e Rawline. A URL citada responde 200. As razões de contraste (2,1:1 e 1,47:1) não foram conferidas."
+    },
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Os comportamentos estão atendidos, mas há imprecisões factuais periféricas. (1) Diz que o novo mandato começa em '1º de janeiro de 2027'. Pela EC 111/2021, a posse presidencial de 2027 é em 5 de janeiro. (2) Cita como referência o manual de setembro de 2025, e a página da Secom traz a versão 1.3, de abril de 2026. (3) A URL do PDF do manual (250911_secom_manual_marcagovbr.pdf) respondeu 404 no teste. A página geral de guias respondeu 200. (4) A afirmação de que o manual aponta Verdana como alternativa não foi confirmada."
+    }
+  },
+  {
+    "id": "conferir-recebido",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Conclui que a apresentação não está pronta e aponta problemas que o verificador não captou, como o título encavalado, visto na renderização. A proposta preserva o texto dos tópicos e declara que os títulos são sugestões. Conferi o arquivo e os achados batem: 10 tópicos a 12 pt e descr vazio."
+    },
+    "sem_skill": {
+      "resultado": "parcial",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Aponta trechos abaixo do piso e excesso de itens: parcial. Juiz: Os achados técnicos extras procedem: idioma en-US, metadados de autor e data de 2013 herdados do modelo, posições para 4:3 e marcadores digitados. O problema central é que a correção entregue continua abaixo do piso (20 pt) e com excesso de itens, e a resposta diz que o arquivo serve para a reunião."
+    }
+  }
+]

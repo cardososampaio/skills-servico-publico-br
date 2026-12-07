@@ -151,8 +151,9 @@ profunda; e os pacotes ZIP em `baixar/` regravados.
   `pymupdf` 2.2 e LibreOffice). No Python do sistema (3.12.3, sem
   `python-pptx` e sem PyMuPDF), a mesma suíte registra 1 falha e 24 erros,
   todos por dependência ausente. O validador em modo de desenvolvimento
-  passa nas 6 skills, com 23 avisos, todos sobre avaliações de
-  comportamento sem resultado registrado. Detalhes, ambiente completo e o
+  passava nas 6 skills, com 23 avisos sobre avaliações de comportamento
+  sem resultado. Em 7/12/2026 os 31 casos pendentes foram executados e
+  julgados por agentes separados (seção 10 de `TESTES.md`). Detalhes, ambiente completo e o
   que ficou sem verificação em [`TESTES.md`](TESTES.md). A portabilidade
   por plataforma não foi testada aqui; ver
   [`PORTABILIDADE.md`](PORTABILIDADE.md).

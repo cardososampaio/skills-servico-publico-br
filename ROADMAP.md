@@ -40,7 +40,7 @@ reuniões e redação) e `govbr-planejamento-riscos` (vai para contratações e 
 | Definir o Perfil Conversacional no contrato | Feito. `CONTRATO.md`, seção 6 |
 | Criar a avaliação de roteamento | Feito. 46 casos e `scripts/avaliar_roteamento.py`; nenhuma rodada com modelo ainda |
 | Definir perfis de agente para o Copilot | Feito. Três perfis, todos com até 8 skills |
-| Registrar avaliações de comportamento das seis skills | Pendente. 31 casos sem resultado (ver abaixo) |
+| Registrar avaliações de comportamento das seis skills | Feito em 7/12/2026. 31 casos, com as limitações descritas abaixo |
 
 **Fase 1.** `govbr-ibge`, `govbr-transparencia`, `govbr-redacao`, `govbr-reunioes`.
 **Fase 2.** `govbr-processos`, `govbr-privacidade`, `govbr-conferencia-normativa`.
@@ -81,13 +81,23 @@ Inspecionados em 6/12/2026 por leitura, sem executar código.
   leitura servem de casos de teste para as fases 1 e 2 (contagem fixa de municípios,
   coleta limitada a cinco páginas, sanção sem filtro de vigência, erros de CSV ignorados).
 
-## Avaliações de comportamento pendentes
+## Avaliações de comportamento
 
 O validador só aceita um caso como avaliado quando `evals/registro.json` traz o
-resultado sem a skill e com a skill. Em 6/12/2026 faltavam 31 casos: apresentações 4,
-auditoria 6, busca acadêmica 6, dados 5, pesquisa profunda 5, relatórios 5.
+resultado sem a skill e com a skill. Em 6/12/2026 faltavam 31 casos. Em 7/12/2026
+foram executados e julgados (resultados e limites na seção 10 de [TESTES.md](TESTES.md);
+evidência em `avaliacoes/comportamento-2026-12-07/`).
 
-Protocolo para registrar:
+| Skill | Com a skill | Sem a skill |
+|---|---|---|
+| Apresentações (4) | 4 atendeu | 1 atendeu, 2 parcial, 1 não atendeu |
+| Auditoria (6) | 3 atendeu (3 já registrados) | 6 atendeu |
+| Busca acadêmica (6) | 6 atendeu | 5 atendeu, 1 parcial |
+| Dados (5) | 5 atendeu | 5 parcial |
+| Pesquisa profunda (5) | 5 atendeu | 2 atendeu, 3 parcial |
+| Relatórios (5) | 5 atendeu | 4 atendeu, 1 parcial |
+
+Protocolo para as próximas rodadas:
 
 1. Quem executa o caso não vê `comportamentos_esperados` nem `criterio_de_passagem`.
 2. Cada caso roda duas vezes, em sessões novas, com o mesmo modelo: uma sem a skill e
@@ -103,6 +113,14 @@ plataforma é registrado à parte, com `"metodo": "nativo"`, e os dois são pont
 
 ## Outras pendências
 
+- `govbr-apresentacoes/scripts/montar_apresentacao.py` desenha a linha de fonte no slide
+  só nos layouts `numero`, `grafico`, `tabela` e `imagem`. Nos layouts `lista`,
+  `afirmacao`, `comparacao` e `encaminhamentos`, o campo `fonte` vai só para as notas,
+  contra a regra do SKILL.md, e o verificador aceita. Achado na avaliação de 7/12/2026,
+  confirmado no código, ainda não corrigido.
+- Avaliações de comportamento com mais discriminação: repetir cada condição mais de uma
+  vez, em sessões separadas por caso, e dar material aos cenários de uma frase (auditoria
+  e busca acadêmica), onde as duas condições atenderam e a diferença não aparece.
 - Confirmar a vigência atual das IN de ETP, TR e pesquisa de preços antes da fase 3.
 - `govbr-dados/scripts/perfil_arquivo.py` e `minimizar.py` têm validadores próprios de
   CPF. Convergir para uma só implementação quando `govbr-privacidade` for escrita.
