@@ -15,9 +15,7 @@ Erros de interpretação mais comuns em cada área. Leia a seção do domínio d
 
 ## Orçamento e finanças
 
-- SIOP, Tesouro, CGU e SICONFI têm finalidades, granularidade e escopos diferentes. Consulte manual/dicionário, exercício e atualização. Distinga dotação inicial/autorizada, empenho, liquidação e pagamento; não some estágios. Restos a pagar, cancelamentos, estornos, despesas intraorçamentárias e transferências exigem regra explícita. Valor pago no ano pode corresponder a empenho anterior. Indique nominal/real e unidade. Não trate dotação menos pago como recurso livre.
-- Classifique órgão, UO/UG, função/subfunção, programa, ação, natureza/grupo e fonte conforme exercício. Códigos/hierarquia podem mudar. Emendas: autor, tipo, instrumento, etapa, favorecido e execução não são intercambiáveis. Transferência intergovernamental pode gerar dupla contagem ao somar despesas de entes; consolidação exige eliminar fluxos internos conforme metodologia.
-- SICONFI: cobertura por ente, período e demonstrativo (RREO, RGF, DCA, MSC); diferencie versões retificadas, periodicidade e unidade. Não misture demonstrativos sem conciliação. Use MCASP/MDF vigentes no exercício para conceitos.
+As regras de orçamento, execução, emendas, demonstrativos fiscais, sanções e coleta parcial estão em [semantica-despesa.md](semantica-despesa.md), compartilhada com a auditoria.
 
 ## Compras públicas
 
@@ -25,7 +23,7 @@ PNCP e Compras.gov.br não têm o mesmo universo. Identifique contratação, lot
 
 ## Transferências e obras
 
-Proposta, instrumento formalizado, valor global, contrapartida, recurso da União, desembolso e execução física são distintos. Distingua modalidade (convênio, especial, TED, fundo a fundo, outras), concedente, recebedor e ente de execução. Mapeie obras por local efetivo, não endereço da sede do convenente. Obra paralisada, atrasada ou concluída depende da definição oficial, data e cobertura. Não some parcelas com total do instrumento; deduplique por chave e versão. Não infira progresso físico de execução financeira.
+Veja a seção 4 de [semantica-despesa.md](semantica-despesa.md).
 
 ## Gestão de pessoas e organizações
 

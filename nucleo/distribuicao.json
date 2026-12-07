@@ -20,5 +20,7 @@
   "scripts/grafico.py": ["govbr-dados", "govbr-apresentacoes", "govbr-relatorios"],
   "scripts/renderizar.py": ["govbr-apresentacoes", "govbr-relatorios"],
   "scripts/metricas.py": ["govbr-apresentacoes", "govbr-relatorios"],
-  "metricas.md": ["govbr-apresentacoes", "govbr-relatorios"]
+  "metricas.md": ["govbr-apresentacoes", "govbr-relatorios"],
+  "scripts/minimizar.py": ["govbr-dados", "govbr-auditoria", "govbr-pesquisa-profunda", "govbr-relatorios"],
+  "semantica-despesa.md": ["govbr-dados", "govbr-auditoria"]
 }

@@ -98,5 +98,6 @@ Execute os comandos a partir da pasta da skill; comandos, parâmetros e o que ca
 - [Avaliação de políticas](references/avaliacao-de-politicas.md): escolha da abordagem, modelo lógico, avaliação executiva e estrutura de achados.
 - [Avaliação de impacto e inferência causal](references/metodos-causais.md): antes de qualquer afirmação de efeito ou de recomendação.
 - [Avaliação econômica e eficiência](references/avaliacao-economica-e-eficiencia.md): custo-benefício, custo-efetividade, taxa de desconto, pesos distributivos e fronteiras de eficiência.
+- [Semântica de despesa](references/semantica-despesa.md): orçamento, execução, emendas, transferências, Portal da Transparência, sanções e coleta parcial.
 - [Semântica por domínio](references/semantica-de-dominios.md): orçamento, compras, transferências, pessoas, saúde, educação e trabalho, território e ambiente, legislativo e controle. Leia a seção do domínio da análise.
 - [Painéis e visualização](references/paineis-e-visualizacao.md), [gráficos e testes de painel](references/graficos-e-testes-de-painel.md) e [acessibilidade](references/acessibilidade.md): gráfico, desenho, exportação e checagem.

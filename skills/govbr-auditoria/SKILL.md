@@ -73,4 +73,5 @@ Entregue versão, escopo, tipo de revisão, perfis, evidências, achados, contro
 - [Procedimento e registro](references/procedimento-e-registro.md): protocolo completo, corte simples/complexo e formato de cada achado. Leia antes de auditar um produto complexo.
 - [CLI dos scripts](references/cli-dos-scripts.md): comandos de `manifesto.py`, `conciliar.py`, `verificar_referencias.py`, `auditar_texto.py` e `calcular_rubrica.py`.
 - [Casos de homologação](references/casos-de-homologacao.md): cenários para testar as skills antes do uso institucional.
-- [Proveniência](references/evidencia-e-proveniencia.md) e [governança](references/governanca-e-dados.md).
+- [Semântica de despesa](references/semantica-despesa.md): estágios, emendas, transferências, sanções e coleta parcial, para recalcular sem somar o que não se soma.
+- [Proveniência](references/evidencia-e-proveniencia.md) e [governança](references/governanca-e-dados.md). Para examinar arquivo com dado pessoal, `scripts/minimizar.py` grava cópia minimizada; comandos em [CLI dos scripts](references/cli-dos-scripts.md).

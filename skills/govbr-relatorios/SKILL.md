@@ -124,4 +124,4 @@ marca de minuta. A declaração de uso de IA só é removida se a orientação d
 - [Formato e sintaxe](references/formato-e-sintaxe.md): formatação aplicada, sintaxe do texto de entrada e CSV de referências.
 - [Métricas](references/metricas.md): esquema da tabela de métricas, regras de apresentação e formato do `.numeros.json`.
 - [Escrita clara](references/escrita-clara.md), [acessibilidade](references/acessibilidade.md) e [identidade institucional](references/identidade-institucional.md).
-- [Governança](references/governanca-e-dados.md) e [evidência e proveniência](references/evidencia-e-proveniencia.md).
+- [Governança](references/governanca-e-dados.md) e [evidência e proveniência](references/evidencia-e-proveniencia.md). Anexo com dado pessoal passa antes por `python scripts/minimizar.py suprimir ARQUIVO --saida COPIA`.

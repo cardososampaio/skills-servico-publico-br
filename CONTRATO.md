@@ -110,6 +110,16 @@ sincronize; nunca edite a cópia.
 
 ## 6. Perfis de execução
 
+- **Perfil Conversacional.** Onde a skill é lida mas nenhum script roda: chat sem
+  execução de código ou com execução desligada pelo órgão. A skill orienta o trabalho
+  com o material que o servidor forneceu. Como a regra 1 da seção 4 não pode ser
+  cumprida, valem três regras obrigatórias. Todo número calculado sem script recebe o
+  rótulo `nao_verificado` de [evidencia-e-proveniencia.md](nucleo/evidencia-e-proveniencia.md).
+  A entrega declara que nenhum script rodou. Produto que dependa desse número só segue
+  depois de recálculo pela `govbr-auditoria` num perfil com scripts ou por uma pessoa.
+  Número transcrito de fonte registrada, com localização, não é cálculo e segue as
+  regras de verificação de fonte. Nenhuma skill promete, neste perfil, minimização por
+  script: o servidor decide o que anexa.
 - **Perfil Núcleo.** Funciona onde os scripts não acessam a rede e não instalam pacotes,
   como no sandbox do Microsoft Copilot. Biblioteca padrão do Python e estes pacotes:
   pandas, numpy, scipy, matplotlib, openpyxl, python-docx, python-pptx, pypdf,

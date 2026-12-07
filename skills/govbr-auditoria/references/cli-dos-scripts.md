@@ -133,3 +133,13 @@ executados, falhos, pendentes, dispensados, não verificados),
 `partes_comprometidas` e `partes_pendentes`. Código de saída 0 apenas quando
 a decisão é `apto_para_revisao_humana`. Entrada inválida devolve `ok` falso
 com `tipo_erro` e `mensagem`, sem decisão.
+
+### `minimizar.py` — cópia minimizada para exame
+
+```
+python scripts/minimizar.py detectar ARQUIVO
+python scripts/minimizar.py suprimir ARQUIVO --saida COPIA [--remover-colunas a,b]
+```
+
+Conta CPF, NIS, e-mail, telefone e CNPJ por coluna sem exibir valores e grava
+cópia com marcadores, sem alterar o original. Nome em texto livre não é detectado.

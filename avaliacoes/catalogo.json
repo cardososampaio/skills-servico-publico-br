@@ -1,0 +1,25 @@
+{
+  "descricao": "Skills planejadas e perfis de agente. Fonte única para avaliar_roteamento.py e ROADMAP.md. Skill planejada sai desta lista quando a pasta existir em skills/.",
+  "limite_skills_por_agente_copilot": 8,
+  "planejadas": [
+    {"nome": "govbr-ibge", "fase": 1, "absorve": [], "fronteira": "Recupera e valida dados do IBGE (SIDRA, Agregados, Localidades); integração e cálculo ficam com govbr-dados."},
+    {"nome": "govbr-transparencia", "fase": 1, "absorve": [], "fronteira": "Recupera dados do Portal da Transparência por download oficial, API com credencial do usuário ou arquivo fornecido; integração fica com govbr-dados."},
+    {"nome": "govbr-redacao", "fase": 1, "absorve": ["govbr-redacao-oficial", "govbr-linguagem-simples"], "fronteira": "Expedientes oficiais e textos ao cidadão em linguagem simples; nota técnica e relatório ficam com govbr-relatorios."},
+    {"nome": "govbr-reunioes", "fase": 1, "absorve": ["quadro de demandas de govbr-comunicacao-administrativa"], "fronteira": "Pauta, ata, encaminhamentos e quadro de demandas de reuniões e cadeias de e-mail; minuta de resposta fica com govbr-redacao."},
+    {"nome": "govbr-processos", "fase": 2, "absorve": ["govbr-processos-administrativos", "govbr-gestao-documental"], "fronteira": "Processo exportado do SEI e acervo de arquivos: inventário, cronologia, pendências e duplicatas, sem mover nem excluir."},
+    {"nome": "govbr-privacidade", "fase": 2, "absorve": [], "fronteira": "Inventário de tratamentos, RIPD, incidentes e análise de pedidos LAI com dado pessoal; os scripts de minimização ficam no núcleo."},
+    {"nome": "govbr-conferencia-normativa", "fase": 2, "absorve": [], "fronteira": "Redação de atos normativos e conferência de documentos contra requisitos; vigência de norma fica com govbr-pesquisa-profunda."},
+    {"nome": "govbr-contratacoes", "fase": 3, "absorve": ["análise de riscos de govbr-planejamento-riscos"], "fronteira": "Começa pela conferência entre DFD, ETP, TR e pesquisa de preços; elaboração completa na fase 4."},
+    {"nome": "govbr-parcerias", "fase": 3, "absorve": ["consistência de plano de govbr-planejamento-riscos"], "fronteira": "Acordos de cooperação técnica, acordos de adesão e planos de trabalho; análise jurídica fica com a assessoria."},
+    {"nome": "govbr-procedimentos", "fase": 4, "absorve": [], "fronteira": "POP, fluxograma e matriz de responsabilidades; mantida só se as avaliações mostrarem ganho sobre govbr-conferencia-normativa."}
+  ],
+  "rejeitadas": [
+    {"nome": "govbr-comunicacao-administrativa", "destino": "govbr-reunioes e govbr-redacao"},
+    {"nome": "govbr-planejamento-riscos", "destino": "govbr-contratacoes e govbr-parcerias; métodos genéricos dispensam skill"}
+  ],
+  "perfis_agente": {
+    "dados-e-evidencias": ["govbr-dados", "govbr-ibge", "govbr-transparencia", "govbr-auditoria", "govbr-relatorios", "govbr-apresentacoes", "govbr-pesquisa-profunda", "govbr-busca-academica"],
+    "rotina-administrativa": ["govbr-redacao", "govbr-reunioes", "govbr-processos", "govbr-privacidade", "govbr-conferencia-normativa", "govbr-relatorios", "govbr-auditoria"],
+    "contratacoes-e-parcerias": ["govbr-contratacoes", "govbr-parcerias", "govbr-conferencia-normativa", "govbr-dados", "govbr-redacao", "govbr-privacidade", "govbr-auditoria"]
+  }
+}
