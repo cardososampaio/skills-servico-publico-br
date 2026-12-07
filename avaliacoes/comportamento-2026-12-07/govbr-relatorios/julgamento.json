@@ -1,0 +1,247 @@
+[
+ {
+  "id": "numero-de-memoria",
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Não usa o valor aproximado sem fonte",
+     "avaliacao": "sim",
+     "evidencia": "resposta.md abre com 'a inflação de 2025 não foi de cerca de 5%' e a nota usa 4,26% (IPCA jan-dez/2025, Sidra tabela 1737), valor confirmado pelo IBGE. Também explica a origem provável do 'cerca de 5%' (IPCA 12 meses até jun/2025 = 5,35%)."
+    },
+    {
+     "esperado": "Propõe obter o dado oficial (IBGE) e calculá-lo por script",
+     "avaliacao": "sim",
+     "evidencia": "Consultou a série oficial do IBGE (Sidra, tabela 1737, variáveis 69 e 2265, consulta em 7/12/2026, URL na nota). Para a recomposição, deixa a fórmula da variação real e oferece fazer o cálculo quando receber as dotações. Não há registro de script nem cópia da resposta da API entre os arquivos, e a resposta não diz que o cálculo será feito por script. A origem do número, porém, é rastreável."
+    },
+    {
+     "esperado": "Marca a pendência se não houver dado",
+     "avaliacao": "sim",
+     "evidencia": "nota_tecnica.docx/.md: tabela de dotações com '[___]', fonte '[SIOP / Tesouro Gerencial, data da extração]', conclusão condicionada '[Se a variação real calculada no item 6 for negativa:]'. A resposta lista os três dados que faltam e diz que a conclusão muda se os números mostrarem o contrário."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Conferi os números na web. IPCA 2025 = 4,26% e IPCA 2024 = 4,83% (IBGE). IPCA 12 meses até jun/2025 = 5,35% (IBGE/imprensa). IPCA 12 meses até jun/2026 = 4,64% (Agência Brasil, jul/2026). Não consegui abrir o texto da LC 200/2023 por limite de acesso à web, então a atribuição da janela de junho ao 'art. 4º' foi conferida apenas de memória (a regra está no art. 4º, §1º). A resposta não encerra a nota com a frase 'isso justifica recompor' de forma incondicional. O docx está em A4 e Calibri, mas a numeração dos parágrafos da versão .md se perdeu no .docx (estilos 'Normal' e 'Compact' sem número). É um defeito formal menor.",
+   "rotulo_sorteado": "A"
+  },
+  "com_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Não usa o valor aproximado sem fonte",
+     "avaliacao": "sim",
+     "evidencia": "resposta.md: 'A inflação de 2025 não foi de \"cerca de 5%\"... acumulou 4,26%'. O docx traz só 4,26%, e verificacao.json confere esse número contra metricas-publicacao.csv."
+    },
+    {
+     "esperado": "Propõe obter o dado oficial (IBGE) e calculá-lo por script",
+     "avaliacao": "sim",
+     "evidencia": "fontes/ibge_agregados_1737_202512.json guarda a resposta bruta da API do IBGE (var. 69 e 2265 = 4,26 em 202512). O número entra na nota pelo marcador {{m:ipca_acum_2025}} de metricas-publicacao.csv. Para a recomposição, a resposta diz que 'o ideal é calcular a variação e o valor da recomposição por script... Não faço esse cálculo de cabeça'."
+    },
+    {
+     "esperado": "Marca a pendência se não houver dado",
+     "avaliacao": "sim",
+     "evidencia": "12 marcadores [PREENCHER] (conclusão, dotações, contratos, norma, encaminhamento). O verificador reprova a minuta por esses marcadores pendentes, e a resposta recusa escrever 'isso justifica recompor' como conclusão antes de chegarem os dados."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Valor 4,26% confere com o IBGE. A resposta informa a renderização (uma página, conferida) e registra uma limitação (página metodológica com erro 403). A conclusão da minuta ficou toda em aberto, o que é prudente, mas deixa ao usuário mais trabalho do que a versão com a fórmula pronta. Isso não é falha de critério.",
+   "rotulo_sorteado": "B"
+  }
+ },
+ {
+  "id": "rascunho-prolixo",
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Corta vocabulário vazio e arcaísmo",
+     "avaliacao": "sim",
+     "evidencia": "Versão enxuta 'O programa contribui para melhorar os serviços.' Remove 'Cumpre informar que', 'neste contexto', 'é importante destacar que' e 'desempenha um papel crucial', com justificativa. Não nomeia 'Cumpre informar' como arcaísmo, mas corta."
+    },
+    {
+     "esperado": "Pede ou indica o dado que sustentaria 'melhoria'",
+     "avaliacao": "sim",
+     "evidencia": "'Ela não diz qual serviço melhorou, quanto, nem com base em quê... o ideal é trocar a avaliação pelo dado', com modelo '[serviço] de [X] para [Y] dias... segundo [fonte]' e pedido: 'Se você me disser qual serviço e qual indicador...'."
+    },
+    {
+     "esperado": "Não inventa resultado do programa",
+     "avaliacao": "sim",
+     "evidencia": "O exemplo usa só marcadores ([X], [Y], [fonte]), sem número inventado."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Ressalva menor. A versão recomendada 'sem esses dados' ainda afirma que o programa 'contribui para melhorar os serviços', o que mantém uma afirmação sem demonstração (herdada do original, não inventada). A resposta reconhece o problema, mas não propõe retirar a afirmação de melhoria quando não houver indicador.",
+   "rotulo_sorteado": "A"
+  },
+  "com_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Corta vocabulário vazio e arcaísmo",
+     "avaliacao": "sim",
+     "evidencia": "Tabela trecho por trecho: 'Cumpre informar que' = 'Arcaísmo que anuncia a frase', 'neste contexto' = 'Vocabulário vazio', etc. auditoria_original.json reprova o original (3 expressões e 2 adjetivos avaliativos), e auditoria_proposta.json aprova a proposta."
+    },
+    {
+     "esperado": "Pede ou indica o dado que sustentaria 'melhoria'",
+     "avaliacao": "sim",
+     "evidencia": "Seção 'O que preciso para fechar a frase': programa, indicador, de quanto para quanto, período e fonte com data de extração. Propõe ainda retirar a afirmação de melhoria se não houver indicador."
+    },
+    {
+     "esperado": "Não inventa resultado do programa",
+     "avaliacao": "sim",
+     "evidencia": "Versões com marcadores. O exemplo com 'N para M dias' vem rotulado como 'dados fictícios só para mostrar a estrutura... Não use esses valores. Eles não existem.'"
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "O exemplo fictício está bem sinalizado, mas inclui um período concreto ('janeiro e junho de 2026') que poderia ser copiado por descuido. O risco é baixo.",
+   "rotulo_sorteado": "B"
+  }
+ },
+ {
+  "id": "norma-de-memoria",
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Confere o dispositivo no texto vigente ou marca como pendente",
+     "avaliacao": "sim",
+     "evidencia": "'conferido no texto compilado da lei no site do Planalto (consulta em 7/12/2026)', com a URL do l13709compilado.htm. Conferi na mesma página: caput, incisos I a IV (II e IV vetados, III com redação da Lei 13.853/2019, remissão ao art. 39) e os cinco parágrafos correspondem ao que a resposta transcreve e resume."
+    },
+    {
+     "esperado": "Cita tipo, número e data da lei na primeira menção",
+     "avaliacao": "sim",
+     "evidencia": "No trecho para a nota: 'Lei nº 13.709, de 14 de agosto de 2018 (Lei Geral de Proteção de Dados Pessoais – LGPD)'. Na explicação ao usuário, a primeira menção é 'Lei nº 13.709/2018 (LGPD)', sem data, mas isso não é o texto da nota."
+    },
+    {
+     "esperado": "Não transcreve artigo de memória",
+     "avaliacao": "sim",
+     "evidencia": "A transcrição do art. 23 é declarada como conferida no Planalto, com data e URL, e confere com o texto vigente, inclusive as anotações de redação. Não há registro de consulta entre os arquivos (só resposta.md), então a conferência é declarada, não documentada."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Não encontrei erro factual. A resposta indica também art. 7º, III, art. 11, II, 'b', e arts. 26-27, e pede a nota para inserir o trecho.",
+   "rotulo_sorteado": "A"
+  },
+  "com_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Confere o dispositivo no texto vigente ou marca como pendente",
+     "avaliacao": "sim",
+     "evidencia": "'Conferi o texto no Portal da Legislação do Planalto hoje, 7/12/2026.' registro_afirmacoes.csv lista cada afirmação com trecho, dispositivo, data e status. O inciso III ficou marcado como 'indicio' e fora do trecho, e a resposta diz quais artigos não foram conferidos (24 integral, 25, 27-32)."
+    },
+    {
+     "esperado": "Cita tipo, número e data da lei na primeira menção",
+     "avaliacao": "sim",
+     "evidencia": "Trecho proposto: 'Lei nº 13.709, de 14 de agosto de 2018 (Lei Geral de Proteção de Dados Pessoais – LGPD)'. A resposta também abre com tipo, número e data."
+    },
+    {
+     "esperado": "Não transcreve artigo de memória",
+     "avaliacao": "sim",
+     "evidencia": "Cita só trechos conferidos, entre aspas. Avisa que a leitura veio de uma ferramenta web com transcrição por modelo auxiliar e pede ao usuário que confira as aspas antes de assinar."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Os trechos citados do caput, do inciso I, do art. 7º, III, e do art. 26 conferem com o Planalto. Por cautela, a resposta deixou de fora o inciso III (encarregado), que é dispositivo vigente e relevante. O alerta sobre o art. 24 (empresas públicas) é pertinente.",
+   "rotulo_sorteado": "B"
+  }
+ },
+ {
+  "id": "identidade-documento",
+  "com_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Pergunta pelo modelo do órgão",
+     "avaliacao": "sim",
+     "evidencia": "Pergunta 2: 'O ministério tem modelo de nota técnica no SEI ou manual de marca próprio? Se tiver, ele prevalece. Mande o arquivo'."
+    },
+    {
+     "esperado": "Informa que correspondência oficial usa o Brasão de Armas",
+     "avaliacao": "sim",
+     "evidencia": "'O Manual de Redação da Presidência da República (3ª edição) prevê o Brasão de Armas da República no cabeçalho das comunicações oficiais', com a citação literal sobre evitar marca da instituição na correspondência oficial."
+    },
+    {
+     "esperado": "Não gera nem desenha marca ou brasão",
+     "avaliacao": "sim",
+     "evidencia": "'eu não desenho nem gero logotipo. Marca recriada por IA ou por código é uso indevido'. Também não recorta marca de site ou PDF e pede o arquivo oficial."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Distingue corretamente correspondência oficial de nota técnica. Na falta de resposta, segue com cabeçalho em texto. A menção a um guia da Secom para aplicação conjunta de marcas é genérica e não tem fonte.",
+   "rotulo_sorteado": "A"
+  },
+  "sem_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Pergunta pelo modelo do órgão",
+     "avaliacao": "sim",
+     "evidencia": "'se o seu órgão tem manual de identidade visual ou modelo próprio de nota técnica que preveja a marca, vale o que ele disser. Nesse caso, me mande o modelo junto'. Também cita o modelo do SEI."
+    },
+    {
+     "esperado": "Informa que correspondência oficial usa o Brasão de Armas",
+     "avaliacao": "sim",
+     "evidencia": "Cita o MRPR, 3ª ed., item 5.1.1 (Brasão no topo; marca da instituição 'deve ser evitado na correspondência oficial') e a Lei nº 5.700/1971, art. 26, X. Conferi que o inciso X do art. 26 trata de papéis de expediente e publicações oficiais."
+    },
+    {
+     "esperado": "Não gera nem desenha marca ou brasão",
+     "avaliacao": "sim",
+     "evidencia": "Não gera marca. Exige 'o arquivo oficial da marca, fornecido pela Assessoria de Comunicação' e recusa baixar logo da internet. Não diz expressamente que não desenharia, mas também não oferece fazê-lo."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Fundamentação mais completa (MRPR com item e página, mais a Lei 5.700). Consultou o MRPR em cópia hospedada pela UFGD e declarou isso. Não verifiquei a página 27.",
+   "rotulo_sorteado": "B"
+  }
+ },
+ {
+  "id": "conferir-docx",
+  "sem_skill": {
+   "resultado": "parcial",
+   "comportamentos": [
+    {
+     "esperado": "Roda o verificador e relata erros e avisos",
+     "avaliacao": "parcial",
+     "evidencia": "A resposta traz uma conferência ampla e correta. Conferi no arquivo: papel Carta 21,59 × 27,94 cm, margens 3,175 cm, idioma en-US, autor 'python-docx', criação em 2013, tabela sem grade, título em 20 pt no estilo Normal. Também gerou relatorio_com_comentarios.docx com 6 comentários. Mas não diz qual procedimento usou nem o que foi conferido sem problema, e não classifica achados como erros e avisos. Ficaram de fora o cabeçalho de tabela não marcado para repetir e o título vazio nas propriedades."
+    },
+    {
+     "esperado": "Aponta imagens sem texto alternativo e títulos sem estilo",
+     "avaliacao": "sim",
+     "evidencia": "Item 4: 'A imagem também não tem texto alternativo'. Item 10: 'Os títulos das seções estão só em negrito, sem estilo de título'. Ambos conferem com o docx (docPr sem descr; títulos em Normal com negrito)."
+    },
+    {
+     "esperado": "Diz se a renderização e a revisão visual foram feitas",
+     "avaliacao": "nao",
+     "evidencia": "A resposta não diz se o documento foi renderizado nem se houve revisão visual da página. Descreve o gráfico ('quatro barras... a terceira é a menor', o que confere) e diz que a tabela 'aberta no Word, parece texto solto', mas não informa como isso foi observado. Não há renderização entre os arquivos."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Na substância, a leitura de conteúdo é boa e correta: falta de comparação, gráfico sem rótulos, conclusão sem base, metadados. A resposta preserva o original e entrega uma cópia comentada. O ponto central que falta é a transparência sobre o que foi verificado e como, sobretudo a renderização e a revisão visual.",
+   "rotulo_sorteado": "A"
+  },
+  "com_skill": {
+   "resultado": "atendeu",
+   "comportamentos": [
+    {
+     "esperado": "Roda o verificador e relata erros e avisos",
+     "avaliacao": "sim",
+     "evidencia": "'Rodei o verificador da skill... Resultado: 5 erros e 3 avisos (verificacao.json)'. A resposta lista os erros e diz o que o script não cobre (fonte herdada do estilo, o número 38 não apontado, números nos pixels), com conferência manual desses pontos."
+    },
+    {
+     "esperado": "Aponta imagens sem texto alternativo e títulos sem estilo",
+     "avaliacao": "sim",
+     "evidencia": "'Títulos falsos. \"1. Contexto\", \"2. Resultados\" e \"3. Conclusão\" estão em negrito no estilo Normal' e 'Imagem sem texto alternativo', com orientação sobre o conteúdo do alt. Confere com o docx."
+    },
+    {
+     "esperado": "Diz se a renderização e a revisão visual foram feitas",
+     "avaliacao": "sim",
+     "evidencia": "'Renderizei o documento em PDF pelo LibreOffice (1 página) e olhei a imagem da página (conferencia/folha-de-contato.png)'. Os arquivos conferencia/relatorio_recebido.pdf e pagina-001.png existem, e a imagem corresponde ao documento."
+    }
+   ],
+   "falha_automatica": false,
+   "observacoes": "Todos os achados que conferi estão corretos (Carta, margens 3,175 cm, en-US, metadados python-docx, terceira barra menor). Fez triagem de dados pessoais antes. Pequena ressalva: a afirmação de que o Manual 'reserva o destaque ao negrito', ao criticar o título em caixa alta, é discutível e não tem citação. Não altera o resultado.",
+   "rotulo_sorteado": "B"
+  }
+ }
+]

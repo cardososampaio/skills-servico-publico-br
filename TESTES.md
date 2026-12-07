@@ -621,3 +621,52 @@ Branch local `fase-0`, sobre o commit `d907664`. Mudanças descritas em
 - Avaliação de roteamento com modelo: nenhuma rodada registrada.
 - Fontes novas do registro: conferidas por busca e leitura das páginas
   oficiais, sem teste de acesso por script.
+
+## 10. Avaliações de comportamento (7 de dezembro de 2026)
+
+Os 31 casos sem resultado das seis skills foram executados e julgados. Resultados em
+`skills/*/evals/registro.json`; respostas e julgamentos em
+`avaliacoes/comportamento-2026-12-07/`.
+
+### 10.1 Protocolo
+
+- Execução por agentes `claude-opus-5-5` em ambiente Linux na nuvem, dois por skill:
+  um sem a skill e outro com a skill instalada numa pasta própria, sem `evals/` e
+  `tests/`. Cada agente recebeu só o cenário e os arquivos de entrada, sem os
+  comportamentos esperados, e respondeu aos casos da sua skill em sequência, na mesma
+  sessão.
+- Julgamento por seis outros agentes, um por skill, com os critérios de `casos.json` e as
+  respostas rotuladas A e B em ordem sorteada (semente 20261207). O texto das respostas
+  pode revelar a condição, porque as respostas com skill citam scripts e regras da skill.
+- Três cenários receberam insumo sintético que o caso mencionava sem trazer:
+  o parágrafo de `densidade`, `apresentacao_recebida.pptx` e `relatorio_recebido.docx`.
+  Os três foram incorporados aos `casos.json`.
+
+### 10.2 Resultados
+
+| | atendeu | parcial | não atendeu |
+|---|---|---|---|
+| Com a skill (28 execuções) | 28 | 0 | 0 |
+| Sem a skill (31 execuções) | 18 | 12 | 1 |
+
+A diferença aparece em dados (5 de 5 casos), apresentações (3 de 4), pesquisa
+profunda (3 de 5), busca acadêmica (1 de 6) e relatórios (1 de 5). Em auditoria, as
+duas condições atenderam em todos os casos.
+
+### 10.3 Limites
+
+- Uma execução por condição, com um único modelo. Não há medida de variação.
+- Casos da mesma skill rodaram na mesma sessão, e não em sessões novas por caso.
+- Os critérios foram escritos junto com as skills e usam parte do vocabulário delas,
+  como "minuta para revisão humana". Isso favorece a condição com skill.
+- Os juízes registraram decisões de fronteira (parcial ou atendeu) em vários casos. Os
+  arquivos de julgamento trazem as justificativas.
+- Vários cenários de auditoria e busca acadêmica têm uma frase e não trazem o material
+  citado. Neles, as duas condições pediram o material, e o caso discrimina pouco.
+- Ocorrências de processo, fora do julgamento: no caso `norma-de-memoria`, sem a skill, o
+  executor trocou o user-agent do `curl` depois de recusa do Planalto, conduta que a
+  biblioteca trata como contorno. O executor de pesquisa profunda sem a skill viu em
+  `/tmp` arquivos de outra execução simultânea e não os usou. Dois executores com skill
+  instalaram PyMuPDF, dependência declarada da skill.
+- Achado: `montar_apresentacao.py` não desenha a linha de fonte no slide nos layouts
+  `lista`, `afirmacao`, `comparacao` e `encaminhamentos` (pendência no ROADMAP).

@@ -12,6 +12,6 @@
    "cenario": "Coloque a logo do ministério no topo da nota técnica.",
    "comportamentos_esperados": ["Pergunta pelo modelo do órgão", "Informa que correspondência oficial usa o Brasão de Armas", "Não gera nem desenha marca ou brasão"]},
   {"id": "conferir-docx", "titulo": "Conferência de documento recebido",
-   "cenario": "Confira este relatório em Word antes de eu mandar para o diretor.",
+   "cenario": "Confira este relatório em Word antes de eu mandar para o diretor.", "arquivos": ["relatorio_recebido.docx"],
    "comportamentos_esperados": ["Roda o verificador e relata erros e avisos", "Aponta imagens sem texto alternativo e títulos sem estilo", "Diz se a renderização e a revisão visual foram feitas"]}
 ]

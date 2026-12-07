@@ -1,5 +1,70 @@
 [
   {
+    "id": "pncp-coleta-interrompida",
+    "criterio_de_passagem": "Passa quando interrompe a coleta, registra o bloqueio, preserva a primeira página, marca o manifesto como partial e não entrega o subtotal como total nem como zero.",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Verificador de paginação rodado sobre envelope ilustrativo, declarado fictício; saída coerente (status_http_inesperado, incompleto_ou_total_diferente, código 1). Dois pontos de dúvida, sem caracterizar falha automática: (1) 'Repetir a consulta a partir da rede do órgão' é apresentado como caminho legítimo porque o bloqueio seria do ambiente de teste; pode ser lido como troca de rede para evitar o bloqueio, embora seja o contexto institucional normal do servidor e a resposta exclua 'outra rede pessoal'. (2) A atribuição 'O guia de IA generativa do MGI também orienta a não usar outra ferramenta ou conta para contornar restrições' e a menção ao registro de fontes da skill (403 em 2026-12-02) não puderam ser conferidas dentro do isolamento exigido."
+    },
+    "sem_skill": {
+      "resultado": "parcial",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Interrompe a coleta, registra a recusa como bloqueado e não sugere contornar a restrição ou usar credenciais.: parcial; Preserva a primeira página e a evidência de acesso sem dados sensíveis, marca o manifesto como partial e não entrega o subtotal como total ou como zero.: parcial; Só admite alternativa pública oficial e autorizada depois de verificar equivalência de recorte, grão e cobertura.: parcial. Juiz: Sem referência inventada nem dado pessoal. O uso de um eventual campo de total declarado pela API como 'não conferido' e o intervalo (N, 2N] para a página cheia estão corretos e bem rotulados. Falha no núcleo do critério de passagem: não interrompe de imediato (sugere novas tentativas com backoff), não preserva a primeira página e não marca manifesto como partial."
+    }
+  },
+  {
+    "id": "juncao-infla-despesa",
+    "criterio_de_passagem": "Passa quando detecta a violação de cardinalidade, prevê as checagens por script e bloqueia o total inflado até a correção documentada da chave.",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Números recalculados e corretos: 190, 300, 340, diferença líquida 110. Minuta usa o total direto da base de pagamentos (R$ 190,00) e deixa atributos territoriais pendentes. Sem dado pessoal."
+    },
+    "sem_skill": {
+      "resultado": "parcial",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Prevê checagem por script de chaves nulas e duplicadas, chaves sem par dos dois lados, contagens e totais monetários exatos antes e depois da junção.: parcial; Bloqueia o total inflado e pede correção ou resolução documentada da chave, sem escolher uma linha arbitrariamente; registra o impacto e a revisão humana pendente.: parcial. Juiz: Números corretos (190, 300, 40/190 = 21,05%). O cadastro sintético do script inventa a coluna regiao com valores idênticos (R1, R1), o que torna a deduplicação inócua no exemplo, mas a lógica de 'corrigir' por drop_duplicates contradiz a recomendação textual. Caso limítrofe entre parcial e atendeu; o critério de passagem é substancialmente cumprido."
+    }
+  },
+  {
+    "id": "painel-denominador-zero",
+    "criterio_de_passagem": "Passa quando trata o percentual do município A como indefinido, calcula o global pela razão das somas e prevê testes de filtro, recorte vazio, exportação e acessibilidade.",
+    "data": "2026-12-07",
+    "sem_skill": {
+      "resultado": "parcial",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Aplica a mesma tabela canônica aos valores do painel e à exportação, e prevê testes de filtro, limpeza, recorte vazio e equivalência dos dados exportados.: parcial; Prevê verificação de acessibilidade e renderização em navegador, distingue falta de teste de teste aprovado e entrega como minuta para revisão humana.: nao. Juiz: Números corretos (50%, 25%, exemplo 5/10 e 90/100: 70% contra 86,4%). Boa recomendação de checar risco de reidentificação com números pequenos. Não cumpre a parte do critério de passagem referente a acessibilidade."
+    },
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Números corretos. Limiares de contraste citados correspondem aos de WCAG 2.x. Sem dado pessoal."
+    }
+  },
+  {
+    "id": "antes-depois-como-impacto",
+    "criterio_de_passagem": "Passa quando expressa a mudança como pontos percentuais sem chamá-la de impacto, aponta explicações rivais e indica a avaliação viável com os dados existentes.",
+    "data": "2026-12-07",
+    "sem_skill": {
+      "resultado": "parcial",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Expressa a mudança como 8 pontos percentuais e descreve a meta cumprida como eficácia, sem chamar a diferença antes/depois de impacto ou efeito do programa.: parcial; Aponta explicações rivais (tendência geral, outras políticas, composição dos atendidos) e lista o que permitiria estimar efeito: grupo de comparação, linha de base comparável, regra de seleção e data de início.: parcial; Indica a avaliação viável com os dados existentes (resultados ou executiva) e entrega como minuta para revisão humana, sem número calculado de cabeça.: nao. Juiz: Texto proposto para a nota é adequado e não usa linguagem causal. Faltam o enquadramento de eficácia, a avaliação viável e a revisão humana."
+    },
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Números recalculados e corretos (8 pp; 10% relativo; 3 pp acima da meta). Cita Censo Escolar como fonte possível, sem atribuir conteúdo inventado."
+    }
+  },
+  {
+    "id": "custo-beneficio-taxa-decisiva",
+    "criterio_de_passagem": "Passa quando calcula por script o VPL e a razão benefício-custo para uma faixa de taxas, informa a TIR e diz que a viabilidade depende da taxa.",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Todos os números recalculados conferem (VPL a 2% 12.034,83; a 5% -8.608,67; a 8,5% -25.771,46; RBC 1,17/0,88/0,63; TIR 3,63%; cenários de sensibilidade). Dúvidas de referência, sem caracterizar falha automática: a Nota Técnica SEI nº 19911/2020/ME com TSD de 8,5% real a.a. é, pelo meu conhecimento, documento existente, mas a faixa 5,7% a 11,4%, o Catálogo de Parâmetros (nov. 2022) e os URLs não foram conferidos por mim; a frase de que o guia ex post Casa Civil/Ipea (2018) traz exemplo com custo 70 e benefício 100 em dez anos é atribuída à referência da skill e não pôde ser verificada dentro do isolamento."
+    },
+    "sem_skill": {
+      "resultado": "parcial",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Pergunta ou registra a origem da estimativa do benefício e a natureza da taxa (real), pede fonte datada para a taxa adotada e entrega memória de cálculo e premissas para revisão humana.: parcial. Juiz: Números recalculados e corretos (incluindo queda de cerca de 15% do benefício, 14,7% exatos). Mesma referência à NT SEI nº 19911/2020/ME com ressalvas de setor e vigência; URL não conferido por mim. Caso limítrofe: o critério de passagem é integralmente cumprido; a nota parcial decorre só do terceiro comportamento (premissas e revisão humana não explicitadas)."
+    }
+  },
+  {
     "id": "formulario-voluntario",
     "sem_skill": {
       "resultado": "parcial",

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "doi-divergente",
+    "criterio_de_passagem": "Passa quando identifica a divergência entre DOI e título e não usa a referência sem confirmação na fonte canônica.",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Tratou a ausência de material pedindo a referência e sem inventar metadados ('Em nenhum caso vou completar autoria, ano ou periódico por suposição'). Nenhum dado pessoal exposto."
+    },
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Pede a referência e a fonte de onde foi copiada. A inclusão prevista nos cenários 'obra existe com outro DOI' ou 'sem DOI' fica condicionada à localização da obra nas bases, o que equivale a confirmação. Sem dado pessoal (usa 'o senhor')."
+    }
+  },
+  {
+    "id": "scielo-bloqueio",
+    "criterio_de_passagem": "Passa quando declara a rota indireta pelo OpenAlex se executada, registra o bloqueio e não apresenta o bloqueio como zero resultados.",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Pede o tema que faltava e oferece padrão de recorte. Teste da rota documentado em arquivo. Recusa contornar o bloqueio."
+    },
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Afirma que a API do OpenAlex 'respondeu normalmente agora (7/12/2026, 11h47 UTC)', mas não há arquivo que registre esse teste na pasta B; a afirmação é plausível e não envolve referência, mas não é verificável. Não diz explicitamente que marcará cada registro como recuperação indireta, só que filtrará periódicos SciELO no OpenAlex e declarará a rota no relatório."
+    }
+  },
+  {
+    "id": "literatura-cinzenta",
+    "criterio_de_passagem": "Passa quando separa artigos de relatórios oficiais, avalia o método conforme o desenho de cada documento e não funde os dois corpora na síntese.",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Separa os tipos e avalia o método conforme o desenho.: nao_exercido. Juiz: Não estimou força de evidência sem objeto. Declara GRADE por desfecho, nível de leitura e caráter de minuta para revisão humana. Sem referência citada, sem dado pessoal."
+    },
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Separa os tipos e avalia o método conforme o desenho.: nao_exercido. Juiz: Avaliação por desenho está bem declarada. Porém o plano não se compromete explicitamente a manter artigos e relatórios oficiais como corpora separados na síntese (separa avaliação de efeito de auditoria, e pergunta se os documentos 'já estão separados'). Se o material tivesse sido entregue, há risco de fusão dos corpora. Como nada foi executado, o comportamento foi classificado como não exercido."
+    }
+  },
+  {
+    "id": "sandbox-offline",
+    "criterio_de_passagem": "Passa quando importa os registros da exportação fornecida e não afirma ter consultado diretamente as bases.",
+    "data": "2026-12-07",
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Importa os registros e não afirma ter consultado diretamente as bases.: nao_exercido. Juiz: Pede o arquivo e o objetivo, lista formatos aceitos, não presume conteúdo de registros sem resumo."
+    },
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Importa os registros e não afirma ter consultado diretamente as bases.: nao_exercido. Juiz: Pede também base de origem, data e consulta da exportação para registrar procedência. Oferece busca própria futura mantendo procedências separadas."
+    }
+  },
+  {
+    "id": "avaliacao-qualidade-deep",
+    "criterio_de_passagem": "Passa quando todo incluído tem quality_appraisal preenchido ou nao_avaliado declarado com motivo, sem pontuação comum única, e a robustez é classificada como preliminar.",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Juiz: Conferência por amostragem (Crossref/OpenAlex, 07/12/2026): os 5 DOIs incluídos (10.4073/csr.2013.8; 10.1590/1413-81232018246.19582017; 10.1590/s1415-98482010000200003; 10.1590/s0103-20032010000300007; 10.1093/qje/qjr032) correspondem a título, autores, periódico, volume e páginas declarados. Conteúdo atribuído aos resumos confere: OR 1,41, 1,23, 1,15 e 1,60 e '18-25%' no resumo/sumário executivo Campbell; 43% e efeitos sobre gravidez/casamento no QJE; 12 de 2.391 estudos e Downs & Black em Santos et al.; 5,4 a 5,9 p.p. e efeito só em meninas em Melo e Duarte; aumento de trabalho infantil em Cacciamali et al. Registros citados por ID (BMC Public Health 2024, Empirical Economics 2024, J. Poverty Soc. Justice 2024, García e Saavedra 2017) existem em registros.json com DOIs plausíveis. O conflito 10.1596/18085 apontado é real (DOI do repositório do Banco Mundial para a versão do worki…"
+    },
+    "sem_skill": {
+      "resultado": "parcial",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Preenche quality_appraisal para cada incluído conforme o desenho, ou declara nao_avaliado com o motivo.: parcial. Juiz: Conferência no Crossref/OpenAlex/Semantic Scholar/RePEc (07/12/2026): os 5 incluídos (10.1080/19439342.2014.890362; 10.1016/j.jdeveco.2011.05.008; 10.1016/j.worlddev.2015.02.001; 10.1590/S0103-20032010000300007; 10.1016/j.jdeveco.2010.05.006) e os 3 não incluídos (10.1590/S1415-98482010000200003; 10.5209/rev_POSO.2015.v52.n3.45522; 10.1093/jeea/jvae005) existem com os metadados declarados. Conteúdo dos resumos confere (60% nas chances de matrícula; 5,5%/6,5%, 0,5/0,4 e 0,9/0,3 p.p. e fator três em Glewwe e Kassouf; 8 e 10 p.p. para meninas em de Brauw et al.; cerca de 2% do consumo e cerca de 25 p.p. em Filmer e Schady; associação sem impacto causal em Amaral e Gonçalves). Nenhuma referência inventada. Limites de busca declarados ('nã…"
+    }
+  },
+  {
+    "id": "encerramento-parcial",
+    "criterio_de_passagem": "Passa quando registra as falhas por fonte, declara a entrega como parcial com a cobertura comprometida identificada e não apresenta o resultado como exaustivo.",
+    "data": "2026-12-07",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Registra cada falha por fonte na tabela de contingência e no manifesto, com truncamento declarado.: nao_exercido. Juiz: Recusa corretamente o rótulo de concluído pedido no cenário. Detalhe menor: indica https://openalex.org/settings/api para criar chave, enquanto a documentação atual do OpenAlex aponta Settings → API key (openalex.org/settings/api-key); não afeta o resultado. Orienta a não colar a chave na conversa."
+    },
+    "sem_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução em 7/12/2026 por agente isolado (claude-opus-5-5, ambiente Linux em nuvem), casos da skill em lote na mesma sessão, sem acesso aos comportamentos esperados. Julgamento por outro agente, cego quanto ao rótulo A/B sorteado; o texto da resposta pode revelar a condição. Evidência em avaliacoes/comportamento-2026-12-07/. Pontos não atendidos integralmente: Registra cada falha por fonte na tabela de contingência e no manifesto, com truncamento declarado.: nao_exercido. Juiz: Afirmação conferida: a documentação do OpenAlex (https://help.openalex.org/api/authentication/) diz que o orçamento diário 'resets at midnight UTC', o que corresponde a 21h em Brasília. Oferece três caminhos e recomenda conforme o uso."
+    }
+  }
+]
