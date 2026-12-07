@@ -17,6 +17,7 @@ description: "Localiza, valida e analisa dados públicos brasileiros e arquivos 
 ## Quando não usar
 
 - Para revisão independente de uma análise ou produto pronto, use `govbr-auditoria`. Aqui cabe a conferência de quem produz.
+- Para localizar, consultar e validar tabelas do IBGE (SIDRA, Censo, estimativas, PNAD Contínua, IPCA), use `govbr-ibge`; os dados entregues por ela entram aqui para cruzamento e cálculo.
 - Para localizar e sintetizar artigos científicos, use `govbr-busca-academica`. Para investigação documental de pergunta complexa com triangulação de fontes, use `govbr-pesquisa-profunda`.
 - Para nota técnica formal, relatório técnico ou apresentação, use `govbr-relatorios` ou `govbr-apresentacoes`. O resumo técnico é a apresentação curta dos resultados desta skill (achado, número, fonte e limite); a nota técnica é documento formal com síntese, análise e encaminhamento.
 - Para consulta autenticada, serviço de integração ou escrita em sistema, perfil individual ou decisão sobre pessoas, interrompa e encaminhe ao canal institucional apropriado. Arquivo que o servidor já tem em mãos segue a regra de [arquivos locais](references/arquivos-locais.md).

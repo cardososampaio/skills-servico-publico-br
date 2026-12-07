@@ -52,6 +52,9 @@ leitura das páginas oficiais, sem script. Decreto nº 12.002/2024, Decreto nº
 proteção de dados ficaram `verificado`. As instruções normativas de ETP, TR e pesquisa
 de preços ficaram `parcial`, porque a publicação foi localizada e a vigência atual não.
 
+Em 7 de dezembro de 2026, as APIs Agregados, SIDRA e Localidades do IBGE foram
+conferidas por script na criação da `govbr-ibge` e passaram a `verificado`.
+
 Esses resultados mudam com o tempo e com a rede de onde saem. Uma fonte `bloqueado`
 pode responder na rede do órgão, e uma `verificado` pode falhar amanhã. Repita o teste
 na data de uso e atualize o registro.

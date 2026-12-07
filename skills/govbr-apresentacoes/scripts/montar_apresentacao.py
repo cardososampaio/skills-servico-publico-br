@@ -152,6 +152,8 @@ class Medidor:
         return len(partes) > 1 and len(partes[-1].split()) == 1
 
 
+# Mesmo critério de verificar_apresentacao.py para "número com unidade" (pede fonte visível).
+NUMERO_COM_UNIDADE = re.compile(r"(?:R\$\s?)?\d[\d.,]*\s?(%|p\.p\.|mil|mi|bi)|R\$\s?\d[\d.,]*", re.I)
 PADRAO_NUMERO = re.compile(r"[-+−]?(R\$\s?)?[\d.]+(,\d+)?\s?(%|p\.p\.|mil|mi|bi)?|—|-")
 
 
@@ -363,6 +365,10 @@ class Montador:
             if visiveis > limites["palavras"]:
                 self.erros.append({"slide": i, "erro": f"{visiveis} palavras visíveis; o perfil {self.perfil} "
                                    f"admite {limites['palavras']}. Leve o detalhe para as notas ou divida o slide"})
+            if layout == "capa" and any(NUMERO_COM_UNIDADE.search(str(s.get(c) or "")) for c in ("titulo", "subtitulo")):
+                # O rodapé da capa é de órgão e data; número com unidade pede fonte visível.
+                self.erros.append({"slide": i, "erro": "capa com número e unidade; leve o número para um slide "
+                                   "de conteúdo com fonte (numero, afirmacao ou grafico)"})
             if layout in EXIGE_FONTE and not s.get("fonte"):
                 self.erros.append({"slide": i, "erro": f"layout {layout} exige o campo fonte (origem e data do dado)"})
             if layout == "imagem":
@@ -486,10 +492,13 @@ class Montador:
         return self._caixa(slide, "titulo", [s["titulo"]], MARGEM, y, LARGURA - 2 * MARGEM, h,
                            negrito=True, max_linhas=2, vertical="base")
 
-    def _rodape_fonte(self, slide, s):
+    def _rodape_fonte(self, slide, s, reservar_marca=False, cor=None):
+        """Linha de fonte visível no slide. Vale para qualquer layout que receba o campo fonte.
+        Até duas linhas de 14 pt entre 6,8 e 7,42 polegadas, abaixo do corpo (que termina em 6,7)."""
         if s.get("fonte"):
-            self._caixa(slide, "rotulo", [f"Fonte: {s['fonte']}"], MARGEM, 6.85, LARGURA - 2 * MARGEM, 0.5,
-                        cor=self.tema["secundario"], max_linhas=2)
+            largura = LARGURA - 2 * MARGEM - (3.0 if reservar_marca and self.logo else 0)
+            self._caixa(slide, "rotulo", [f"Fonte: {s['fonte']}"], MARGEM, 6.8, largura, 0.62,
+                        cor=cor or self.tema["secundario"], max_linhas=2)
 
     def _imagem(self, slide, arquivo, x, y, w, h, alt):
         from PIL import Image
@@ -538,6 +547,7 @@ class Montador:
         self._fundo(slide, self.tema["fundo_secao"])
         self._caixa(slide, "titulo", [s["titulo"]], MARGEM, 2.4, LARGURA - 2 * MARGEM, 2.7, negrito=True,
                     cor=self.tema["texto_secao"], max_linhas=2, vertical="meio")
+        self._rodape_fonte(slide, s, cor=self.tema["texto_secao"])
 
     def _l_afirmacao(self, slide, s):
         self._caixa(slide, "titulo", [s["titulo"]], MARGEM + 0.4, 1.2, LARGURA - 2 * MARGEM - 0.8, 3.4, negrito=True,
@@ -545,15 +555,18 @@ class Montador:
         if s.get("apoio"):
             self._caixa(slide, "corpo", [s["apoio"]], MARGEM + 0.4, 4.8, LARGURA - 2 * MARGEM - 0.8, 1.8,
                         cor=self.tema["secundario"])
+        self._rodape_fonte(slide, s)
 
     def _l_lista(self, slide, s):
         self._titulo(slide, s)
         self._caixa(slide, "corpo", s["itens"], MARGEM, 2.0, LARGURA - 2 * MARGEM, 4.7, marcador=True)
+        self._rodape_fonte(slide, s)
 
     def _l_encaminhamentos(self, slide, s):
         self._titulo(slide, s)
         itens = [f"{k}. {t}" for k, t in enumerate(s["itens"], 1)]
         self._caixa(slide, "corpo", itens, MARGEM, 2.0, LARGURA - 2 * MARGEM, 4.7)
+        self._rodape_fonte(slide, s, reservar_marca=True)
         self._marca(slide)
 
     def _l_numero(self, slide, s):
@@ -587,6 +600,7 @@ class Montador:
             self._caixa(slide, "corpo", [col.get("titulo", "")], x, 2.0, w, 0.9, negrito=True, cor=self.tema["destaque"],
                         max_linhas=1)
             self._caixa(slide, "corpo", col.get("itens") or [], x, 2.95, w, 3.75, marcador=True)
+        self._rodape_fonte(slide, s)
 
     def _l_tabela(self, slide, s):
         from pptx.dml.color import RGBColor

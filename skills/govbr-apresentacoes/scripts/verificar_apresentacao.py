@@ -20,7 +20,8 @@ Erros (código de saída 1):
     itens somam; o limite do perfil vale por coluna. Título de coluna não é
     item; células de tabela não contam; a tabela é limitada a 4 colunas e 5
     linhas além do cabeçalho);
-  - slide com número com unidade ou percentual sem linha de fonte;
+  - slide com número com unidade ou percentual sem linha de fonte visível no slide
+    (fonte só nas notas não basta);
   - número sem métrica correspondente no registro (.numeros.json) ou registro
     divergente da tabela canônica (metricas-publicacao.csv): cada número do
     produto final — textos, títulos, tabelas, notas do apresentador, texto
@@ -224,10 +225,13 @@ def ler_arquivo(caminho, perfil):
         notas = slide.notes_slide.notes_text_frame.text.strip() if slide.has_notes_slide else ""
         numeros = [t for t in textos_visiveis
                    if not PADRAO_FONTE.match(t) and PADRAO_NUMERO_UNIDADE.search(t)]
-        tem_fonte = (any(PADRAO_FONTE.match(t) for t in textos_visiveis)
-                     or "fonte:" in notas.lower())
+        tem_fonte = any(PADRAO_FONTE.match(t) for t in textos_visiveis)
         if numeros and not tem_fonte:
-            erros.append(f"slide com número ({numeros[0][:40]}) sem linha de fonte")
+            if "fonte:" in notas.lower():
+                erros.append(f"slide com número ({numeros[0][:40]}) com fonte só nas notas; "
+                             "a linha de fonte aparece também no slide")
+            else:
+                erros.append(f"slide com número ({numeros[0][:40]}) sem linha de fonte")
         if herdados:
             avisos.append(f"{herdados} trecho(s) com tamanho herdado do modelo; conferido só na renderização")
         if not notas and n > 1:

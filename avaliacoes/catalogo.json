@@ -2,7 +2,6 @@
   "descricao": "Skills planejadas e perfis de agente. Fonte única para avaliar_roteamento.py e ROADMAP.md. Skill planejada sai desta lista quando a pasta existir em skills/.",
   "limite_skills_por_agente_copilot": 8,
   "planejadas": [
-    {"nome": "govbr-ibge", "fase": 1, "absorve": [], "fronteira": "Recupera e valida dados do IBGE (SIDRA, Agregados, Localidades); integração e cálculo ficam com govbr-dados."},
     {"nome": "govbr-transparencia", "fase": 1, "absorve": [], "fronteira": "Recupera dados do Portal da Transparência por download oficial, API com credencial do usuário ou arquivo fornecido; integração fica com govbr-dados."},
     {"nome": "govbr-redacao", "fase": 1, "absorve": ["govbr-redacao-oficial", "govbr-linguagem-simples"], "fronteira": "Expedientes oficiais e textos ao cidadão em linguagem simples; nota técnica e relatório ficam com govbr-relatorios."},
     {"nome": "govbr-reunioes", "fase": 1, "absorve": ["quadro de demandas de govbr-comunicacao-administrativa"], "fronteira": "Pauta, ata, encaminhamentos e quadro de demandas de reuniões e cadeias de e-mail; minuta de resposta fica com govbr-redacao."},

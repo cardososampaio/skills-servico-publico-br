@@ -43,6 +43,8 @@ reuniões e redação) e `govbr-planejamento-riscos` (vai para contratações e 
 | Registrar avaliações de comportamento das seis skills | Feito em 7/12/2026. 31 casos, com as limitações descritas abaixo |
 
 **Fase 1.** `govbr-ibge`, `govbr-transparencia`, `govbr-redacao`, `govbr-reunioes`.
+`govbr-ibge` concluída em 7/12/2026: testes, sete casos de avaliação, revisão
+independente e reavaliação depois das correções (seção 11 de [TESTES.md](TESTES.md)).
 **Fase 2.** `govbr-processos`, `govbr-privacidade`, `govbr-conferencia-normativa`.
 **Fase 3.** `govbr-contratacoes` (conferência) e `govbr-parcerias`.
 **Fase 4.** `govbr-procedimentos` e elaboração completa em contratações, se as
@@ -96,6 +98,7 @@ evidência em `avaliacoes/comportamento-2026-12-07/`).
 | Dados (5) | 5 atendeu | 5 parcial |
 | Pesquisa profunda (5) | 5 atendeu | 2 atendeu, 3 parcial |
 | Relatórios (5) | 5 atendeu | 4 atendeu, 1 parcial |
+| IBGE (7) | 7 atendeu | 6 atendeu, 1 parcial |
 
 Protocolo para as próximas rodadas:
 
@@ -113,11 +116,14 @@ plataforma é registrado à parte, com `"metodo": "nativo"`, e os dois são pont
 
 ## Outras pendências
 
-- `govbr-apresentacoes/scripts/montar_apresentacao.py` desenha a linha de fonte no slide
-  só nos layouts `numero`, `grafico`, `tabela` e `imagem`. Nos layouts `lista`,
-  `afirmacao`, `comparacao` e `encaminhamentos`, o campo `fonte` vai só para as notas,
-  contra a regra do SKILL.md, e o verificador aceita. Achado na avaliação de 7/12/2026,
-  confirmado no código, ainda não corrigido.
+- Casos da `govbr-ibge` com mais discriminação: sem a skill, o modelo atendeu 6 de 7.
+  Faltam cenários com armadilha que só a consulta conferida revela (lote acima do
+  limite, nível especial com lista vazia, série com anos ausentes).
+- Núcleo, `manifesto.py criar`: `retrieved_at` recebe a hora da criação do manifesto e
+  não a do `.meta.json`; `--completude complete` não muda o `coverage_status` do resumo.
+  Achados na reavaliação da `govbr-ibge`; afetam todas as skills.
+- `govbr-ibge`: não há comando para listar os municípios de uma mesorregião ou região
+  imediata; hoje o filtro é feito à mão sobre o JSON da API de Localidades.
 - Avaliações de comportamento com mais discriminação: repetir cada condição mais de uma
   vez, em sessões separadas por caso, e dar material aos cenários de uma frase (auditoria
   e busca acadêmica), onde as duas condições atenderam e a diferença não aparece.
