@@ -397,6 +397,8 @@ skills (`python scripts/sincronizar_nucleo.py`; `--verificar` com
 
 Detalhes e corpos parciais em `testes-reais/fontes-reteste-2026-12-04.json`.
 
+Reteste por navegador em 10 de dezembro de 2026 (11h19–11h25 −03), sem login: Evidência (`evidencia.planejamento.gov.br`) — busca exata "Bolsa Família" com 35 resultados, busca exata "transferência de renda" com 65, busca com IA com 4; "Resultados do documento" com seção e página exata (botão Página 8 abriu o PDF na página 8 de 9); Resumo de IA na página de resultados após selecionar itens, com as duas abas; exportação CSV de 1 item com 20 colunas; OAI-PMH em `/server/oai/request?verb=Identify`; API REST em `/server/api` (DSpace 10.1). Status novo `verificado`. Detalhes em `testes-reais/fontes-reteste-2026-12-10.json`. O caso de avaliação correspondente é `evidencia-bolsa-familia` em `govbr-pesquisa-profunda/evals/casos.json`.
+
 Não retestadas nesta rodada (permanecem `nao_verificado` ou com o status
 anterior): todas as demais 60 entradas do registro, incluindo
 `tesouro-siconfi`, `transferegov`, `obrasgov`, `bndes`, `siorg`, `pep`,

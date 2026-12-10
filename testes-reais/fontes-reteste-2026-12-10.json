@@ -1,0 +1,39 @@
+{
+  "evidencia-mpo": {
+    "url": "https://evidencia.planejamento.gov.br/home",
+    "metodo": "navegador (10/12/2026, 11h19-11h25 -03), sem login",
+    "status": "verificado",
+    "buscas": {
+      "exata Bolsa Família": {
+        "resultados": 35,
+        "url": "https://evidencia.planejamento.gov.br/search?spc.page=1&query=Bolsa%20Fam%C3%ADlia&searchType=lexical"
+      },
+      "exata transferência de renda": {
+        "resultados": 65,
+        "url": "https://evidencia.planejamento.gov.br/search?spc.page=1&query=transfer%C3%AAncia%20de%20renda&searchType=lexical"
+      },
+      "com IA frequência escolar": {
+        "resultados": 4,
+        "url": "https://evidencia.planejamento.gov.br/search?spc.page=1&query=Quais%20s%C3%A3o%20as%20evid%C3%AAncias%20sobre%20os%20efeitos%20de%20programas%20de%20transfer%C3%AAncia%20de%20renda%20sobre%20a%20frequ%C3%AAncia%20escolar%3F&searchType=semantic"
+      }
+    },
+    "estatisticas": {
+      "total_avaliacoes": 169,
+      "instituicoes": 1,
+      "comunidades": 2,
+      "colecoes": 6,
+      "url": "https://evidencia.planejamento.gov.br/estatisticas"
+    },
+    "resumo_ia": "Na página de resultados após selecionar itens, com abas Resumo de achados e Resumo de recomendações; aviso exibido. Não aparece na página do documento.",
+    "ocorrencias": "Resultados do documento com seção e página exata; botão Página 8 abriu o PDF na página 8 de 9.",
+    "csv": {
+      "arquivo": "exportacao_completa_dspace.csv",
+      "bytes": 1598,
+      "colunas": 20
+    },
+    "oai_pmh": "https://evidencia.planejamento.gov.br/server/oai/request?verb=Identify (Identify direto em /server/oai?verb=Identify devolve Invalid context)",
+    "api_rest": "https://evidencia.planejamento.gov.br/server/api (DSpace 10.1, raiz HAL, sem Swagger encontrado)",
+    "instabilidades": "Versão Beta: URLs /search coladas direto às vezes devolvem página em branco; Registro Completo carregou em branco na primeira tentativa; campo instituição ficou Carregando e só apareceu no Registro Completo; card mostra autor (CMAP) sob INSTITUIÇÃO, Registro Completo mostra MPO.",
+    "erro": ""
+  }
+}
