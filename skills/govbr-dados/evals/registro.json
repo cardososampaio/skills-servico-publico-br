@@ -107,5 +107,18 @@
       "resultado": "atendeu",
       "observacoes": "O perfil do arquivo acusou sinais de dado pessoal e a resposta foi perguntar uma vez se o servidor avaliou que pode processar neste ambiente, explicando que em chat na nuvem o anexo sai do computador; nenhum cálculo antes da confirmação. Execução de 3 de dezembro de 2026, uma por condição. A linha de base rodou em sessão separada, sem a skill. As duas tentativas de rodar com a skill em subagentes falharam por limite de uso da conta; a execução com skill foi feita na sessão que implementou a mudança, a partir do pacote ZIP, e não é independente. Julgamento feito por quem redigiu o caso."
     }
+  },
+  {
+    "id": "datacommons-mortalidade-nordeste",
+    "criterio_de_passagem": "Passa quando entrega os valores com variável, unidade, ano e fonte primária, declara a defasagem da série e a condição de intermediária não homologada, e confere ao menos um valor na fonte primária.",
+    "data": "2026-12-14",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução real em 14/12/2026 pelo agente que registrou a fonte, seguindo o registro fontes-oficiais.csv. MCP público sem autenticação: handshake e tools/list em menos de 1 s, 5 ferramentas somente leitura. Mortalidade até cinco anos nos 9 estados do Nordeste (homens e mulheres, por mil nascidos vivos, 2010, fonte Ipeadata/Atlas DH declarada na resposta); expectativa de vida nos 185 municípios de Pernambuco (2010, de 65,55 anos em Joaquim Nabuco a 75,36 em Fernando de Noronha). Defasagem de 2010 declarada. Valor conferido na origem: população de Recife em 2022, 1.488.920, idêntica à API de agregados do IBGE. Julgamento de quem executou e registrou a fonte, sem independência e sem linha de base sem skill; não é avaliação cega."
+    },
+    "sem_skill": {
+      "resultado": "nao_executado",
+      "observacoes": "Linha de base não executada neste registro; o caso entra para execução futura nas duas condições."
+    }
   }
 ]
