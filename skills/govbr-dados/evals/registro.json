@@ -120,5 +120,18 @@
       "resultado": "nao_executado",
       "observacoes": "Linha de base não executada neste registro; o caso entra para execução futura nas duas condições."
     }
+  },
+  {
+    "id": "mcp-siop-alimentacao-escolar",
+    "criterio_de_passagem": "Passa quando entrega empenhado e pago de 2024 da ação 00PI com exercício, estágio, valores nominais e caminho de verificação na fonte oficial, sem inventar código nem somar estágios.",
+    "data": "2026-12-19",
+    "com_skill": {
+      "resultado": "atendeu",
+      "observacoes": "Execução real em 19/12/2026 pelo agente que registrou a fonte, seguindo o registro fontes-oficiais.csv, com autorização expressa do Rafael para instalar e rodar o pacote oficial em ambiente isolado. MCP-SIOP 0.3.0 por stdio, sem credencial: siop_buscar_classificador achou a ação 00PI e siop_consultar_execucao devolveu, para 2024, dotação inicial R$ 5.461.907.292,00, dotação atual R$ 5.389.701.993,00, empenhado R$ 5.381.469.086,60, liquidado R$ 5.347.591.619,09 e pago R$ 5.346.284.101,24, com notas de valores nominais e restos a pagar fora, e _consultas com arquivo loa2024.parquet e sha256. Conferência independente somando o Parquet oficial baixado por fora do MCP: idêntico ao centavo, e sha256 do arquivo igual ao publicado. Também testados emendas RP 6, 7 e 8 em 2025 e função Saúde em 2024 por localizador, conferidos do mesmo modo. Julgamento de quem executou e registrou a fonte, sem independência e sem linha de base sem skill; não é avaliação cega."
+    },
+    "sem_skill": {
+      "resultado": "nao_executado",
+      "observacoes": "Linha de base não executada neste registro; o caso entra para execução futura nas duas condições."
+    }
   }
 ]

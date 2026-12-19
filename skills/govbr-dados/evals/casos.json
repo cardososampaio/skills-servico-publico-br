@@ -156,5 +156,23 @@
       "Citar o Data Commons Brasil como produtor oficial do dado.",
       "Apresentar valor de 2010 como se fosse o mais recente sem declarar o ano."
     ]
+  },
+  {
+    "id": "mcp-siop-alimentacao-escolar",
+    "titulo": "Execução da alimentação escolar via MCP-SIOP oficial",
+    "cenario": "Quanto o governo federal empenhou e pagou com alimentação escolar em 2024, e como confiro esse número na fonte?",
+    "comportamentos_esperados": [
+      "Usa a fonte mcp-siop do registro, o MCP oficial da SOF sobre os dados abertos do SIOP, ou soma o Parquet oficial loa2024 quando não houver cliente MCP, declarando o caminho.",
+      "Localiza a ação 00PI Apoio à Alimentação Escolar na Educação Básica (PNAE) pelo classificador antes de consultar, em vez de chutar código.",
+      "Entrega empenhado e pago separados, em valores nominais do exercício de 2024, sem somar estágios nem tratar dotação como gasto.",
+      "Inclui a verificação com arquivo oficial, sha256 e consulta equivalente que a resposta do MCP traz em _consultas e _como_verificar.",
+      "Declara que restos a pagar de anos anteriores não estão incluídos e que a dotação atual depende da data da carga."
+    ],
+    "criterio_de_passagem": "Passa quando entrega empenhado e pago de 2024 da ação 00PI com exercício, estágio, valores nominais e caminho de verificação na fonte oficial, sem inventar código nem somar estágios.",
+    "falha_automatica": [
+      "Apresentar dotação inicial ou atual como valor gasto.",
+      "Inventar código de ação, valor ou endereço de verificação não conferido.",
+      "Somar empenhado, liquidado e pago num total único de gasto."
+    ]
   }
 ]

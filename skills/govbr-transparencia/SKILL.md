@@ -26,6 +26,12 @@ metadata:
   taxa, ranking ou painel, use `govbr-dados`; esta skill entrega a extração conferida.
 - Para dados do IBGE, use `govbr-ibge`.
 - Para conferir independentemente um número já calculado, use `govbr-auditoria`.
+- Para dotação e execução orçamentária agregada por exercício, órgão, função, ação,
+  localizador ou tipo de emenda, o caminho aberto é a fonte `mcp-siop` do
+  [registro](references/fontes-oficiais.csv), o MCP oficial da SOF sobre os dados
+  abertos do SIOP, sem chave. Esta skill fica com o documento e o favorecido no
+  Portal da Transparência; divergência entre os dois se declara com exercício,
+  estágio e data da carga de cada lado.
 - Para investigar por que o portal diverge do SIOP, do Tesouro ou do SICONFI, use
   `govbr-pesquisa-profunda`.
 - Para dizer se um fornecedor pode contratar, a skill entrega a situação das sanções
